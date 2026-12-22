@@ -462,7 +462,7 @@ const kbHTML=(on,extra=[],past)=>`<div class="kb${past?' past':''}">${KB.map(([i
 function showStroke(st,force){
   const parts=(st||'').split('/').filter(Boolean);
   $('#kb').className='kbs'+(parts.length>1?' multi':'');
-  $('#kb').innerHTML=(parts.length?parts:['']).map((p,k)=>kbHTML(p?parse(p):new Set(),U.on&&R.bad&&k===R.pos?R.bad.extra:[],U.on&&k<R.pos)).join('');
+  $('#kb').innerHTML=(parts.length?parts:['']).map((p,k)=>kbHTML(p?parse(p):new Set(),U.on&&R.tip&&k===R.tip.pos?R.tip.extra:[],U.on&&k<R.pos)).join('');
   $('#stroke').textContent=st||'';
   const mode=S.settings.hint;const vis=force||mode==='always';rawMsg();
   $('#kbwrap').classList.toggle('hidden-hint',!vis);
@@ -649,7 +649,7 @@ function judge(o,t,u){
   let next=-1;
   if(hit(R.pos))next=R.pos+1;else if(R.bad&&hit(0))next=1;
   if(next>0){
-    R.bad=null;R.pos=next;
+    R.bad=null;R.pos=next;if(R.tip&&next>R.tip.pos)R.tip=null;
     const fin=next>=exp.length;if(fin)drillRow(w);
     if(fin)advance(true);else renderDrill();
     return;
@@ -660,15 +660,15 @@ function judge(o,t,u){
     drillRow(w+' (drill: '+R.st[R.i]+')');advance(true);return;
   }
   const want=parseRaw(exp[R.pos]||'');
-  R.bad={o,miss:[...want].filter(k=>!got.has(k)),extra:[...got].filter(k=>!want.has(k))};
+  R.tip=R.bad={o,pos:R.pos,miss:[...want].filter(k=>!got.has(k)),extra:[...got].filter(k=>!want.has(k))};
   R.miss.add(R.i);if(S.settings.hint==='miss')R.shown=true;
   drillRow(t||'no translation','miss');renderDrill();
 }
 function rawMsg(){
-  const el=$('#rawmsg');el.classList.toggle('bad',!!R.bad);
+  const el=$('#rawmsg');el.classList.toggle('bad',!!R.tip); // stays while the stroke is undone and written again
   if(R.done||!R.words.length){el.textContent='';return}
-  if(!R.bad){el.textContent=R.pos?`Stroke ${R.pos+1} of ${R.st[R.i].split('/').length}`:'Write it on the Uni';return}
-  const b=R.bad,tell=S.settings.hint!=='off',p=[];
+  if(!R.tip){el.textContent=R.pos?`Stroke ${R.pos+1} of ${R.st[R.i].split('/').length}`:'Write it on the Uni';return}
+  const b=R.tip,tell=S.settings.hint!=='off',p=[];
   if(tell&&b.miss.length)p.push('missing '+keyList(b.miss));
   if(tell&&b.extra.length)p.push('extra '+keyList(b.extra));
   el.textContent=`You wrote ${b.o}${p.length?': '+p.join(', '):''}. Write it again.`;
@@ -707,7 +707,7 @@ const find=w=>{const m=brf();if(m.has(w))return [w,m.get(w)];const l=w.toLowerCa
 const nst=o=>o.split('/').length;
 const short=()=>S.short||(S.short={});
 const shortWords=()=>Object.entries(short()).filter(([,x])=>!x.x).sort((a,b)=>b[1].v-a[1].v).slice(0,60).map(([w,x])=>w.replace(/ /g,'\u00a0')+'\t'+x.o);
-let SEG=[],HIST=[],lastHint=null,PEND=null; // PEND: the hint the last stroke gave, taken back if the word goes on or is undone
+let SEG=[],HIST=[],lastHint=null,PEND=null,REDO=null; // PEND: the hint the last stroke gave, taken back if the word goes on. REDO: the same after an undo, so writing the word again counts once
 const sfx=t=>t.match(/^\{\^([a-z']+)\}$/i);
 const plainT=t=>/^[A-Za-z][A-Za-z' -]*$/.test(t);
 function joined(a,b){return [a+b,a.replace(/e$/,'')+b,a.replace(/y$/,'i')+b,a+a.slice(-1)+b]}
@@ -722,11 +722,14 @@ function wordsFrom(seg){
   }
   return out;
 }
+const unhint=p=>{if(p.old)short()[p.w]={...p.old};else delete short()[p.w]};
 function freeStroke(o,t,u){
-  if(PEND&&(o==='*'||u)){if(PEND.old)short()[PEND.w]=PEND.old;else delete short()[PEND.w];if(lastHint&&lastHint.w===PEND.w)lastHint=null;save();renderFree()}
+  if(PEND&&o==='*')REDO=PEND; // an undo keeps the hint
+  else if(PEND&&u){unhint(PEND);if(lastHint&&lastHint.w===PEND.w)lastHint=PEND.prev;save();renderFree()}
   PEND=null;
   if(o==='*'){while(u-->0&&HIST.length)SEG=HIST.pop();return}
   HIST.push(SEG.slice());if(HIST.length>200)HIST.shift();
+  if(REDO&&HIST.length>REDO.at)REDO=null;
   const old=u?SEG.splice(-u):[];
   SEG.push({t:t.trim(),o:old.map(s=>s.o).concat(o).join('/')});if(SEG.length>30)SEG.shift();
   const ws=wordsFrom(SEG);
@@ -738,7 +741,9 @@ function freeStroke(o,t,u){
     for(const w of tries){
       const f=find(w);if(!f)continue;
       const best=f[1].slice(1).filter(x=>nst(x)<nst(used));
-      if(best.length){const x=short()[f[0]];if(x&&x.x)return;PEND={w:f[0],old:x&&{...x}};hint(f[0],best,used);return}
+      if(best.length){const x=short()[f[0]];if(x&&x.x)return;
+        if(REDO&&REDO.w===f[0]){PEND=REDO;unhint(PEND)}else PEND={w:f[0],old:x&&{...x},prev:lastHint};
+        REDO=null;PEND.at=HIST.length;hint(f[0],best,used);return}
     }
   }
 }
@@ -805,7 +810,7 @@ function newRound(){
   }
   const words=[],st=[],grp=[];groups.forEach((g,gi)=>g.split(' ').forEach(t=>{words.push(word(t));st.push(strk(t));grp.push(gi)}));
   $('#tape').innerHTML='';clearTimeout(badT);lastBad='';
-  R={id,words,st,grp,groups,used,res:[],i:0,miss:new Set(),start:0,chars:0,done:false,shown:false,pos:0,bad:null,undid:false};
+  R={id,words,st,grp,groups,used,res:[],i:0,miss:new Set(),start:0,chars:0,done:false,shown:false,pos:0,bad:null,tip:null,undid:false};
   $('#lname').textContent=findL(id).t;{const P=findL(id).p,a=$('#lread');a.hidden=!P.url;if(P.url){a.href=P.url;a.textContent='Read chapter '+P.n}}
   $('#lsub').textContent=words.length?`${words.length} strokes`:'';
   $('#typed').value='';$('#typed').className='';$('#typed').disabled=!words.length;
@@ -849,7 +854,7 @@ function addTape(w,outline,ok){
 }
 let badT=null,lastBad='';
 function logIn(v,cls){if(!v)return;const el=$('#tape');const d=document.createElement('div');d.className=cls;d.textContent=(cls==='bad'?'✗ ':'… ')+v;el.appendChild(d);el.scrollTop=el.scrollHeight}
-function advance(ok){clearTimeout(badT);clearTimeout(missT);lastBad='';R.badVal=null;R.pos=0;R.bad=null;R.undid=false;
+function advance(ok){clearTimeout(badT);clearTimeout(missT);lastBad='';R.badVal=null;R.pos=0;R.bad=R.tip=null;R.undid=false;
   const w=R.words[R.i];R.res=R.res||[];R.res[R.i]=ok&&!R.miss.has(R.i);
   const ws=S.words[w]||(S.words[w]={n:0,m:0});ws.n++;if(R.miss.has(R.i))ws.m++;if(R.st[R.i])ws.s=R.st[R.i];
   if(ok)R.chars+=w.length+1;
@@ -1037,7 +1042,7 @@ async function ghRun(){
     // S may have moved on while GitHub answered
     const now=canon(S)===canon(mine)?m:merge(copy(S),m,mine);
     const changed=canon(now)!==canon(S);
-    S=Object.assign(blank(),copy(now));S.settings=Object.assign(blank().settings,S.settings);PEND=null;
+    S=Object.assign(blank(),copy(now));S.settings=Object.assign(blank().settings,S.settings);PEND=REDO=null;
     try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(GB,JSON.stringify(m))}catch(e){}
     if(changed){applySettings();renderAll();renderFree()}else Touch.refresh();
     return;

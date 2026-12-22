@@ -32,6 +32,7 @@ await p.click('nav a[data-v=practice]');await p.click('[data-l=lw12-sent]');
 const cur=()=>p.evaluate(()=>({w:document.querySelector('#cur .cur')?.textContent||document.querySelector('#cur').textContent,o:document.querySelector('#stroke').textContent,m:document.querySelector('#rawmsg').textContent,p:document.querySelector('#mp').textContent,a:document.querySelector('#ma').textContent}));
 let x=await cur();console.log(x);
 await p.evaluate(()=>st('STKPW','zz'));console.log(await cur());
+{const m=(await cur()).m;await p.evaluate(()=>st('*','',1));ok('drill hint stays after an undo',m.startsWith('You wrote STKPW')&&(await cur()).m===m&&await p.locator('#kb .k.extra').count()>0)}
 await p.keyboard.type('zz ');ok('uni text ignored',(await cur()).p.startsWith('0/'));
 for(const o of x.o.split('/'))await p.evaluate(o=>st(o,'x'),o);
 let y=await cur();console.log(y);ok('retry advances',y.p.startsWith('1/')&&y.a==='0%');
@@ -43,6 +44,9 @@ await p.keyboard.press('Escape');await p.click('#close');
 await p.click('nav a[data-v=write]');await p.waitForTimeout(150);await p.click('#ttoggle');ok('sidebar closes',!await p.isVisible('#roll')&&await p.evaluate(()=>JSON.parse(localStorage.getItem('steno-practice-v1')).settings.tapeClosed===true));await p.click('#ttoggle');await p.keyboard.type('hello');ok('uni text lands in free writing',await p.inputValue('#ftext')==='hello');
 await p.evaluate(()=>{st('TKPWO','go');st('SRERPB','govern',1);st('-PLT','government',1)});console.log((await T('#fhint')).replace(/\s+/g,' ').slice(0,140));
 await p.evaluate(()=>{st('TPH','in');st('-T','the')});console.log((await T('#fhint')).replace(/\s+/g,' ').slice(0,140));
+const cnt=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('steno-practice-v1')).short['in the'].n);const n0=await cnt();
+await p.evaluate(()=>st('*','',1));ok('hint stays after an undo',(await T('#fhint h3'))==='in the'&&(await T('#flist')).includes('in the'));
+await p.evaluate(()=>st('-T','the'));ok('rewriting counts once',await cnt()===n0&&(await T('#fhint h3'))==='in the');
 await p.evaluate(()=>{st('WAURT','water')});ok('no hint for short outline',(await T('#fhint h3'))==='in the');
 await p.evaluate(()=>{st('STAOP','stoop');st('-G','{^ing}')});console.log((await T('#fhint')).replace(/\s+/g,' ').slice(0,140));
 
