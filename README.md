@@ -16,7 +16,7 @@ The app uses the best input it can get:
 2. **Local helper.** For Firefox and Zen. A small program reads the keyboard and passes its strokes to the page.
 3. **WebHID.** Chrome, Edge and Chromium read the keyboard directly. Press **Connect Uni**.
 
-With 2 and 3 the app sees every stroke, so it can show a real tape, name the wrong keys and compare your outlines with shorter ones. Both read the paper tape events of the [Javelin](https://github.com/jthlim/javelin-steno) firmware. The keyboard picture is The Uni v4.
+With 2 and 3 the app sees every stroke, so it can show a real tape in a sidebar beside every page, name the wrong keys and compare your outlines with shorter ones. Both read the paper tape events of the [Javelin](https://github.com/jthlim/javelin-steno) firmware. The keyboard picture is The Uni v4.
 
 ## Progress in a GitHub repo
 

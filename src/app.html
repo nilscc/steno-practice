@@ -21,38 +21,59 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 header{background:var(--band);color:var(--bandink)}
-header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-block:14px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding-block:14px}
 header h1{font-size:22px}
 nav{display:flex;gap:4px;flex-wrap:wrap}
-nav a{color:var(--bandink);text-decoration:none;padding:10px 14px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+nav a{color:var(--bandink);text-decoration:none;padding:10px 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
 nav a[aria-current=page]{background:#2c2c33;box-shadow:inset 0 -3px 0 var(--acc)}
 #sync{margin-left:auto;font-size:13px;color:#b9b9c3}
 #sync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#888;margin-right:7px;vertical-align:1px}
 #sync.on::before{background:#4ad07a}
 .view{display:none}.view.on{display:block}
+#touch{right:var(--sr)}
 /* full screen runner */
-#run{position:fixed;inset:0;z-index:50;background:var(--band);color:var(--bandink);display:flex;flex-direction:column;overflow:auto}
+#run{position:fixed;inset:0 0 var(--sb) 0;z-index:50;background:var(--band);color:var(--bandink);display:flex;flex-direction:column;overflow:auto}
 #run[hidden]{display:none}
 body.running{overflow:hidden}
-.rtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 20px;border-bottom:1px solid #2c2c33}
+.rtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px calc(20px + var(--sr)) 12px 20px;border-bottom:1px solid #2c2c33}
 .rset{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
 .rbody{flex:1;display:flex;min-height:0;position:relative}
-.rmain{flex:1;display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:760px;margin:0 auto;padding:0 20px 24px;min-height:0}
-.tape{position:absolute;top:0;right:0;bottom:0;z-index:2;width:330px;border-left:1px solid #2c2c33;box-shadow:-12px 0 24px rgba(0,0,0,.35);background:#0f0f12;color:#e6e6ea;display:flex;flex-direction:column;min-height:0}
-.thead{font-size:13px;color:#9a9aa6;padding:0 14px;border:0;border-bottom:1px solid #2c2c33;border-radius:0;background:transparent;display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;text-align:left}
-#run .thead{background:transparent;border-color:#2c2c33;color:#9a9aa6}
+.rmain{flex:1;display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:760px;margin:0 max((100% - 760px)/2,var(--sr)) 0 auto;padding:0 20px 24px;min-height:0}
+/* paper tape: a panel on the right of every page, docked at the bottom on narrow screens */
+:root{--side:360px;--tab:44px;--sr:var(--side);--sb:0px}
+:root.sclosed{--sr:var(--tab)}
+body{padding-right:var(--sr);padding-bottom:var(--sb)}
+#side{position:fixed;top:0;right:0;bottom:0;width:var(--sr);z-index:60;background:#0f0f12;color:#e6e6ea;border-left:1px solid #2c2c33;display:flex;flex-direction:column;color-scheme:dark}
+#side button{background:#1b1b1f;border-color:#3a3a43;color:#e6e6ea;min-height:36px;padding:0 12px;font-size:14px}
+#side .thead{flex:none;font-size:14px;color:#b9b9c3;padding:0 14px;border:0;border-bottom:1px solid #2c2c33;border-radius:0;background:transparent;display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;text-align:left}
+#side .thead:focus-visible{outline-offset:-3px}
 .thead .chev{font-size:18px}
-.tape.closed{width:44px;box-shadow:none}
-.tape.closed .tscroll{display:none}
-.tape.closed .thead{writing-mode:vertical-rl;justify-content:flex-start;gap:10px;padding:14px 0;border-bottom:0;height:100%;align-items:center}
-.tape.closed .chev{transform:rotate(180deg)}
+.sbody{flex:1;display:flex;flex-direction:column;min-height:0}
+.sctl{padding:12px 14px;border-bottom:1px solid #2c2c33;font-size:14px;color:#b9b9c3}
+.sctl p{margin:0 0 10px}.sctl div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#rcount{margin-left:auto;font-size:13px}
+.sclosed .sbody{display:none}
+.sclosed #side .thead{writing-mode:vertical-rl;justify-content:flex-start;gap:10px;padding:14px 0;border-bottom:0;height:100%}
+.sclosed .chev{transform:rotate(180deg)}
+#roll{display:none}.showroll #roll{display:block}.showroll #tape{display:none}
+#tape:empty::before,#roll:empty::before{white-space:normal;color:#9a9aa6;font:14px/1.5 "Atkinson Hyperlegible",sans-serif}
+#tape:empty::before{content:"The outlines of your drill words show up here as you type them."}
+#roll:empty::before{content:"Write something on the Uni."}
+#lastk{display:none;border-top:1px solid #2c2c33;padding:12px 14px}.raw #lastk{display:block}
+#lastk .kbhead{margin-bottom:8px}#lastk .stroke{font-size:20px}#lastk .k{font-size:12px;border-radius:4px}
 .tscroll{flex:1;overflow:auto;padding:8px 14px 16px;font:14px/1.5 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;white-space:pre}
 .tscroll .w{color:#9a9aa6;font-family:"Atkinson Hyperlegible",sans-serif;font-size:13px}
 .tscroll .miss{color:#ff7a68}
 .tscroll .tpart{color:#7d7d88;font-family:"Atkinson Hyperlegible",sans-serif;font-size:13px;padding-left:2px}
 .tscroll .bad{color:#ff7a68;font-family:"Atkinson Hyperlegible",sans-serif;font-size:13px;padding-left:2px}
 .tscroll .miss .w{color:#ff7a68}
-@media(max-width:1100px){.rbody{flex-direction:column}.tape{position:static;box-shadow:none}.tape.closed{width:auto}.tape.closed .thead{writing-mode:horizontal-tb;height:auto;padding:0 14px}.tape.closed .chev{transform:rotate(90deg)}.tape{width:auto;border-left:0;border-top:1px solid #2c2c33;max-height:220px;margin:0 20px 20px;border-radius:12px}}
+@media(max-width:1100px){
+:root{--sr:0px;--sb:min(45vh,420px)}:root.sclosed{--sr:0px;--sb:var(--tab)}
+#side{top:auto;left:0;width:auto;height:var(--sb);border-left:0;border-top:1px solid #2c2c33}
+.sclosed #side .thead{writing-mode:horizontal-tb;justify-content:space-between;height:auto;padding:0 14px}
+.chev{transform:rotate(90deg)}.sclosed .chev{transform:rotate(-90deg)}
+.raw #lastk{display:none}
+#touch:not([hidden])~#side{display:none}}
 .queue{flex:1 1 0;min-height:120px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;overflow:hidden;padding-top:12px;font-size:22px;text-align:center}
 .queue div{color:#8d8d98;line-height:1.35}
 .big{text-align:center}
@@ -121,15 +142,13 @@ body.raw #typed{display:none}body.raw #rawmsg{display:flex}
 #src{font-size:13px;color:#b9b9c3;align-self:center}
 .tapebox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:860px){.tapebox{grid-template-columns:minmax(0,1fr)}}
-.rollwrap{background:#0f0f12;color:#e6e6ea;border:1px solid #2c2c33;border-radius:16px;overflow:hidden}
-.rollhead{padding:12px 16px;border-bottom:1px solid #2c2c33;color:#9a9aa6}
-.rollhead,#roll{font:14px/1.55 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;white-space:pre}
-#roll{height:min(60vh,560px);overflow:auto;padding:8px 16px 16px}
-#roll div{display:flex;gap:16px}
+.rollhead{flex:none;padding:8px 14px;border-bottom:1px solid #2c2c33;color:#9a9aa6}
+.rollhead,#roll,#tape{font:13px/1.55 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;white-space:pre}
+#roll{flex:1;min-height:0;overflow:auto;padding:8px 14px 16px}
+#roll div{display:flex;gap:10px}
 .rk{flex:none}.rt{flex:1;overflow:hidden;text-overflow:ellipsis;font-family:"Atkinson Hyperlegible",sans-serif}
 .rg{flex:none;color:#9a9aa6;font-size:13px}
-#roll .undo{color:#ff9a88}#roll .gone{color:#7d7d88}#roll .gone .rt{text-decoration:line-through}
-#unote{min-height:3em}
+#roll .undo,#roll .miss{color:#ff9a88}#roll .gone{color:#7d7d88}#roll .gone .rt{text-decoration:line-through}
 .ghf{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.ghf label{flex:1 1 240px;font-size:14px;color:var(--mute)}
 .ghf input{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -212,7 +231,6 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
     <a href="#practice" data-v="practice">Practice</a>
     <a href="#touch" data-v="touch">Touch drills</a>
     <a href="#write" data-v="write">Free writing</a>
-    <a href="#tape" data-v="tape">Tape</a>
     <a href="#chapters" data-v="chapters">Chapters</a>
     <a href="#progress" data-v="progress">Progress</a>
   </nav>
@@ -228,7 +246,7 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
   <div id="lessons"></div>
 </div></div></section>
 
-<div id="run" role="dialog" aria-modal="true" aria-labelledby="lname" hidden>
+<div id="run" role="dialog" aria-labelledby="lname" hidden>
   <div class="rtop">
     <button id="close" aria-label="Back to drills">&larr; Drills</button>
     <div class="lesson-title"><b id="lname">Top row</b><span id="lsub"></span><a id="lread" target="_blank" rel="noopener" hidden>Read chapter</a></div>
@@ -273,10 +291,6 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
       </div>
     </div>
   </div>
-  <aside class="tape" aria-label="Paper tape">
-    <button class="thead" id="ttoggle" aria-expanded="true" aria-controls="tape"><span>Paper tape</span><span class="chev" aria-hidden="true">›</span></button>
-    <div class="tscroll" id="tape"></div>
-  </aside>
   </div>
 </div>
 
@@ -292,15 +306,6 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
   <div id="flist"></div>
 </div></div></section>
 
-<section class="view" id="v-tape"><div class="sec"><div class="wrap">
-  <h2>Paper tape</h2>
-  <p class="sub" id="unote"></p>
-  <div class="ctrl" style="margin:0 0 20px"><button id="uconn" class="pri">Connect Uni</button><button id="udis" hidden>Disconnect</button><button id="rcopy">Copy tape</button><button id="rclear">Clear</button><span id="rcount" role="status" style="align-self:center;color:var(--mute);font-size:14px">0 strokes</span></div>
-  <div class="tapebox">
-    <div class="rollwrap"><div class="rollhead">#STKPWHRAO*EUFRPBLGTSDZ</div><div id="roll" tabindex="0" aria-label="Strokes"></div></div>
-    <div class="kbwrap"><div class="kbhead"><span class="stroke" id="rollst">&nbsp;</span><small>Last stroke · Uni v4 layout</small></div><div id="rollkb"></div></div>
-  </div>
-</div></div></section>
 
 <section class="view" id="v-chapters"><div class="sec"><div class="wrap">
   <h2>Lapwing for Beginners</h2>
@@ -348,7 +353,18 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
 </div></div></section>
 </main>
 
-<div id="touch" role="dialog" aria-modal="true" aria-label="Touch drills" hidden></div>
+<div id="touch" role="dialog" aria-label="Touch drills" hidden></div>
+<aside id="side" aria-label="Paper tape">
+  <button class="thead" id="ttoggle" aria-expanded="true" aria-controls="sbody"><span>Paper tape</span><span class="chev" aria-hidden="true">›</span></button>
+  <div class="sbody" id="sbody">
+    <div class="sctl"><p id="unote" role="status"></p>
+      <div><button id="uconn">Connect Uni</button><button id="udis" hidden>Disconnect</button><button id="rcopy">Copy</button><button id="rclear">Clear</button><span id="rcount" role="status">0 strokes</span></div></div>
+    <div class="rollhead">#STKPWHRAO*EUFRPBLGTSDZ</div>
+    <div id="roll" tabindex="0" aria-label="Strokes"></div>
+    <div class="tscroll" id="tape" tabindex="0" aria-label="Outlines of the drill"></div>
+    <div id="lastk"><div class="kbhead"><span class="stroke" id="rollst">&nbsp;</span><small>Last stroke</small></div><div id="rollkb"></div></div>
+  </div>
+</aside>
 <template id="touchui">
 __TOUCH_HTML__</template>
 
@@ -433,7 +449,8 @@ async function connect(){
 }
 // ---------- routing ----------
 function route(){
-  const v=(location.hash||'#practice').slice(1);const ok=['practice','touch','write','tape','chapters','progress'].includes(v)?v:'practice';
+  if(location.hash==='#tape'){openSide();history.replaceState(null,'','#practice')} // old address of the tape page
+  const v=(location.hash||'#practice').slice(1);const ok=['practice','touch','write','chapters','progress'].includes(v)?v:'practice';
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+ok));
   document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(ok==='progress')renderProgress();if(ok==='chapters')renderChapters();if(ok==='write'){renderFree();$('#ftext').focus({preventScroll:true})}
@@ -487,13 +504,14 @@ function uniUI(note){
   $('#src').textContent=U.on?'Reading strokes from the Uni':'Reading typed text';
   const h=hidState(),chrome='Chrome, Edge or Chromium';
   $('#uconn').hidden=h==='blocked'||U.on||U.helper;$('#udis').hidden=!U.on||U.helper;
-  $('#unote').textContent=note||(U.on?'Connected'+(U.helper?' through the helper':'')+'. Every stroke lands on the tape, whatever it translates to. Text the Uni types is ignored on this page.'
+  $('#unote').textContent=note||(U.on?'Connected'+(U.helper?' through the helper':'')+'. Text the Uni types only goes into a text field you have selected.'
     :U.helper?(U.why==='denied'?'The helper found the Uni but may not open it. Your user needs access to it through a udev rule.'
       :U.why==='locked'?'Console access is locked on the Uni. Unlock it, then plug it in again.'
       :'The helper is running, but the Uni is not plugged in.')
     :h==='blocked'?'This hosted page cannot use USB devices, so drills read the typed text. For raw strokes, open the local copy of this app (steno-practice.html) in '+chrome+', or run the helper and open http://localhost:8321 in any browser. Export and Import on the Progress page bring your progress along.'
     :h==='none'?'This browser cannot read USB keyboards itself, so drills read the typed text. For raw strokes, start the helper on this computer and press Connect Uni, or use '+chrome+'.'
     :'Connect the Uni to read its strokes directly. Pick "The Uni (Javelin)" in the browser\'s list.');
+  tapeUI();
   if(R&&R.words&&R.words.length&&!R.done&&!$('#run').hidden)renderDrill();
 }
 function fields(s){
@@ -557,18 +575,18 @@ const quiet=()=>send('disable_events paper_tape button_state').catch(()=>{});
 addEventListener('pagehide',()=>{if(U.dev&&U.on)quiet()});
 addEventListener('pageshow',e=>{if(e.persisted&&U.dev&&U.on)events().catch(()=>{})});
 async function connectUni(){
-  if(U.helper){location.hash='tape';return}
-  if(hidState()!=='ok'){location.hash='tape';if(hidState()==='none')startHelper(true);return}
+  if(U.helper){openSide();return}
+  if(hidState()!=='ok'){openSide();if(hidState()==='none')startHelper(true);return}
   try{const ds=await navigator.hid.requestDevice({filters:HIDF});const d=ds.find(isUni);if(d)await attach(d)}
   catch(e){uniUI('Could not connect: '+e.message)}
 }
-$('#uni').onclick=()=>U.on?location.hash='tape':connectUni();
+$('#uni').onclick=()=>U.on?openSide():connectUni();
 $('#uconn').onclick=connectUni;
 $('#udis').onclick=async()=>{if(U.on)await quiet();await detach();uniUI()};
 // While strokes come in raw, drop the text the Uni types, so it cannot press buttons or scroll the page.
 document.addEventListener('keydown',e=>{
   if(!U.on||e.ctrlKey||e.metaKey||e.altKey)return;
-  const run=!$('#run').hidden;if(!run&&!Touch.isOpen()&&location.hash!=='#tape')return;
+  const run=!$('#run').hidden;if(!run&&!Touch.isOpen()&&e.key.length>1&&e.key!=='Enter'&&e.key!=='Backspace')return; // arrows and paging still scroll
   if(e.key==='Tab'||e.key==='Escape'||(e.key==='Enter'&&run&&R.done))return;
   if(document.activeElement.matches('button,select,a,input,textarea'))return;
   e.preventDefault();e.stopPropagation();
@@ -582,10 +600,22 @@ function onButtons(d){
 }
 const rollLine=o=>{const on=parseRaw(o);return ORDER.map((k,i)=>on.has(k)?OL[i]:' ').join('')};
 const ROLL=[];
+// The sidebar opens as last left, or closed on a narrow screen. openSide() is for this visit only.
+const NARROW=matchMedia('(max-width:1100px)');var sideOpen=null;
+function tapeUI(){
+  const c=sideOpen===null?S.settings.tapeClosed??NARROW.matches:!sideOpen,h=document.documentElement.classList;
+  h.toggle('sclosed',c);$('#ttoggle').setAttribute('aria-expanded',String(!c));
+  const was=h.contains('showroll'),roll=U.on||(ROLL.length>0&&$('#run').hidden);h.toggle('showroll',roll);
+  if(roll&&!was)$('#roll').scrollTop=1e9;
+}
+function openSide(){sideOpen=true;tapeUI()}
+NARROW.addEventListener('change',tapeUI);
+$('#ttoggle').onclick=()=>{const c=!document.documentElement.classList.contains('sclosed');sideOpen=!c;S.settings.tapeClosed=c;save();tapeUI();if(!c)for(const q of ['#roll','#tape'])$(q).scrollTop=1e9};
+$('#side').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()}); // the text field keeps the focus
 function addRoll(o,t,undo,g,gap){
   ROLL.push({o,t,undo,g});if(ROLL.length>2000)ROLL.shift();
   const el=$('#roll'),d=document.createElement('div');d.className=undo?'undo':g?'gone':'';
-  d.innerHTML=`<span class="rk">${esc(rollLine(o))}</span><span class="rt">${undo?'undo':esc(t)}</span><span class="rg">${gap&&gap<60000?(gap/1000).toFixed(2)+' s':''}</span>`;
+  d.innerHTML=`<span class="rk">${esc(rollLine(o))}</span><span class="rt" title="${undo?'':esc(t)}">${undo?'undo':esc(t)}</span><span class="rg">${gap&&gap<60000?(gap/1000).toFixed(2)+' s':''}</span>`;
   const stick=el.scrollHeight-el.scrollTop-el.clientHeight<60;
   el.appendChild(d);while(el.children.length>ROLL.length)el.firstChild.remove();if(stick)el.scrollTop=el.scrollHeight;
   $('#rcount').textContent=ROLL.length+(ROLL.length===1?' stroke':' strokes');
@@ -603,9 +633,10 @@ function onStroke(o,t,u){
 // Rows of the tape survive an update of the app (see updates below)
 const RK='steno-practice-roll';
 try{const old=JSON.parse(sessionStorage.getItem(RK)||'[]');sessionStorage.removeItem(RK);for(const r of old)addRoll(r.o,r.t,r.undo,r.g)}catch(e){}
-$('#rclear').onclick=()=>{ROLL.length=0;$('#roll').textContent='';$('#rcount').textContent='0 strokes';U.last=0};
+$('#rclear').onclick=()=>{ROLL.length=0;$('#roll').textContent='';$('#rcount').textContent='0 strokes';U.last=0;$('#tape').textContent='';tapeUI()};
 $('#rcopy').onclick=async()=>{const s=ROLL.map(r=>rollLine(r.o)+'  '+(r.undo?'undo':r.t)).join('\n');try{await navigator.clipboard.writeText(s);$('#rcount').textContent='Copied '+ROLL.length+' strokes'}catch(e){$('#rcount').textContent='Copying was blocked'}};
-function drillRow(o,txt,cls){const el=$('#tape'),d=document.createElement('div');d.className=cls;d.innerHTML=`${esc(rollLine(o))}  <span class="w">${esc(txt)}</span>`;el.appendChild(d);el.scrollTop=el.scrollHeight}
+// What the drill made of the newest row on the tape
+function drillRow(txt,cls){const d=$('#roll').lastChild,t=d&&d.querySelector('.rt');if(!t)return;if(cls)d.classList.add(cls);t.textContent=t.title=txt}
 const norm=s=>s.replace(/\s+/g,' ').trim();
 function judge(o,t,u){
   if(!R.start)R.start=Date.now();
@@ -613,25 +644,25 @@ function judge(o,t,u){
   const hit=k=>exp[k]!==undefined&&same(got,parseRaw(exp[k]));
   if(o==='*'&&!hit(R.pos)){
     if(R.bad)R.bad=null;else if(R.pos)R.pos--;
-    R.undid=true;drillRow(o,'undo','');renderDrill();return;
+    R.undid=true;renderDrill();return;
   }
   let next=-1;
   if(hit(R.pos))next=R.pos+1;else if(R.bad&&hit(0))next=1;
   if(next>0){
     R.bad=null;R.pos=next;
-    const fin=next>=exp.length;drillRow(o,fin?w:'…','');
+    const fin=next>=exp.length;if(fin)drillRow(w);
     if(fin)advance(true);else renderDrill();
     return;
   }
   const tt=norm(t);
   if(tt&&(tt===w||(w.length>1&&tt.toLowerCase()===w.toLowerCase()))){ // another outline for the same word
     if(u&&!R.undid)R.miss.delete(R.i); // its earlier strokes looked wrong only until the word was complete
-    drillRow(o,w+' (other outline, drill has '+R.st[R.i]+')','');advance(true);return;
+    drillRow(w+' (drill: '+R.st[R.i]+')');advance(true);return;
   }
   const want=parseRaw(exp[R.pos]||'');
   R.bad={o,miss:[...want].filter(k=>!got.has(k)),extra:[...got].filter(k=>!want.has(k))};
   R.miss.add(R.i);if(S.settings.hint==='miss')R.shown=true;
-  drillRow(o,t||'no translation','miss');renderDrill();
+  drillRow(t||'no translation','miss');renderDrill();
 }
 function rawMsg(){
   const el=$('#rawmsg');el.classList.toggle('bad',!!R.bad);
@@ -818,8 +849,6 @@ function addTape(w,outline,ok){
 }
 let badT=null,lastBad='';
 function logIn(v,cls){if(!v)return;const el=$('#tape');const d=document.createElement('div');d.className=cls;d.textContent=(cls==='bad'?'✗ ':'… ')+v;el.appendChild(d);el.scrollTop=el.scrollHeight}
-function tapeUI(){const c=!!S.settings.tapeClosed;document.querySelector('.tape').classList.toggle('closed',c);$('#ttoggle').setAttribute('aria-expanded',String(!c))}
-$('#ttoggle').onclick=()=>{S.settings.tapeClosed=!S.settings.tapeClosed;save();tapeUI();$('#typed').focus()};
 function advance(ok){clearTimeout(badT);clearTimeout(missT);lastBad='';R.badVal=null;R.pos=0;R.bad=null;R.undid=false;
   const w=R.words[R.i];R.res=R.res||[];R.res[R.i]=ok&&!R.miss.has(R.i);
   const ws=S.words[w]||(S.words[w]={n:0,m:0});ws.n++;if(R.miss.has(R.i))ws.m++;if(R.st[R.i])ws.s=R.st[R.i];
@@ -889,8 +918,8 @@ function renderLessons(){
 $('#lessons').onchange=e=>{const id=e.target.dataset.c;if(!id)return;if(e.target.checked)S.chapters[id]=Date.now();else delete S.chapters[id];save();renderChapters()};
 $('#lessons').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;pick(b.dataset.l)};
 function pick(id){S.settings.lesson=id;save();renderLessons();newRound();openRun()}
-function openRun(){tapeUI();$('#run').hidden=false;document.body.classList.add('running');setTimeout(()=>$('#typed').focus(),60)}
-function closeRun(){$('#run').hidden=true;document.body.classList.remove('running');renderLessons();if(location.hash!=='#practice')location.hash='practice'}
+function openRun(){$('#run').hidden=false;tapeUI();document.body.classList.add('running');setTimeout(()=>$('#typed').focus(),60)}
+function closeRun(){$('#run').hidden=true;tapeUI();document.body.classList.remove('running');renderLessons();if(location.hash!=='#practice')location.hash='practice'}
 $('#close').onclick=closeRun;
 // ---------- chapters ----------
 function partHTML(p,base){const d=p.c.filter(c=>S.chapters[c[0]]).length;return `<div class="part"><h3>${esc(p.t)}<span>${d}/${p.c.length}</span></h3>${p.c.map(([id,t,u,les])=>{const st=S.chapters[id];const dt=st?new Date(st).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';

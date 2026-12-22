@@ -21,7 +21,7 @@ const T=s=>p.textContent(s);const ok=(n,v)=>{if(!v)failed++;console.log(v?'ok  '
 await p.click('#uni');await p.waitForTimeout(200);
 ok('connects',(await T('#uni'))==='Uni connected');console.log(await p.evaluate(()=>DEV.cmds));
 // tape
-await p.click('nav a[data-v=tape]');await p.waitForTimeout(150);
+ok('tape beside practice',await p.isVisible('#roll')&&await p.isVisible('#lessons,#v-practice'));
 await p.evaluate(()=>{st('KAT','cat');st('WAU','wau');st('TER','water',1);st('*','',1);st('#-R','1');st('19','x');DEV.out('EV e: b\nd: '+btoa(String.fromCharCode(1|32,0,128,0))+'\n\n')});
 console.log(await p.evaluate(()=>[...document.querySelectorAll('#roll div')].map(d=>d.className+'|'+d.innerText.replace(/\n/g,'|'))));
 ok('live keys',await p.evaluate(()=>[...document.querySelectorAll('#rollkb .live')].map(k=>k.textContent).join())==='S,*,A');
@@ -40,7 +40,7 @@ for(let i=0;i<400;i++){const z=await cur();if(z.w.startsWith('Done'))break;for(c
 console.log(await cur());await p.keyboard.type(' ');ok('space does not restart',(await cur()).w.startsWith('Done'));await p.keyboard.press('Enter');ok('enter restarts',(await cur()).p.startsWith('0/'));
 await p.keyboard.press('Escape');await p.click('#close');
 // free writing, raw
-await p.click('nav a[data-v=write]');await p.waitForTimeout(150);await p.keyboard.type('hello');ok('uni text lands in free writing',await p.inputValue('#ftext')==='hello');
+await p.click('nav a[data-v=write]');await p.waitForTimeout(150);await p.click('#ttoggle');ok('sidebar closes',!await p.isVisible('#roll')&&await p.evaluate(()=>JSON.parse(localStorage.getItem('steno-practice-v1')).settings.tapeClosed===true));await p.click('#ttoggle');await p.keyboard.type('hello');ok('uni text lands in free writing',await p.inputValue('#ftext')==='hello');
 await p.evaluate(()=>{st('TKPWO','go');st('SRERPB','govern',1);st('-PLT','government',1)});console.log((await T('#fhint')).replace(/\s+/g,' ').slice(0,140));
 await p.evaluate(()=>{st('TPH','in');st('-T','the')});console.log((await T('#fhint')).replace(/\s+/g,' ').slice(0,140));
 await p.evaluate(()=>{st('WAURT','water')});ok('no hint for short outline',(await T('#fhint h3'))==='in the');
@@ -48,7 +48,7 @@ await p.evaluate(()=>{st('STAOP','stoop');st('-G','{^ing}')});console.log((await
 
 await p.click('[data-hide="stooping"]');ok('hide',!(await T('#flist')).includes('stooping'));
 ok('no hint for half a word',!(await T('#flist')).includes('governTK'));await p.click('#fdrill');console.log(await cur());await p.click('#close');
-await p.click('nav a[data-v=tape]');await p.click('#udis');await p.waitForTimeout(100);ok('events off on disconnect',await p.evaluate(()=>DEV.cmds.at(-1)==='c01 disable_events paper_tape button_state'));await p.click('nav a[data-v=write]');
+await p.click('#udis');await p.waitForTimeout(100);ok('events off on disconnect',await p.evaluate(()=>DEV.cmds.at(-1)==='c01 disable_events paper_tape button_state'));await p.click('nav a[data-v=write]');
 await p.fill('#ftext','');await p.type('#ftext','The information about the water, as well as people. ');
 console.log((await T('#flist')).replace(/\s+/g,' '));
 // typed drill still works
@@ -60,6 +60,9 @@ await p.keyboard.down('c');ok('uni text presses no touch key',(await tch()).on==
 await p.evaluate(o=>st(o,'x'),(await tch()).st);let q=await tch();ok('whole word on the Uni answers a vowel drill',q.n===1&&q.ok===1);
 await p.evaluate(()=>st('*','',1));ok('undo is no answer',(await tch()).n===1);await p.click('#back');await p.waitForTimeout(80);
 ok('no page errors',!errs.length);
-await p.setViewportSize({width:390,height:800});for(const h of ['write','tape','practice']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(80);ok('fits phone '+h,await p.evaluate(()=>document.documentElement.scrollWidth<=390))}
-await p.evaluate(()=>location.hash='write');
+await p.setViewportSize({width:390,height:800});for(const h of ['write','progress','practice']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(80);ok('fits phone '+h,await p.evaluate(()=>document.documentElement.scrollWidth<=390))}
+const n=await c.newPage();await n.setViewportSize({width:390,height:800});await n.goto(PAGE);await n.evaluate(()=>localStorage.clear());await n.reload();
+ok('starts closed on a phone',!await n.isVisible('#sbody'));await n.click('#ttoggle');await n.reload();ok('remembers open',await n.isVisible('#sbody'));
+await n.evaluate(()=>location.hash='touch');await n.waitForTimeout(80);ok('hidden over touch drills on a phone',!await n.isVisible('#side'));
+await n.goto(PAGE+'#tape');await n.reload();ok('old tape address opens it',await n.isVisible('#sbody')&&await n.evaluate(()=>location.hash==='#practice'));
 await b.close();process.exit(failed?1:0);
