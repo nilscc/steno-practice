@@ -1,6 +1,6 @@
 # Steno practice
 
-Drills, free writing and a live paper tape for learning [Lapwing](https://lapwing.aerick.ca) steno theory. One static page, no account, progress stays in the browser (export and import as JSON).
+Drills, free writing and a live paper tape for learning [Lapwing](https://lapwing.aerick.ca) steno theory. One static page, no account. Progress stays in the browser, can be exported and imported as JSON, and can be kept in a private GitHub repo.
 
 ## Input
 
@@ -11,6 +11,12 @@ The app uses the best input it can get:
 3. **WebHID.** Chrome, Edge and Chromium read the keyboard directly. Press **Connect Uni**.
 
 With 2 and 3 the app sees every stroke, so it can show a real tape, name the wrong keys and compare your outlines with shorter ones. Both read the paper tape events of the [Javelin](https://github.com/jthlim/javelin-steno) firmware. The keyboard picture is The Uni v4.
+
+## Progress in a GitHub repo
+
+Optional, on the Progress page. Make a private repo, then a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for only that repo with Contents set to read and write, and paste both into the app once per browser. After each round the app merges its progress with `progress.json` in that repo and commits it. The browser copy is always saved first, so nothing is lost offline or without a token.
+
+The token is stored in the browser for the site's address and sent only to `api.github.com`. Other pages under the same `github.io` name share that storage, so do not host code there that you do not trust.
 
 ## Build
 
@@ -47,7 +53,7 @@ The module also adds the udev rule that Chromium needs.
 
 ## Tests
 
-    npm i playwright && python3 build.py && node test/app.mjs && node test/helper.mjs && node test/update.mjs
+    npm i playwright && python3 build.py && node test/app.mjs && node test/helper.mjs && node test/update.mjs && node test/github.mjs
 
 ## Licence
 

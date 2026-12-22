@@ -130,6 +130,8 @@ body.raw #typed{display:none}body.raw #rawmsg{display:flex}
 .rg{flex:none;color:#9a9aa6;font-size:13px}
 #roll .undo{color:#ff9a88}#roll .gone{color:#7d7d88}#roll .gone .rt{text-decoration:line-through}
 #unote{min-height:3em}
+.ghf{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.ghf label{flex:1 1 240px;font-size:14px;color:var(--mute)}
+.ghf input{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .scroll{overflow-x:auto}
 #ftext{min-height:260px;font:18px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;padding:16px}
@@ -320,6 +322,17 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
       <div id="missed"></div>
     </div>
   </div>
+  <div class="backup" id="ghbox">
+    <h3 style="font-size:20px">Save to GitHub</h3>
+    <form id="ghform">
+      <p class="sub" style="margin:6px 0 12px">Keeps your progress in a private repo of yours, so every browser you connect has the same. Without it, progress stays in this browser. You need a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a> for only that repo, with Contents set to read and write.</p>
+      <div class="ghf"><label>Repo<input id="ghrepo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="owner/steno-progress"></label>
+      <label>Token<input id="ghtoken" type="password" autocomplete="off" placeholder="github_pat_…"></label><button id="ghgo" class="pri">Connect</button></div>
+      <p class="sub" style="margin:10px 0 0">The token is stored in this browser and only ever sent to GitHub. It is not part of an export.</p>
+      <p id="ghmsg" role="status" style="margin:8px 0 0"></p>
+    </form>
+    <div id="ghon" hidden><p id="ghstate" role="status" style="margin:6px 0 0"></p><div class="ctrl"><button id="ghnow">Save now</button><button id="ghoff">Disconnect and forget the token</button></div></div>
+  </div>
   <div class="backup">
     <h3 style="font-size:20px">Backup</h3>
     <p class="sub" style="margin:6px 0 0">Your progress is saved in this browser. Opened inside Claude, it is saved to your Claude account too. Export a JSON file to keep your own copy, or to move it to another version of this app.</p>
@@ -387,6 +400,7 @@ function save(){
   S.updated=Date.now();
   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
   if(remote&&remote.ready){clearTimeout(timer);timer=setTimeout(push,800)}
+  ghSoon(30000);
 }
 function push(){
   const snap=JSON.parse(JSON.stringify(S));
@@ -812,7 +826,7 @@ function finish(){
   const off=S.settings.off||(S.settings.off={});for(const [k,c] of R.used)off[k]=(off[k]||0)+c;
   S.sessions.push({id:R.end,lesson:R.id,words:R.words.length,wpm:m.wpm,acc:m.acc,miss:R.miss.size});
   if(S.sessions.length>300)S.sessions=S.sessions.slice(-300);
-  save();
+  save();ghSoon(1000);
   $('#cur').textContent=`Done: ${m.wpm} WPM, ${m.acc}%`;showStroke('');$('#typed').disabled=true;
   $('#hintnote').textContent='Press Restart or Enter for the next round.';
   R.done=true;rawMsg();if(!U.on)$('#restart').focus();renderLessons();
@@ -914,9 +928,117 @@ function load(txt){
 }
 $('#load').onclick=()=>load($('#paste').value);
 $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(load);e.target.value=''};
+// ---------- progress in a GitHub repo (optional) ----------
+// One JSON file in a repo of yours, written with a token that is kept in this browser only and never exported.
+// The browser copy S is always saved first; GitHub is merged in when it can be reached.
+const GK='steno-practice-github',GB='steno-practice-github-base',GFILE='progress.json';
+let G=null,ghBusy=null,ghAgain=false,ghTimer=null,ghAt=0;
+try{G=JSON.parse(localStorage.getItem(GK)||'null')}catch(e){}
+const copy=x=>JSON.parse(JSON.stringify(x));
+const canon=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort((p,q)=>p[0]<q[0]?-1:1)):v);
+// Menus may differ between devices, so they alone are no reason for a commit
+const worth=x=>canon({...x,updated:0,settings:(x.settings||{}).off||{}});
+// Three-way merge: base is what both sides last agreed on (null the first time).
+function mergeKeys(a,b,o,both){
+  a=a||{};b=b||{};const out={};
+  for(const k of new Set([...Object.keys(b),...Object.keys(a)])){
+    const x=a[k],y=b[k],z=o?o[k]:undefined;
+    if(x!==undefined&&y!==undefined)out[k]=both(x,y,z);
+    else if(z===undefined)out[k]=x!==undefined?x:y; // new on one side; otherwise it was removed on the other
+  }
+  return out;
+}
+const total=(x,y,z,k)=>z?Math.max(0,(x[k]||0)+(y[k]||0)-(z[k]||0)):Math.max(x[k]||0,y[k]||0);
+function merge(a,b,o){
+  const eq=(x,y)=>canon(x)===canon(y),newer=(a.updated||0)>=(b.updated||0);
+  const pick3=(x,y,z)=>z!==undefined&&eq(x,z)?y:z!==undefined&&eq(y,z)?x:newer?x:y;
+  const out=Object.assign({},b,a);
+  out.updated=Math.max(a.updated||0,b.updated||0);
+  out.chapters=mergeKeys(a.chapters,b.chapters,o&&o.chapters,pick3);
+  out.words=mergeKeys(a.words,b.words,o&&o.words,(x,y,z)=>({...y,...x,n:total(x,y,z,'n'),m:total(x,y,z,'m')}));
+  if(a.short||b.short)out.short=mergeKeys(a.short,b.short,o&&o.short,(x,y,z)=>{const r={...y,...x,n:total(x,y,z,'n'),v:total(x,y,z,'v')};if(x.x||y.x)r.x=1;return r});
+  const byId=l=>Object.fromEntries((l||[]).map(s=>[s.id,s]));
+  out.sessions=Object.values(mergeKeys(byId(a.sessions),byId(b.sessions),o&&byId(o.sessions),x=>x)).sort((x,y)=>x.id-y.id).slice(-300);
+  const sa=a.settings||{},sb=b.settings||{},off=mergeKeys(sa.off,sb.off,null,(x,y)=>Math.max(x,y));
+  out.settings=a.updated?{...sb,...sa}:{...sa,...sb};if(Object.keys(off).length)out.settings.off=off;
+  return out;
+}
+const b64=s=>{const u=new TextEncoder().encode(s);let r='';for(let i=0;i<u.length;i+=8192)r+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(r)};
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function gh(path,opt={}){
+  let r;
+  try{r=await fetch('https://api.github.com/repos/'+G.repo+path,{cache:'no-store',...opt,headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',Authorization:'Bearer '+G.token}})}
+  catch(e){throw Object.assign(new Error('GitHub cannot be reached'),{soft:true})}
+  const j=await r.json().catch(()=>({}));
+  if(r.ok)return j;
+  const t=r.status===401?'the token is wrong or has expired':r.status===403&&/rate limit/i.test(j.message||'')?'GitHub\'s rate limit is used up, it retries later'
+    :r.status===403?'the token may not write to this repo (it needs Contents: read and write)':r.status===404?'repo not found, or the token has no access to it':'GitHub answered '+r.status+(j.message?' ('+j.message+')':'');
+  throw Object.assign(new Error(t),{status:r.status});
+}
+async function ghRead(){
+  let f;
+  try{f=await gh('/contents/'+GFILE)}catch(e){if(e.status!==404)throw e;await gh('');return {data:null}} // the second call tells a missing file from a missing repo
+  let d=null;if(f.content){try{d=JSON.parse(unb64(f.content))}catch(e){}}
+  if(!d||d.v!==1||!Array.isArray(d.sessions)||typeof d.chapters!=='object')throw new Error(GFILE+' in the repo is not a progress file of this app, so it was left alone');
+  return {data:d,sha:f.sha};
+}
+async function ghRun(){
+  for(let tries=0;;tries++){
+    const {data,sha}=await ghRead();
+    let base=null;try{base=JSON.parse(localStorage.getItem(GB)||'null')}catch(e){}
+    const mine=copy(S),m=data?merge(mine,data,base):mine;
+    if(!data||worth(m)!==worth(data)){
+      if(!data&&!S.updated)return; // nothing to save yet
+      try{await gh('/contents/'+GFILE,{method:'PUT',body:JSON.stringify({message:`Progress: ${m.sessions.length} rounds, ${Object.keys(m.chapters).length} chapters`,content:b64(JSON.stringify(m,null,1)),...(sha?{sha}:{})})})}
+      catch(e){if((e.status===409||e.status===422)&&tries<3)continue;throw e} // another device was faster
+    }
+    // S may have moved on while GitHub answered
+    const now=canon(S)===canon(mine)?m:merge(copy(S),m,mine);
+    const changed=canon(now)!==canon(S);
+    S=Object.assign(blank(),copy(now));S.settings=Object.assign(blank().settings,S.settings);PEND=null;
+    try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(GB,JSON.stringify(m))}catch(e){}
+    if(changed){applySettings();renderAll();renderFree()}
+    return;
+  }
+}
+// Resolves to '' or the reason it failed. Never throws: the browser copy is already safe.
+function ghSync(){
+  if(!G)return Promise.resolve('');
+  clearTimeout(ghTimer);ghTimer=null;
+  if(ghBusy){ghAgain=true;return ghBusy}
+  const g=G;
+  return ghBusy=ghRun().then(()=>'',e=>e.message).then(err=>{
+    ghBusy=null;ghAt=Date.now();
+    if(G===g){setSync(!err,err?'Saved in this browser ('+err+')':'Saved to GitHub');ghUI(err)}
+    if(ghAgain){ghAgain=false;if(!err&&G)return ghSync()}
+    return err;
+  });
+}
+const ghSoon=ms=>{if(!G)return;clearTimeout(ghTimer);ghTimer=setTimeout(ghSync,ms)};
+function ghUI(err){
+  $('#ghbox').hidden=window.top!==window;
+  $('#ghform').hidden=!!G;$('#ghon').hidden=!G;
+  if(G){$('#ghstate').textContent=(err?'Not saved to '+G.repo+': '+err+'. ':'Saving to '+G.repo+' after each round. ')+(err?'Your progress is safe in this browser and is sent when it works again.':'')}
+}
+$('#ghform').onsubmit=async e=>{
+  e.preventDefault();
+  const repo=$('#ghrepo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/*$/,''),token=$('#ghtoken').value.trim(),m=$('#ghmsg');
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){m.textContent='Write the repo as owner/name.';return}
+  if(!token){m.textContent='Paste a token first.';return}
+  m.textContent='Connecting…';$('#ghgo').disabled=true;
+  try{if(ghBusy)await ghBusy;G={repo,token};localStorage.removeItem(GB)}catch(x){}
+  const err=await ghSync();$('#ghgo').disabled=false;
+  if(err){G=null;setSync(false);ghUI();m.textContent='Could not connect: '+err+'.';return}
+  $('#ghtoken').value='';m.textContent='';
+  try{localStorage.setItem(GK,JSON.stringify(G))}catch(x){}
+};
+$('#ghnow').onclick=()=>ghSync();
+$('#ghoff').onclick=()=>{G=null;clearTimeout(ghTimer);try{localStorage.removeItem(GK);localStorage.removeItem(GB)}catch(e){}setSync(false);ghUI()};
+document.addEventListener('visibilitychange',()=>{if(!G)return;if(document.hidden){if(ghTimer)ghSync()}else if(Date.now()-ghAt>300000)ghSync()});
+addEventListener('online',()=>ghSync());
 // ---------- updates (hosted build only) ----------
 const VERSION='__VERSION__';let next='',lastKey=0,busy=false;
-const idle=()=>$('#run').hidden&&!$('#paste').value&&Date.now()-lastKey>20000&&Date.now()-(U.at||0)>20000;
+const idle=()=>$('#run').hidden&&!$('#paste').value&&!$('#ghtoken').value&&!ghBusy&&Date.now()-lastKey>20000&&Date.now()-(U.at||0)>20000;
 async function reloadTo(){
   if(busy)return;busy=true;
   try{ // the new page may reach this server a little later than version.json
@@ -939,6 +1061,8 @@ $('#upd').onclick=reloadTo;
 // ---------- boot ----------
 function renderAll(){renderLessons();renderChapters();renderProgress()}
 $('#rollkb').innerHTML=kbHTML(new Set());applySettings();renderAll();newRound();route();uniUI();
+{const o=location.hostname.match(/^([\w-]+)\.github\.io$/);$('#ghrepo').value=o?o[1]+'/steno-progress':''}
+ghUI();if(G)ghSync();
 window.addEventListener('hashchange',route);
 connect();
 }

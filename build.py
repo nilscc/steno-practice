@@ -8,6 +8,10 @@ import hashlib, json, pathlib, shutil, sys
 root = pathlib.Path(__file__).resolve().parent
 read = lambda p: (root / p).read_text(encoding="utf-8")
 html = read("src/app.html").replace("__BRIEFS__", read("data/briefs.json")).replace("__DATA__", '{"lw":' + read("data/lw.json") + "}")
+# The page may hold a GitHub token, so it can only talk to itself, GitHub and the local helper
+CSP = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\' \'unsafe-inline\'; style-src \'unsafe-inline\' https://fonts.googleapis.com; '
+       'font-src https://fonts.gstatic.com; img-src \'self\' data:; manifest-src \'self\'; worker-src \'self\'; base-uri \'none\'; form-action \'none\'; '
+       'connect-src \'self\' https://api.github.com ws://localhost:8321">')
 if len(sys.argv) > 1:
     out = pathlib.Path(sys.argv[1])
     html = html.replace("<!--PWA-->\n", "").replace("__VERSION__", "")
@@ -17,7 +21,7 @@ else:
     pwa = sorted((root / "src/pwa").iterdir())
     version = hashlib.sha256(html.encode() + b"".join(p.read_bytes() for p in pwa)).hexdigest()[:12]
     html = html.replace("<!--PWA-->", '<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icon-192.png">\n'
-                        '<link rel="apple-touch-icon" href="icon-192.png">\n<meta name="theme-color" content="#18181c">').replace("__VERSION__", version)
+                        '<link rel="apple-touch-icon" href="icon-192.png">\n<meta name="theme-color" content="#18181c">\n' + CSP).replace("__VERSION__", version)
     for p in pwa:
         shutil.copy(p, out.parent)
     (out.parent / "version.json").write_text(json.dumps({"version": version}))
