@@ -11,12 +11,14 @@ function load(txt){
 }
 const exact=w=>{const l=w.toLowerCase();return W.filter(x=>x.l===l)};
 const starting=(w,n)=>{const l=w.toLowerCase(),r=[];for(const x of W){if(x.l.length>l.length&&x.l.startsWith(l)&&r.push(x)===n)break}return r};
+// Wrong keys in a stroke. One key pressed instead of another is less than two mistakes.
+const strokeOff=(a,b)=>{const p=pop(a&~b),q=pop(b&~a);return Math.max(p,q)+Math.min(p,q)/2};
 // Number of wrong keys between two outlines. Strokes that are still missing at the end cost little: the attempt may have stopped early.
 function keysOff(a,b){
   let row=b.map((_,j)=>(j+1)*4);row.unshift(0);
   for(let i=0;i<a.length;i++){
     const next=[(i+1)*4];
-    for(let j=0;j<b.length;j++)next.push(Math.min(row[j]+pop(a[i]^b[j]),row[j+1]+4,next[j]+4));
+    for(let j=0;j<b.length;j++)next.push(Math.min(row[j]+strokeOff(a[i],b[j]),row[j+1]+4,next[j]+4));
     row=next;
   }
   let best=row[b.length];
@@ -28,23 +30,24 @@ function lettersOff(a,b){
   for(let i=0;i<a.length;i++){const next=[i+1];for(let j=0;j<b.length;j++)next.push(Math.min(row[j]+(a[i]!==b[j]),row[j+1]+1,next[j]+1));row=next}
   return row[b.length];
 }
-// Words close to all of the attempts [{o:outline, t:what it wrote}], by keys or by spelling. Common words win ties.
-function near(tries,n){
-  const T=tries.slice(-4).map(x=>({b:x.o.split('/').map(bits),t:/^[a-z'-]{2,}$/i.test(x.t)?x.t.toLowerCase():''})),not=new Set(T.map(x=>x.t)),top=[];
+// Words close to all of the attempts [{o:outline, t:what it wrote}], by keys or by spelling, without those in skip. first: the first word of an attempt that wrote several. Common words win ties.
+function near(tries,n,skip){
+  const T=tries.slice(-4).map(x=>({b:[x.o,x.first].filter(Boolean).map(o=>o.split('/').map(bits)),t:/^[a-z'-]{2,}$/i.test(x.t)?x.t.toLowerCase():''})),not=new Set(T.map(x=>x.t)),top=[];
   W.forEach((x,i)=>{
-    if(not.has(x.l)||x.l.length<2)return;
+    if(not.has(x.l)||x.l.length<2||(skip&&skip.has(x.w)))return;
     const common=1.2*Math.log10(i+1000);if(top.length===n&&common>=top[n-1].c)return;
     if(!x.b)x.b=x.o.map(o=>o.split('/').map(bits));
-    let sum=0;
+    let sum=0;x.k=0;
     for(const a of T){
-      let c=8;for(const b of x.b)if(Math.abs(b.length-a.b.length)<4)c=Math.min(c,keysOff(a.b,b));
+      let c=8;x.b.forEach((b,k)=>{for(const q of a.b)if(Math.abs(b.length-q.length)<4){const d=keysOff(q,b);if(d<c){c=d;x.k=k}}});
       if(a.t&&a.t[0]===x.l[0]&&Math.abs(a.t.length-x.l.length)<3)c=Math.min(c,1.5*lettersOff(a.t,x.l));
       sum+=c;
     }
     const c=sum/T.length+common;
     if(sum/T.length<5&&(top.length<n||c<top[n-1].c)){top.push({c,x});top.sort((p,q)=>p.c-q.c);if(top.length>n)top.pop()}
   });
-  return top.map(t=>t.x);
+  // show the outline that is close to the attempt, unless the usual one is as short
+  return top.map(({x})=>({w:x.w,l:x.l,out:x.k&&x.b[x.k].length<x.b[0].length?x.o[x.k]:x.o[0]}));
 }
 // ---- outlines for a word no dictionary has, following Lapwing's letter patterns ----
 const L={b:'PW',c:'K',ch:'KH',d:'TK',f:'TP',g:'TKPW',h:'H',j:'SKWR',k:'K',l:'HR',m:'PH',n:'TPH',p:'P',ph:'TP',q:'KW',qu:'KW',r:'R',s:'S',sh:'SH',t:'T',th:'TH',v:'SR',w:'W',wh:'WH',x:'KP',y:'KWR',z:'STKPW',kn:'TPH',wr:'WR',sc:'SK',sch:'SKH',ck:'K',rh:'R',gh:'TKPW'};

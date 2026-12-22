@@ -46,6 +46,6 @@ await p.click('nav a[data-v=touch]');await p.click('#menu');await p.click('#rese
 // desktop
 const d=await (await b.newContext({viewport:{width:1280,height:800}})).newPage();d.on('pageerror',e=>errs.push(String(e)));await d.goto(PAGE+'#touch');
 await d.keyboard.down('c');ok('desktop keys work',await d.evaluate(()=>[...document.querySelector('#touch').shadowRoot.querySelectorAll('.key.on')].map(k=>k.dataset.k).join())==='A');await d.keyboard.up('c');
-await d.click('#back');await d.keyboard.press('c');ok('quiet when closed',(await d.evaluate(()=>JSON.parse(localStorage.getItem('steno-practice-v1')||'{}').touch?.dn||0))<=1);
+await d.click('#back');await d.waitForFunction(()=>document.querySelector('#touch').hidden);await d.keyboard.press('c');ok('quiet when closed',(await d.evaluate(()=>JSON.parse(localStorage.getItem('steno-practice-v1')||'{}').touch?.dn||0))<=1);
 ok('no page errors',!errs.length);if(errs.length)console.log(errs);
 await b.close();process.exit(failed?1:0);

@@ -173,9 +173,9 @@ body.raw #typed{display:none}body.raw #rawmsg{display:flex}
 #ftext{min-height:260px;font:18px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;padding:16px}
 #fhint{background:var(--band);color:var(--bandink);border-radius:16px;padding:18px}
 #fhint h3{font-size:24px}#fhint p{margin:6px 0 14px;overflow-wrap:anywhere}#fhint b{font-family:"Space Grotesk",sans-serif;letter-spacing:.03em}
-#flist tbody tr{cursor:pointer}#flist tbody tr:hover,#flist tr.lock{background:var(--soft)}#flist tr.lock td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
-#flist td .w{background:none;border:0;padding:0;text-align:left;font-size:16px}
-#flist td.s{overflow-wrap:anywhere}#flist button{min-height:36px;padding:0 10px;font-size:14px}
+:is(#flist,#llist) tbody tr{cursor:pointer}:is(#flist,#llist) tbody tr:hover,:is(#flist,#llist) tr.lock{background:var(--soft)}:is(#flist,#llist) tr.lock td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+:is(#flist,#llist) td .w{background:none;border:0;padding:0;text-align:left;font-size:16px}
+:is(#flist,#llist) td.s{overflow-wrap:anywhere}:is(#flist,#llist) button{min-height:36px;padding:0 10px;font-size:14px}
 /* lessons */
 .sec{padding:32px 0}
 .sec h2{font-size:28px;margin-bottom:6px}
@@ -323,6 +323,8 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
   </div>
   <div class="clink" style="margin:30px 0 8px"><h3 style="font-size:20px">Worth learning, most strokes saved first</h3><button id="fdrill" class="pri" hidden>Drill these</button></div>
   <div id="flist"></div>
+  <div class="clink" style="margin:30px 0 8px"><h3 style="font-size:20px">Looked up most often</h3><button id="ldrill" class="pri" hidden>Drill these</button></div>
+  <div id="llist"></div>
 </div></div></section>
 
 
@@ -407,6 +409,7 @@ const PARTS=[
 const BR=w=>w.concat(w.slice().reverse());
 const TREE=[
  ...D.lw.map(c=>({id:c.id,sec:c.sec,t:c.t,n:c.n,url:'https://lapwing.aerick.ca/Chapter-'+String(c.n).padStart(2,'0')+'.html',subs:c.subs})),
+ {id:'look',sec:'Review',t:'Looked-up words',d:'Words you had to look up in Free writing, most often first.',subs:[]},
  {id:'short',sec:'Review',t:'Shorter outlines',d:'Briefs and shorter outlines found in Free writing.',subs:[]},
  {id:'missed',sec:'Review',t:'Words you miss',d:'Your most-missed words so far, worst first.',subs:[]}
 ];
@@ -415,7 +418,7 @@ function findL(id){
   return null;
 }
 const missedWords=()=>Object.entries(S.words).filter(([w,s])=>s.m>0&&s.s).sort((a,b)=>(b[1].m/b[1].n)-(a[1].m/a[1].n)||b[1].m-a[1].m).map(([w,s])=>w+'\t'+s.s).slice(0,60);
-const POOL={missed:()=>missedWords(),short:()=>shortWords()};
+const POOL={missed:()=>missedWords(),short:()=>shortWords(),look:()=>lookWords()};
 const toks=g=>g.split(' ').length;
 const count=sub=>sub.fixed?sub.w.reduce((a,g)=>a+toks(g),0):sub.w.length;
 const word=t=>t.split('\t')[0];const strk=t=>t.split('\t')[1]||'';
@@ -753,6 +756,8 @@ const nst=o=>o.split('/').length;
 const short=()=>S.short||(S.short={});
 const shortWords=()=>Object.entries(short()).filter(([,x])=>!x.x).sort((a,b)=>b[1].v-a[1].v).slice(0,60).map(([w,x])=>w.replace(/ /g,'\u00a0')+'\t'+x.o);
 let SEG=[],HIST=[],lastHint=null,PEND=null,REDO=null; // PEND: the hint the last stroke gave, taken back if the word goes on. REDO: the same after an undo, so writing the word again counts once
+const lookRows=()=>Object.entries(S.look||{}).sort((a,b)=>b[1].n-a[1].n);
+const lookWords=()=>lookRows().slice(0,60).map(([w,x])=>w+'\t'+x.o);
 const sfx=t=>t.match(/^\{\^([a-z']+)\}$/i);
 const plainT=t=>/^[A-Za-z][A-Za-z' -]*$/.test(t);
 function joined(a,b){return [a+b,a.replace(/e$/,'')+b,a.replace(/y$/,'i')+b,a+a.slice(-1)+b]}
@@ -818,15 +823,15 @@ function hint(w,best,used){
 let peek=null; // the entry under the pointer, shown instead of the last hint
 function renderHint(){
   const h=peek||lastHint,el=$('#fhint');
-  document.querySelectorAll('#flist tr[data-w],#sug [data-w]').forEach(x=>{const on=!!(lastHint&&lastHint.lock&&lastHint.w===x.dataset.w&&lastHint.best[0]===x.dataset.o);x.classList.toggle('lock',on);if(x.tagName==='BUTTON')x.setAttribute('aria-pressed',on)});
+  document.querySelectorAll('#flist tr[data-w],#llist tr[data-w],#sug [data-w]').forEach(x=>{const on=!!(lastHint&&lastHint.lock&&lastHint.w===x.dataset.w&&lastHint.best[0]===x.dataset.o);x.classList.toggle('lock',on);if(x.tagName==='BUTTON')x.setAttribute('aria-pressed',on)});
   if(h){
     const all=h.best.map(b=>b.replace('!','')),o=all[0],f=find(h.w),longer=h.used&&nst(h.used)>nst(o);
     el.innerHTML=`<h3>${esc(h.w)}</h3><p>${longer?`You wrote <b>${esc(h.used)}</b> (${nst(h.used)} strokes). `:h.plain||!f?'':`Up to ${f[1][0]} strokes in the dictionary. `}${longer||(f&&!h.plain)?'Shorter':'Outline'}: <b>${esc(all.join(' or '))}</b>${h.best[0].endsWith('!')?', from the book':''}</p>
       <div class="kbs ${nst(o)>1?'multi':''}">${o.split('/').map(p=>kbHTML(parseRaw(p))).join('')}</div>`;
   }else el.innerHTML='<h3>Hints show up here</h3><p>Write a word or phrase that has a shorter outline, for example "government" or "in the".</p>';
 }
-const pinOf=x=>{const w=x.dataset.w,o=x.dataset.o,e=short()[w],mine=!x.closest('#sug');return {w,best:[o],used:mine&&e?e.u:'',plain:!mine,lock:true}};
-for(const id of ['#flist','#sug']){
+const pinOf=x=>{const w=x.dataset.w,o=x.dataset.o,e=short()[w],mine=!!x.closest('#flist');return {w,best:[o],used:mine&&e?e.u:'',plain:!mine,lock:true}};
+for(const id of ['#flist','#llist','#sug']){
   const box=$(id);
   box.addEventListener('mouseover',e=>{const x=e.target.closest('[data-w]');if(x){peek=pinOf(x);renderHint()}else if(peek){peek=null;renderHint()}});
   box.addEventListener('mouseleave',()=>{if(peek){peek=null;renderHint()}});
@@ -836,48 +841,105 @@ const pin=x=>{lastHint=pinOf(x);peek=null;renderHint()};
 function renderFree(){
   const rows=Object.entries(short()).filter(([,x])=>!x.x).sort((a,b)=>b[1].v-a[1].v);
   $('#flist').innerHTML=rows.length?`<div class="scroll"><table><thead><tr><th>Text</th><th>You wrote</th><th>Shorter</th><th>Times</th><th><span class="vh">Hide</span></th></tr></thead><tbody>${rows.slice(0,40).map(([w,x])=>`<tr data-w="${esc(w)}" data-o="${esc(x.o+(x.b?'!':''))}"><td><button class="w">${esc(w)}</button></td><td class="s">${esc(x.u||'')}</td><td class="s">${esc(x.o)}</td><td>${x.n}</td><td><button data-hide="${esc(w)}" aria-label="Do not suggest ${esc(w)} again">Hide</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Nothing yet.</p>';
-  $('#fdrill').hidden=!rows.length;renderHint();
+  $('#fdrill').hidden=!rows.length;
+  const lr=lookRows();$('#ldrill').hidden=!lr.length;
+  $('#llist').innerHTML=lr.length?`<div class="scroll"><table><thead><tr><th>Text</th><th>Outline</th><th>Times</th><th><span class="vh">Remove</span></th></tr></thead><tbody>${lr.slice(0,20).map(([w,x])=>`<tr data-w="${esc(w)}" data-o="${esc(x.o)}"><td><button class="w">${esc(w)}</button></td><td class="s">${esc(x.o)}</td><td>${x.n}</td><td><button data-del="${esc(w)}" aria-label="Remove ${esc(w)}">Remove</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Words you needed the suggestions for show up here once you have written them.</p>';
+  renderHint();
 }
 $('#flist').onclick=e=>{const b=e.target.closest('[data-hide]');if(!b){const x=e.target.closest('tr[data-w]');if(x)pin(x);return}
   peek=null;const x=short()[b.dataset.hide];if(x)x.x=1;if(lastHint&&lastHint.w===b.dataset.hide)lastHint=null;save();renderFree()};
 $('#fdrill').onclick=()=>pick('short');
+$('#llist').onclick=e=>{const b=e.target.closest('[data-del]');if(b){delete S.look[b.dataset.del];peek=null;LAST=null;save();renderFree();return}const x=e.target.closest('tr[data-w]');if(x)pin(x)};
+$('#ldrill').onclick=()=>pick('look');
 const FT='steno-practice-free'; // the draft stays in this browser only
 try{$('#ftext').value=localStorage.getItem(FT)||'';seen=$('#ftext').value.length}catch(e){}
 $('#ftext').addEventListener('input',e=>{const v=e.target.value;try{localStorage.setItem(FT,v)}catch(x){}if(!U.on)freeText(v);else seen=v.length;typedWord(e.target)});
-$('#fclear').onclick=()=>{$('#ftext').value='';try{localStorage.removeItem(FT)}catch(e){}seen=0;SEG=[];HIST=[];TRY=null;lastHint=null;SUG=null;tapeUI();renderFree();$('#ftext').focus()};
+$('#fclear').onclick=()=>{$('#ftext').value='';try{localStorage.removeItem(FT)}catch(e){}seen=0;SEG=[];HIST=[];TRY=LAST=null;lastHint=null;SUG=null;tapeUI();renderFree();$('#ftext').focus()};
 // ---------- suggestions in the sidebar while writing freely ----------
 __SUGGEST_JS__
 // SUG: {k:'spell', w, rows, free, out, msg} for a word written letter by letter, {k:'stuck', rows} after failed attempts.
-// TRY: the outlines written and undone at one spot
-let TRY=null,sugN=0,sugT=0,typT=0;
+// TRY: the attempts at one spot. at: strokes before it, prev: the last text before it, list: what was undone,
+// shown: suggestions on screen, skip: suggestions already passed over, seen: all words suggested so far.
+// LAST: the word accepted last, to take that back if it turns out to be half a word or is undone.
+let TRY=null,LAST=null,sugN=0,sugT=0,typT=0;
 const words=()=>{if(!Suggest.loaded())Suggest.load($('#words').textContent);return Suggest};
 const letter=t=>(t.match(/^(?:\{\^ \^\})?(?:\{>\})?\{&(\p{L}{1,2})\}$/u)||[])[1];
-function spelled(){let w='';for(let i=SEG.length-1;i>=0;i--){const c=letter(SEG[i].t);if(!c)break;w=c+w;if(SEG[i].t.startsWith('{^ ^}'))break}return w}
+function spelled(seg=SEG){let w='';for(let i=seg.length-1;i>=0;i--){const c=letter(seg[i].t);if(!c)break;w=c+w;if(seg[i].t.startsWith('{^ ^}'))break}return w}
+const lastOf=l=>l[l.length-1]||null;
+const newTry=()=>({at:HIST.length,prev:lastOf(SEG),list:[],shown:[],skip:new Set(),seen:new Set(),since:0,again:false});
 function watch(o,was){
-  if(o==='*'){
-    const gone=was.length>SEG.length?was.slice(SEG.length):was.slice(-1);if(!gone.length)return;
-    if(gone.every(x=>letter(x.t))){lookUp(spelled());return}
-    const at=HIST.length,a={o:gone.map(x=>x.o).join('/'),t:gone.map(x=>x.t).join(' ')};
-    if(TRY&&!TRY.since){ // one more undo of the same attempt
-      const l=TRY.list[TRY.list.length-1];if(!l.o.startsWith(a.o+'/')){l.o=a.o+'/'+l.o;l.t=a.t}
-      TRY.at=Math.min(TRY.at,at);
-    }else if(TRY&&TRY.since<5&&Math.abs(at-TRY.at)<3){ // all attempts start at the same stroke
-      if(at>TRY.at)a.o=[...SEG.map(x=>x.o).join('/').split('/').slice(TRY.at-at),a.o].join('/');
-      else if(at<TRY.at){const pre=a.o.split('/').slice(0,TRY.at-at).join('/');for(const x of TRY.list)x.o=pre+'/'+x.o;TRY.at=at}
-      TRY.list.push(a);
-    }
-    else TRY={at,list:[a]};
-    TRY.since=0;
-    if(new Set(TRY.list.map(x=>x.o)).size>1)stuck(TRY.list);
+  if(LAST){
+    if(!SEG.includes(LAST.seg)){
+      if(LAST.w){if(LAST.old)S.look[LAST.w]=LAST.old;else delete S.look[LAST.w];save();renderFree()}
+      TRY=LAST.try;if(!SUG)SUG=LAST.sug;LAST=null;renderSug();
+    }else if(SEG.length>25&&SEG.indexOf(LAST.seg)<4)LAST=null; // about to drop out of SEG
+  }
+  if(o==='*')undone(was);else written(was);
+}
+function undone(was){
+  if(was.length===SEG.length&&lastOf(was)===lastOf(SEG))return;
+  const gone=was.length>SEG.length?was.slice(SEG.length):was.slice(-1),at=HIST.length;
+  if(gone.every(x=>letter(x.t))){ // spelled to look it up: the result stays while the letters are taken back
+    const seen=SUG&&SUG.k==='spell'?SUG.rows.map(x=>x.w.toLowerCase()):[];
+    TRY=newTry();for(const w of seen)TRY.seen.add(w);
     return;
   }
-  if(TRY&&++TRY.since>8)TRY=null;
-  if(SEG.length&&letter(SEG[SEG.length-1].t))lookUp(spelled());
+  if(gone.every(x=>/^[{=]/.test(x.t)&&!sfx(x.t)))return; // punctuation and commands
+  const a={o:gone.map(x=>x.o).join('/'),t:gone.map(x=>x.t).join(' ')},l=TRY&&lastOf(TRY.list);
+  if(l&&!TRY.since){ // one more undo of the same attempt: a longer word, or back to an earlier one
+    if(!l.o.startsWith(a.o+'/')){l.o=a.o+'/'+l.o;l.t=a.t+' '+l.t;l.first=a.o}
+  }else if(TRY&&Math.abs(at-TRY.at)<3){ // all attempts start at the same stroke
+    if(at>TRY.at)a.o=[...SEG.map(x=>x.o).join('/').split('/').slice(TRY.at-at),a.o].join('/');
+    else if(at<TRY.at){const pre=a.o.split('/').slice(0,TRY.at-at).join('/');for(const x of TRY.list)x.o=pre+'/'+x.o}
+    if(!TRY.again&&TRY.list.some(x=>sameTry(x,a)))passOver();
+    if(!TRY.list.some(x=>sameTry(x,a)))TRY.list.push(a);
+  }else{TRY=newTry();TRY.list.push(a)}
+  if(at<=TRY.at){TRY.at=at;TRY.prev=lastOf(SEG)}
+  TRY.since=0;TRY.again=false;suggest();
 }
-function stuck(list){
+const sameTry=(x,y)=>x.o===y.o||(!!x.t&&x.t===y.t);
+const passOver=()=>{for(const x of TRY.shown)TRY.skip.add(x.w)};
+function written(was){
+  const spelt=letter(lastOf(SEG)?lastOf(SEG).t:'')?'':spelled(was);
+  if(lastOf(SEG)&&letter(lastOf(SEG).t)){TRY=null;lookUp(spelled());return}
+  if(spelt.length>1){ // the spelled word is finished
+    const x=SUG&&SUG.k==='spell'&&SUG.w===spelt&&SUG.rows.find(x=>x.o.length);
+    accept(x?x.w:'',x?x.o[0]:'',lastOf(was));return;
+  }
+  if(!TRY){hideSug();return}
+  TRY.since++;
+  let from=TRY.prev?SEG.lastIndexOf(TRY.prev)+1:0;
+  if(TRY.prev&&!from){from=SEG.length-1;TRY.prev=SEG[from-1]||null} // the stroke changed the text before the spot too
+  const after=SEG.slice(from),units=wordsFrom(after),k=units.findIndex(x=>x);
+  if(k<0){if(units.length>6){TRY=null;hideSug()}return}
+  const unit=units[k],t=unit.alts.find(w=>words().exact(w).length)||unit.alts[0];
+  if(units.length>k+1){ // the next word has begun, so this one was right
+    const same=TRY.list.some(x=>x.t===t),need=TRY.seen.has(t.toLowerCase())||TRY.list.length>1;
+    accept(!same&&need?t:'',unit.o,after.find((x,i)=>i>=k));return;
+  }
+  if(!TRY.again&&TRY.list.some(x=>sameTry(x,{o:unit.o,t}))){TRY.again=true;passOver();suggest()} // the same word again: offer others
+}
+function accept(w,o,seg){
+  LAST={seg,w,old:w&&S.look&&S.look[w]?{...S.look[w]}:null,try:TRY,sug:SUG};TRY=null;
+  if(w)countLook(w,o);
+  hideSug();
+}
+function countLook(w,o){
+  const L=S.look||(S.look={});L[w]={o,n:(L[w]?L[w].n:0)+1};
+  const ks=Object.keys(L);if(ks.length>300)delete L[ks.filter(k=>k!==w).sort((a,b)=>L[a].n-L[b].n)[0]];
+  save();renderFree();
+}
+// Gone with the next word, unless an outline is being chosen for a new one
+function hideSug(){
+  if(!SUG||SUG.out||SUG.busy||CAP)return;
+  sugN++;clearTimeout(sugT);SUG=null;peek=null;renderSug();renderHint();
+}
+function suggest(){
   sugN++;clearTimeout(sugT);
-  const rows=words().near(list,6).map(x=>({w:x.w,o:x.o[0]}));if(!rows.length)return;
-  SUG={k:'stuck',rows};renderSug();
+  let l=words().near(TRY.list,6,TRY.skip);
+  if(!l.length&&TRY.skip.size){TRY.skip.clear();l=words().near(TRY.list,6)} // all seen, start over
+  TRY.shown=l;for(const x of l)TRY.seen.add(x.l);
+  SUG=l.length?{k:'stuck',rows:l.map(x=>({w:x.w,o:x.out}))}:null;peek=null;renderSug();renderHint();
 }
 // A word typed on a normal keyboard counts as spelled. With the Uni connected, text that comes with a stroke is not typing.
 function typedWord(el){
@@ -949,7 +1011,7 @@ async function saveOutline(){
     else{
       const a=(await ask('add',o,s.w)).trim();if(a!=='OK')throw new Error(/Invalid command/.test(a)?'This Uni has no user dictionary.':a.replace(/^ERR /,''));
       const d=await check(o);if(d.taken!==s.w)throw new Error('The Uni took the entry but does not use it. Is its user dictionary switched on?');
-      s.rows=[{w:s.w,o:[o]}];s.out='';s.free=null;s.msg='Saved in the user dictionary on the Uni.';
+      s.rows=[{w:s.w,o:[o]}];s.out='';countLook(s.w,o);s.free=null;s.msg='Saved in the user dictionary on the Uni.';
     }
   }catch(e){s.msg='Not saved: '+e.message}
   s.busy=false;renderSug();
@@ -1025,7 +1087,7 @@ function newRound(){
 }
 function renderDrill(){
   const st=$('#drill');
-  if(!R.words.length){$('#line').innerHTML='';$('#cur').textContent=R.id==='short'?'No shorter outlines yet':'No missed words yet';showStroke('');$('#lsub').textContent=R.id==='short'?'Write in Free writing first, then they collect here.':'Finish a few rounds first, then misses collect here.';meters();return}
+  if(!R.words.length){$('#line').innerHTML='';$('#cur').textContent=R.id==='short'?'No shorter outlines yet':R.id==='look'?'No looked-up words yet':'No missed words yet';showStroke('');$('#lsub').textContent=R.id==='short'||R.id==='look'?'Write in Free writing first, then they collect here.':'Finish a few rounds first, then misses collect here.';meters();return}
   const cls=i=>i<R.i?(R.res[i]?'done':'miss'):(i===R.i?'cur':'');
   const join=ids=>ids.map(i=>`${/^[.?:,!]$/.test(R.words[i])?'':' '}<span class="${cls(i)}">${esc(R.words[i])}</span>`).join('').trim();
   const fin=R.i>=R.words.length;
@@ -1206,6 +1268,7 @@ function merge(a,b,o){
   out.chapters=mergeKeys(a.chapters,b.chapters,o&&o.chapters,pick3);
   out.words=mergeKeys(a.words,b.words,o&&o.words,(x,y,z)=>({...y,...x,n:total(x,y,z,'n'),m:total(x,y,z,'m')}));
   if(a.short||b.short)out.short=mergeKeys(a.short,b.short,o&&o.short,(x,y,z)=>{const r={...y,...x,n:total(x,y,z,'n'),v:total(x,y,z,'v')};if(x.x||y.x)r.x=1;return r});
+  if(a.look||b.look)out.look=mergeKeys(a.look,b.look,o&&o.look,(x,y,z)=>({...(newer?{...y,...x}:{...x,...y}),n:total(x,y,z,'n')}));
   if(a.touch||b.touch){ // a chord or day the base does not have counts from zero, so answers from two devices add up
     const x=a.touch||{},y=b.touch||{},z=(o&&o.touch)||{},zero=o?{n:0,ok:0,dn:0,dok:0}:null,late=(x.day||'')>=(y.day||'')?x:y,zd=z.day===x.day?z:zero;
     const d=x.day===y.day?{dn:total(x,y,zd,'dn'),dok:total(x,y,zd,'dok')}:{dn:late.dn,dok:late.dok};

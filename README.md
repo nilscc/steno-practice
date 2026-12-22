@@ -18,7 +18,7 @@ The app uses the best input it can get:
 
 With 2 and 3 the app sees every stroke, so it can show a real tape in a sidebar beside every page, name the wrong keys and compare your outlines with shorter ones. Both read the paper tape events of the [Javelin](https://github.com/jthlim/javelin-steno) firmware. The keyboard picture is The Uni v4.
 
-In Free writing the sidebar suggests outlines after repeated undos and looks up words you fingerspell or type. A word without an outline can get a free one, saved in the user dictionary on the Uni.
+In Free writing the sidebar suggests outlines on every undo, moves on to others when the same word comes out again, and looks up words you fingerspell or type. Words that needed a lookup are counted and can be drilled. A word without an outline can get a free one, saved in the user dictionary on the Uni.
 
 ## Progress in a GitHub repo
 
