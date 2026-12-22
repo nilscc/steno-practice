@@ -1,5 +1,7 @@
 # Steno practice
 
+**Open the app: <https://nilscc.github.io/steno-practice/>**
+
 Drills, free writing and a live paper tape for learning [Lapwing](https://lapwing.aerick.ca) steno theory. One static page, no account. Progress stays in the browser, can be exported and imported as JSON, and can be kept in a private GitHub repo.
 
 ## Input
