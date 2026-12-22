@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steno practice</title>
+<meta name="claude:search" content="A stenography practice app for Lapwing theory beginners using Plover. Pick a chapter drill, type the shown words and sentences with a steno keyboard, and see a steno key diagram hint, accuracy and words per minute. It also has a reading checklist for the Lapwing for Beginners chapters and a progress page with past rounds and most-missed words. In a local copy opened in Chrome it can also read raw strokes from a Javelin steno keyboard over USB and show them on a live paper tape. A free writing page suggests briefs and shorter outlines for the words written. Similar to Typey Type.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--ink:light-dark(#17171a,#ececef);--mute:light-dark(#5d5d66,#a2a2ad);--line:light-dark(#e3e3e8,#2c2c33);--soft:light-dark(#f4f4f6,#1b1b1f);--band:#18181c;--bandink:#f2f2f4;--acc:#e5482d;--acc2:light-dark(#c23a22,#ff7a5e);--ok:light-dark(#17803d,#4ad07a);--bad:light-dark(#c4281c,#ff6b5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.1;margin:0}
+a{color:var(--acc2)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--soft);border-radius:10px;min-height:44px;padding:0 16px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--band);color:var(--bandink)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-block:14px}
+header h1{font-size:22px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--bandink);text-decoration:none;padding:10px 14px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:#2c2c33;box-shadow:inset 0 -3px 0 var(--acc)}
+#sync{margin-left:auto;font-size:13px;color:#b9b9c3}
+#sync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#888;margin-right:7px;vertical-align:1px}
+#sync.on::before{background:#4ad07a}
+.view{display:none}.view.on{display:block}
+/* full screen runner */
+#run{position:fixed;inset:0;z-index:50;background:var(--band);color:var(--bandink);display:flex;flex-direction:column;overflow:auto}
+#run[hidden]{display:none}
+body.running{overflow:hidden}
+.rtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 20px;border-bottom:1px solid #2c2c33}
+.rset{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.rbody{flex:1;display:flex;min-height:0;position:relative}
+.rmain{flex:1;display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:760px;margin:0 auto;padding:0 20px 24px;min-height:0}
+.tape{position:absolute;top:0;right:0;bottom:0;z-index:2;width:330px;border-left:1px solid #2c2c33;box-shadow:-12px 0 24px rgba(0,0,0,.35);background:#0f0f12;color:#e6e6ea;display:flex;flex-direction:column;min-height:0}
+.thead{font-size:13px;color:#9a9aa6;padding:0 14px;border:0;border-bottom:1px solid #2c2c33;border-radius:0;background:transparent;display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;text-align:left}
+#run .thead{background:transparent;border-color:#2c2c33;color:#9a9aa6}
+.thead .chev{font-size:18px}
+.tape.closed{width:44px;box-shadow:none}
+.tape.closed .tscroll{display:none}
+.tape.closed .thead{writing-mode:vertical-rl;justify-content:flex-start;gap:10px;padding:14px 0;border-bottom:0;height:100%;align-items:center}
+.tape.closed .chev{transform:rotate(180deg)}
+.tscroll{flex:1;overflow:auto;padding:8px 14px 16px;font:14px/1.5 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;white-space:pre}
+.tscroll .w{color:#9a9aa6;font-family:"Atkinson Hyperlegible",sans-serif;font-size:13px}
+.tscroll .miss{color:#ff7a68}
+.tscroll .tpart{color:#7d7d88;font-family:"Atkinson Hyperlegible",sans-serif;font-size:13px;padding-left:2px}
+.tscroll .bad{color:#ff7a68;font-family:"Atkinson Hyperlegible",sans-serif;font-size:13px;padding-left:2px}
+.tscroll .miss .w{color:#ff7a68}
+@media(max-width:1100px){.rbody{flex-direction:column}.tape{position:static;box-shadow:none}.tape.closed{width:auto}.tape.closed .thead{writing-mode:horizontal-tb;height:auto;padding:0 14px}.tape.closed .chev{transform:rotate(90deg)}.tape{width:auto;border-left:0;border-top:1px solid #2c2c33;max-height:220px;margin:0 20px 20px;border-radius:12px}}
+.queue{flex:1 1 0;min-height:120px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;overflow:hidden;padding-top:12px;font-size:22px;text-align:center}
+.queue div{color:#8d8d98;line-height:1.35}
+.big{text-align:center}
+#run .meters{justify-content:center}
+.rfoot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
+.rfoot .ctrl{margin-top:0}
+#run .kbwrap{margin-top:18px}
+#run button{background:#26262c;border-color:#3a3a43;color:#fff}
+#run button.pri{background:var(--acc);border-color:var(--acc)}
+#run select{background:#26262c;border:1px solid #3a3a43;color:#fff;border-radius:10px;min-height:44px;padding:0 10px}
+#typed{text-align:center}
+/* drill band */
+.stage{background:var(--band);color:var(--bandink);padding:28px 0 36px}
+.stage .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.stage .wrap{grid-template-columns:minmax(0,1fr)}}
+.lesson-title{font-size:14px;color:#b9b9c3;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lesson-title a{color:#ff9a88}
+.lesson-title b{color:var(--bandink);font-size:16px}
+.line{font-size:22px;line-height:1.9;margin:14px 0 4px;word-spacing:4px;white-space:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}
+.line span{padding:2px 4px;border-radius:6px;color:#8d8d98}
+.line span.done{color:#cfcfd6}
+.line span.miss{color:#ff9a88;text-decoration:underline wavy #ff6b5e 1px;text-underline-offset:5px}
+.line span.cur{background:#33333b;color:#fff;box-shadow:inset 0 -3px 0 var(--acc)}
+.big.sent{font-size:clamp(30px,5vw,48px)}
+.big span{color:#6f6f7a;border-radius:8px;padding:0 4px}
+.big span.done{color:#cfcfd6}
+.big span.miss{color:#ff9a88}
+.big span.cur{color:#fff;background:#33333b;box-shadow:inset 0 -4px 0 var(--acc)}
+.big{font-family:"Space Grotesk",sans-serif;font-size:clamp(40px,7vw,64px);font-weight:700;line-height:1.05;margin:6px 0 16px;overflow-wrap:anywhere}
+#typed{width:100%;font-size:22px;padding:14px 16px;border-radius:12px;border:2px solid #3a3a43;background:#0f0f12;color:#fff;min-height:58px}
+#typed.bad{border-color:#ff6b5e}
+#typed.good{border-color:#4ad07a}
+.meters{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:16px}
+.meters div{font-size:13px;color:#b9b9c3}
+.meters b{display:block;font-family:"Space Grotesk",sans-serif;font-size:30px;color:#fff;line-height:1.1}
+.bar{height:6px;background:#2c2c33;border-radius:3px;margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.stage button{background:#26262c;border-color:#3a3a43;color:#fff}
+.stage button.pri{background:var(--acc);border-color:var(--acc)}
+.stage select{background:#26262c;border:1px solid #3a3a43;color:#fff;border-radius:10px;min-height:44px;padding:0 10px}
+/* keyboard */
+.kbwrap{background:#0f0f12;border-radius:16px;padding:18px;border:1px solid #2c2c33}
+.kbhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.kbhead .stroke{font-family:"Space Grotesk",sans-serif;font-size:26px;font-weight:700;letter-spacing:.04em;color:#fff}
+.kbhead small{color:#9a9aa6;font-size:13px}
+.kb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,.9fr) minmax(0,.9fr) repeat(6,minmax(0,1fr));grid-template-rows:auto auto 14px auto;gap:4px}
+.k{background:#24242a;border-radius:6px;color:#8d8d98;display:flex;align-items:center;justify-content:center;font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(12px,2vw,17px);aspect-ratio:1/1;border:1px solid #33333b}
+.k.x{background:#2e2c22;border-color:#45412b;color:#b3a86a}
+.k.on{background:var(--acc);color:#fff;border-color:#ff7a5e}
+.kbs{display:grid;gap:14px}
+.kbs.multi{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.kbs.multi .k{font-size:11px;border-radius:4px}
+.kbs.multi .kb{gap:2px}
+.hidden-hint .kb .k.on{background:#24242a;color:#8d8d98;border-color:#33333b}
+.hidden-hint .stroke{filter:blur(9px)}
+.hintnote{font-size:13px;color:#9a9aa6;margin-top:12px}
+.k.live{outline:3px solid #ffd35c;outline-offset:-2px}
+.k.extra{background:#7a1f16;color:#fff;border-color:#ff6b5e}
+.kbs.multi .kb.past{opacity:.35}
+#uni{background:transparent;color:var(--bandink);border-color:#3a3a43}
+#uni.on{border-color:#4ad07a}
+#rawmsg{display:none;text-align:center;font-size:18px;min-height:58px;align-items:center;justify-content:center;border:2px solid #3a3a43;border-radius:12px;background:#0f0f12;padding:10px 16px}
+#rawmsg.bad{border-color:#ff6b5e;color:#ff9a88}
+body.raw #typed{display:none}body.raw #rawmsg{display:flex}
+#src{font-size:13px;color:#b9b9c3;align-self:center}
+.tapebox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.tapebox{grid-template-columns:minmax(0,1fr)}}
+.rollwrap{background:#0f0f12;color:#e6e6ea;border:1px solid #2c2c33;border-radius:16px;overflow:hidden}
+.rollhead{padding:12px 16px;border-bottom:1px solid #2c2c33;color:#9a9aa6}
+.rollhead,#roll{font:14px/1.55 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;white-space:pre}
+#roll{height:min(60vh,560px);overflow:auto;padding:8px 16px 16px}
+#roll div{display:flex;gap:16px}
+.rk{flex:none}.rt{flex:1;overflow:hidden;text-overflow:ellipsis;font-family:"Atkinson Hyperlegible",sans-serif}
+.rg{flex:none;color:#9a9aa6;font-size:13px}
+#roll .undo{color:#ff9a88}#roll .gone{color:#7d7d88}#roll .gone .rt{text-decoration:line-through}
+#unote{min-height:3em}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.scroll{overflow-x:auto}
+#ftext{min-height:260px;font:18px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;padding:16px}
+#fhint{background:var(--band);color:var(--bandink);border-radius:16px;padding:18px}
+#fhint h3{font-size:24px}#fhint p{margin:6px 0 14px;overflow-wrap:anywhere}#fhint b{font-family:"Space Grotesk",sans-serif;letter-spacing:.03em}
+#flist td.s{overflow-wrap:anywhere}#flist button{min-height:36px;padding:0 10px;font-size:14px}
+/* lessons */
+.sec{padding:32px 0}
+.sec h2{font-size:28px;margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);text-align:left;display:flex;flex-direction:column;gap:6px;min-height:0;height:100%}
+.card h3{font-size:18px}
+.card p{margin:0;color:var(--mute);font-size:14px}
+.card .meta{font-size:13px;color:var(--mute);margin-top:auto;padding-top:8px}
+.card.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.card .meta b{color:var(--ink)}
+.sech{font-size:20px;margin:26px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.sech:first-child{margin-top:8px}
+.chead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.clink{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rd{flex:none;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);cursor:pointer;min-height:32px;white-space:nowrap}
+.rd input{width:18px;min-width:18px;height:18px;flex:none;margin:0;accent-color:var(--acc)}
+.subs{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.sb{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:var(--bg)}
+.sb small{color:var(--mute);font-size:13px;white-space:nowrap}
+.sb:hover{border-color:var(--acc)}
+.card .all{margin-top:auto}
+.subs{margin-bottom:12px}
+.card .meta:empty{display:none}
+/* chapters */
+.prog{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:8px 0 22px}
+.prog .pbar{flex:1 1 260px;height:14px;background:var(--soft);border-radius:7px;overflow:hidden;border:1px solid var(--line)}
+.prog .pbar i{display:block;height:100%;background:var(--acc)}
+.prog b{font-family:"Space Grotesk",sans-serif;font-size:36px}
+.part{margin-bottom:26px}
+.old{margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+.old summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute)}
+.old .part{margin-top:18px}
+.part h3{font-size:20px;display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.part h3 span{font-family:"Atkinson Hyperlegible",sans-serif;font-size:14px;color:var(--mute);font-weight:400}
+.ch{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:6px 0;flex-wrap:wrap}
+.ch label{display:flex;align-items:center;gap:12px;flex:1 1 240px;min-height:44px;cursor:pointer}
+.ch input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.ch.done .t{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--acc)}
+.ch .d{font-size:13px;color:var(--mute)}
+.ch a,.ch button{font-size:14px}
+.ch button{min-height:36px;padding:0 12px}
+/* stats */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);margin-bottom:28px}
+.figs div{padding:14px 12px 14px 0;font-size:14px;color:var(--mute)}
+.figs b{display:block;font-family:"Space Grotesk",sans-serif;font-size:34px;color:var(--ink);line-height:1.1}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.row .rb{height:18px;background:var(--soft);border-radius:4px;overflow:hidden}
+.row .rb i{display:block;height:100%;background:var(--acc)}
+.row .n{text-align:right;font-variant-numeric:tabular-nums}
+.row .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:700}
+td.s{font-family:"Space Grotesk",sans-serif;letter-spacing:.03em}
+.backup{background:var(--soft);border-radius:14px;padding:20px;margin-top:30px}
+.backup .ctrl{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px;font-size:14px;font-family:ui-monospace,monospace}
+#msg{font-size:14px;min-height:1.5em;color:var(--mute)}
+.empty{color:var(--mute);font-size:15px}
+.done-panel h2{font-size:34px;color:#fff;margin:8px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Steno practice</h1>
+  <nav aria-label="Sections">
+    <a href="#practice" data-v="practice">Practice</a>
+    <a href="#write" data-v="write">Free writing</a>
+    <a href="#tape" data-v="tape">Tape</a>
+    <a href="#chapters" data-v="chapters">Chapters</a>
+    <a href="#progress" data-v="progress">Progress</a>
+  </nav>
+  <span id="sync">Saved in this browser</span>
+  <button id="uni">Connect Uni</button>
+</div></header>
+
+<main>
+<section class="view" id="v-practice"><div class="sec"><div class="wrap">
+  <h2>Drills</h2>
+  <p class="sub">Drills from Lapwing for Beginners, with the book's own word lists and Lapwing strokes. Start one part, or practise the whole chapter. The chapter test is its own part.</p>
+  <div id="lessons"></div>
+</div></div></section>
+
+<div id="run" role="dialog" aria-modal="true" aria-labelledby="lname" hidden>
+  <div class="rtop">
+    <button id="close" aria-label="Back to drills">&larr; Drills</button>
+    <div class="lesson-title"><b id="lname">Top row</b><span id="lsub"></span><a id="lread" target="_blank" rel="noopener" hidden>Read chapter</a></div>
+    <div class="rset"><span id="src">Reading typed text</span>
+      <select id="hintmode" aria-label="Hints">
+        <option value="always">Hints: always</option>
+        <option value="miss">Hints: after a miss</option>
+        <option value="off">Hints: off</option>
+      </select>
+      <select id="len" aria-label="Words per round">
+        <option value="20">20 words</option>
+        <option value="50">50 words</option>
+        <option value="100">100 words</option>
+      </select>
+      <select id="order" aria-label="Word order">
+        <option value="freq">Book order</option>
+        <option value="rand">Shuffled</option>
+      </select>
+    </div>
+  </div>
+  <div class="rbody">
+  <div class="rmain">
+    <div class="queue" id="line" aria-label="Coming up"></div>
+    <div class="big" id="cur" aria-live="polite">&nbsp;</div>
+    <input id="typed" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the word">
+    <div id="rawmsg" role="status"></div>
+    <div class="bar"><i id="pbar"></i></div>
+    <div class="kbwrap" id="kbwrap">
+      <div class="kbhead"><span class="stroke" id="stroke">-T</span><small>Lapwing outline · Uni v4 layout</small></div>
+      <div class="kbs" id="kb"></div>
+      <div class="hintnote" id="hintnote"></div>
+    </div>
+    <div class="rfoot">
+      <div class="meters">
+        <div><b id="mw">0</b>WPM</div>
+        <div><b id="ma">100%</b>accuracy</div>
+        <div><b id="mp">0/0</b>words</div>
+      </div>
+      <div class="ctrl">
+        <button id="skip" title="Skip this word (Esc)">Skip word</button>
+        <button id="restart" class="pri">Restart</button>
+      </div>
+    </div>
+  </div>
+  <aside class="tape" aria-label="Paper tape">
+    <button class="thead" id="ttoggle" aria-expanded="true" aria-controls="tape"><span>Paper tape</span><span class="chev" aria-hidden="true">›</span></button>
+    <div class="tscroll" id="tape"></div>
+  </aside>
+  </div>
+</div>
+
+<section class="view" id="v-write"><div class="sec"><div class="wrap">
+  <h2>Free writing</h2>
+  <p class="sub" id="fnote"></p>
+  <div class="tapebox">
+    <div><textarea id="ftext" aria-label="Write freely" placeholder="Write anything" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+    <div class="ctrl"><button id="fclear">Clear text</button></div></div>
+    <div id="fhint" role="status"></div>
+  </div>
+  <div class="clink" style="margin:30px 0 8px"><h3 style="font-size:20px">Worth learning, most strokes saved first</h3><button id="fdrill" class="pri" hidden>Drill these</button></div>
+  <div id="flist"></div>
+</div></div></section>
+
+<section class="view" id="v-tape"><div class="sec"><div class="wrap">
+  <h2>Paper tape</h2>
+  <p class="sub" id="unote"></p>
+  <div class="ctrl" style="margin:0 0 20px"><button id="uconn" class="pri">Connect Uni</button><button id="udis" hidden>Disconnect</button><button id="rcopy">Copy tape</button><button id="rclear">Clear</button><span id="rcount" role="status" style="align-self:center;color:var(--mute);font-size:14px">0 strokes</span></div>
+  <div class="tapebox">
+    <div class="rollwrap"><div class="rollhead">#STKPWHRAO*EUFRPBLGTSDZ</div><div id="roll" tabindex="0" aria-label="Strokes"></div></div>
+    <div class="kbwrap"><div class="kbhead"><span class="stroke" id="rollst">&nbsp;</span><small>Last stroke · Uni v4 layout</small></div><div id="rollkb"></div></div>
+  </div>
+</div></div></section>
+
+<section class="view" id="v-chapters"><div class="sec"><div class="wrap">
+  <h2>Lapwing for Beginners</h2>
+  <p class="sub">Tick a chapter once you've read it and done its practice. Links open the chapter.</p>
+  <div class="prog"><b id="cpct">0%</b><div class="pbar"><i id="cbar"></i></div><span id="ccount" class="d"></span></div>
+  <div id="parts"></div>
+</div></div></section>
+
+<section class="view" id="v-progress"><div class="sec"><div class="wrap">
+  <h2>Your progress</h2>
+  <p class="sub" id="psub">Every finished round is saved here.</p>
+  <div class="figs" id="figs"></div>
+  <div class="two">
+    <div>
+      <h3 style="font-size:20px;margin-bottom:12px">Recent rounds, WPM</h3>
+      <div class="rows" id="hist"></div>
+    </div>
+    <div>
+      <h3 style="font-size:20px;margin-bottom:12px">Most-missed words</h3>
+      <div id="missed"></div>
+    </div>
+  </div>
+  <div class="backup">
+    <h3 style="font-size:20px">Backup</h3>
+    <p class="sub" style="margin:6px 0 0">Your progress is saved in this browser. Opened inside Claude, it is saved to your Claude account too. Export a JSON file to keep your own copy, or to move it to another version of this app.</p>
+    <div class="ctrl">
+      <button id="exp" class="pri">Export JSON</button>
+      <button id="copy">Copy JSON</button>
+      <label class="card" style="flex-direction:row;align-items:center;min-height:44px;padding:0 16px;cursor:pointer;width:auto;height:auto;border-radius:10px">Import file<input type="file" id="file" accept=".json,application/json" style="position:absolute;left:-9999px"></label>
+    </div>
+    <textarea id="paste" placeholder="Or paste a backup here and press Load backup" aria-label="Paste a backup"></textarea>
+    <div class="ctrl"><button id="load">Load backup</button><span id="msg" role="status"></span></div>
+  </div>
+</div></div></section>
+</main>
+
+<script id="data" type="application/json">__DATA__</script>
+<script id="briefs" type="application/json">__BRIEFS__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const AOC='https://www.artofchording.com/';
+const LWPARTS=[{"t": "Getting started", "c": [["lw-ch1", "1. Introduction", "https://lapwing.aerick.ca/Chapter-01.html"], ["lw-ch2", "2. Steno hardware and software", "https://lapwing.aerick.ca/Chapter-02.html"], ["lw-ch3", "3. How to learn steno", "https://lapwing.aerick.ca/Chapter-03.html"], ["lw-ch4", "4. The layout", "https://lapwing.aerick.ca/Chapter-04.html"]]}, {"t": "Left hand", "c": [["lw-ch5", "5. Lapwing setup and basics", "https://lapwing.aerick.ca/Chapter-05.html", "lw5"], ["lw-ch6", "6. Left hand consonants continued", "https://lapwing.aerick.ca/Chapter-06.html", "lw6"]]}, {"t": "Vowels", "c": [["lw-ch7", "7. Vowels", "https://lapwing.aerick.ca/Chapter-07.html", "lw7"], ["lw-ch8", "8. Vowels continued", "https://lapwing.aerick.ca/Chapter-08.html", "lw8"]]}, {"t": "Right hand", "c": [["lw-ch9", "9. Right hand chords", "https://lapwing.aerick.ca/Chapter-09.html", "lw9"], ["lw-ch10", "10. Right hand chords continued", "https://lapwing.aerick.ca/Chapter-10.html", "lw10"], ["lw-ch11", "11. Right hand compound clusters", "https://lapwing.aerick.ca/Chapter-11.html", "lw11"]]}, {"t": "Longer words", "c": [["lw-ch12", "12. Wrapping up basic words", "https://lapwing.aerick.ca/Chapter-12.html", "lw12"], ["lw-ch13", "13. Prefixes and suffixes", "https://lapwing.aerick.ca/Chapter-13.html", "lw13"], ["lw-ch14", "14. Suffix keys and compound words", "https://lapwing.aerick.ca/Chapter-14.html", "lw14"], ["lw-ch15", "15. Syllabic splitting", "https://lapwing.aerick.ca/Chapter-15.html", "lw15"]]}, {"t": "Briefs and shortening", "c": [["lw-ch16", "16. Top 200 common English words", "https://lapwing.aerick.ca/Chapter-16.html", "lw16"], ["lw-ch17", "17. Shortening techniques", "https://lapwing.aerick.ca/Chapter-17.html", "lw17"]]}, {"t": "Fingerspelling and numbers", "c": [["lw-ch18", "18. Fingerspelling and numbers", "https://lapwing.aerick.ca/Chapter-18.html", "lw18"]]}, {"t": "Basic theory wrap-up", "c": [["lw-ch19", "19. Proper nouns", "https://lapwing.aerick.ca/Chapter-19.html"], ["lw-ch20", "20. Punctuation and commands", "https://lapwing.aerick.ca/Chapter-20.html"], ["lw-ch21", "21. UK spellings", "https://lapwing.aerick.ca/Chapter-21.html"], ["lw-ch22", "22. Theory principles wrap-up", "https://lapwing.aerick.ca/Chapter-22.html"], ["lw-ch23", "23. End of basic theory", "https://lapwing.aerick.ca/Chapter-23.html"]]}, {"t": "Advanced", "c": [["lw-ch24", "24. Phrase briefs", "https://lapwing.aerick.ca/Chapter-24.html"], ["lw-ch25", "25. Symbols and modifiers", "https://lapwing.aerick.ca/Chapter-25.html"], ["lw-ch26", "26. Editing text", "https://lapwing.aerick.ca/Chapter-26.html"]]}, {"t": "Appendices", "c": [["lw-appA", "A. Switching to Lapwing from Plover", "https://lapwing.aerick.ca/Appendix-A.html"], ["lw-appD", "D. Theory reference guide", "https://lapwing.aerick.ca/Appendix-D.html"]]}];
+const PARTS=[
+ {t:'Introduction',c:[['intro-welcome','Welcome','introduction/'],['intro-how','How steno works','introduction/how-steno-works.html'],['intro-why','Why this book','introduction/why-this-book.html'],['intro-theories','Theories and dictionaries','introduction/theories-and-dictionaries.html']]},
+ {t:'The layout',c:[['layout','The layout','layout/'],['layout-chorded','Chorded keyboard','layout/chorded-keyboard.html'],['layout-top','Top row','layout/top-row.html'],['layout-bottom','Bottom row','layout/bottom-row.html'],['layout-dz','*, D, and Z','layout/d-and-z.html'],['layout-num','Basic number bar','layout/basic-number-bar.html']]},
+ {t:'Hidden sounds',c:[['s-intro','Hidden sounds','sounds/'],['s-aw','Vowels aw and ow; right side K','sounds/aw_ow_-k.html'],['s-dbl','Left side D, B, and L','sounds/dbl.html'],['s-chth','Both sides CH and TH','sounds/ch_th.html'],['s-i','Vowel i','sounds/i.html'],['s-m','Both sides M','sounds/m.html'],['s-fq','Left side F and Q','sounds/f_q.html'],['s-ay','Vowels ay and oy','sounds/ay_oy.html'],['s-n','Both sides N','sounds/n.html'],['s-oh','Vowel oh','sounds/oh.html'],['s-v','Both sides V','sounds/v.html'],['s-gj','Both sides G and J','sounds/g_j.html'],['s-x','Both sides X','sounds/x.html'],['s-you','Vowels you and oo','sounds/you_oo.html'],['s-yz','Left side Y and Z','sounds/y_z.html'],['s-ee','Vowel ee','sounds/ee.html'],['s-sh','Both sides SH','sounds/sh.html'],['s-eye','Vowel eye','sounds/eye.html'],['s-finger','Fingerspelling','sounds/fingerspelling.html']]},
+ {t:'Compound sounds',c:[['c-intro','Compound sounds','compounds/'],['c-unstressed','Unstressed vowels','compounds/unstressed.html'],['c-shun','-shun, -kshun','compounds/shun.html'],['c-fs','-F as -s','compounds/f_as_s.html'],['c-mp','-mp','compounds/mp.html'],['c-nch','-nch, -rch','compounds/nch_rch.html'],['c-inv','Inversion','compounds/inversion.html'],['c-con','con-, com-','compounds/con_com.html'],['c-wv','W as v-','compounds/w_as_v.html'],['c-rve','-rve','compounds/rve.html'],['c-ment','-ment','compounds/ment.html'],['c-lge','-lge, -nge, -lk, -nk','compounds/lge_nge_lk_nk.html'],['c-ent','ent-, int-','compounds/ent_int.html']]},
+ {t:'Multistroke words',c:[['m-intro','Multistroke words','multistroke/'],['m-prefix','Prefixes and suffixes','multistroke/prefixes-and-suffixes.html']]}
+];
+const BR=w=>w.concat(w.slice().reverse());
+const TREE=[
+ ...D.lw.map(c=>({id:c.id,sec:c.sec,t:c.t,n:c.n,url:'https://lapwing.aerick.ca/Chapter-'+String(c.n).padStart(2,'0')+'.html',subs:c.subs})),
+ {id:'short',sec:'Review',t:'Shorter outlines',d:'Briefs and shorter outlines found in Free writing.',subs:[]},
+ {id:'missed',sec:'Review',t:'Words you miss',d:'Your most-missed words so far, worst first.',subs:[]}
+];
+function findL(id){
+  for(const p of TREE){if(p.id===id)return {t:p.t,p};const s=p.subs.find(x=>x.id===id);if(s)return {t:p.t+': '+s.t,p,s}}
+  return null;
+}
+const missedWords=()=>Object.entries(S.words).filter(([w,s])=>s.m>0&&s.s).sort((a,b)=>(b[1].m/b[1].n)-(a[1].m/a[1].n)||b[1].m-a[1].m).map(([w,s])=>w+'\t'+s.s).slice(0,60);
+const POOL={missed:()=>missedWords(),short:()=>shortWords()};
+const toks=g=>g.split(' ').length;
+const count=sub=>sub.fixed?sub.w.reduce((a,g)=>a+toks(g),0):sub.w.length;
+const word=t=>t.split('\t')[0];const strk=t=>t.split('\t')[1]||'';
+const plain=g=>g.split(' ').map(word).join(' ').replace(/ ([.?:,!])/g,'$1');
+const KEYS=['S-','T-','K-','P-','W-','H-','R-','A','O','*','E','U','-F','-R','-P','-B','-L','-G','-T','-S','-D','-Z'];
+// keyboard layout: [id,label,col,row,cls]
+const KB=[['S-','S',1,1],['S-','S',1,2],['T-','T',2,1],['K-','K',2,2],['P-','P',3,1],['W-','W',3,2],['H-','H',4,1],['R-','R',4,2],['*','*',5,1,'x'],['*','*',5,2,'x'],['*','*',8,1,'x'],['*','*',8,2,'x'],['-F','F',9,1],['-R','R',9,2],['-P','P',10,1],['-B','B',10,2],['-L','L',11,1],['-G','G',11,2],['-T','T',12,1],['-S','S',12,2],['-D','D',13,1],['-Z','Z',13,2],['#','#',3,4,'x'],['A','A',4,4],['O','O',5,4],['E','E',8,4],['U','U',9,4],['#','#',10,4,'x']];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function parse(st){
+  const out=new Set();if(st.startsWith('#')){out.add('#');st=st.slice(1)}const L='STKPWHR',R='FRPBLGTSDZ';
+  const m=st.match(/[AO*EU-]/);let l=st,r='';
+  if(m){l=st.slice(0,m.index);const rest=st.slice(m.index);const v=rest.match(/^[AO*EU-]*/)[0];r=rest.slice(v.length);for(const c of v)if(c!=='-')out.add(c)}
+  for(const c of l)out.add(c+'-');for(const c of r)out.add('-'+c);return out;
+}
+// ---------- state ----------
+const LS='steno-practice-v1';
+const blank=()=>({v:1,updated:0,chapters:{},sessions:[],words:{},settings:{lesson:'lw5',hint:'always',len:20,order:'freq'}});
+let S=blank();
+try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&j.v===1)S=Object.assign(blank(),j)}catch(e){}
+S.settings=Object.assign(blank().settings,S.settings||{});
+if(S.settings.lesson==='topbr')S.settings.lesson='top';
+let remote=null,writing=Promise.resolve(),timer=null;
+function save(){
+  S.updated=Date.now();
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  if(remote&&remote.ready){clearTimeout(timer);timer=setTimeout(push,800)}
+}
+function push(){
+  const snap=JSON.parse(JSON.stringify(S));
+  writing=writing.then(()=>remote.doc.set(snap)).then(()=>setSync(true)).catch(()=>setSync(false,'Saved in this browser (account sync failed)'));
+}
+function setSync(on,txt){const el=$('#sync');el.classList.toggle('on',on);el.textContent=txt||(on?'Saved to your account':'Saved in this browser')}
+async function connect(){
+  if(!window.claude||!window.claude.use)return;
+  try{
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    const doc=db.doc('data/users/'+id+'/progress');
+    const snap=await Promise.race([doc.get(),new Promise((_,rej)=>setTimeout(()=>rej('timeout'),10000))]);
+    if(snap.exists){
+      const r=snap.data();
+      if(r&&r.v===1&&(r.updated||0)>(S.updated||0)){S=Object.assign(blank(),JSON.parse(JSON.stringify(r)));S.settings=Object.assign(blank().settings,S.settings||{});try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){};applySettings();renderAll();newRound()}
+      remote={doc,ready:true};setSync(true);
+      if((S.updated||0)>(r.updated||0))push();
+    }else if(!(snap.metadata&&snap.metadata.fromCache)){
+      remote={doc,ready:true};setSync(true);if(S.updated)push();
+    }
+  }catch(e){setSync(false)}
+}
+// ---------- routing ----------
+function route(){
+  const v=(location.hash||'#practice').slice(1);const ok=['practice','write','tape','chapters','progress'].includes(v)?v:'practice';
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+ok));
+  document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(ok==='progress')renderProgress();if(ok==='chapters')renderChapters();if(ok==='write'){renderFree();$('#ftext').focus({preventScroll:true})}
+  
+}
+// ---------- keyboard ----------
+const btn=(c,r)=>r===4?(c<8?c+19:c+17):(c<=5?c-1:c-3)+(r===2?11:0);
+const kbHTML=(on,extra=[],past)=>`<div class="kb${past?' past':''}">${KB.map(([id,l,c,r,cls])=>`<div class="k ${cls||''} ${on.has(id)?'on':extra.includes(id)?'extra':''}" data-b="${btn(c,r)}" style="grid-column:${c};grid-row:${r}">${l}</div>`).join('')}</div>`;
+function showStroke(st,force){
+  const parts=(st||'').split('/').filter(Boolean);
+  $('#kb').className='kbs'+(parts.length>1?' multi':'');
+  $('#kb').innerHTML=(parts.length?parts:['']).map((p,k)=>kbHTML(p?parse(p):new Set(),U.on&&R.bad&&k===R.pos?R.bad.extra:[],U.on&&k<R.pos)).join('');
+  $('#stroke').textContent=st||'';
+  const mode=S.settings.hint;const vis=force||mode==='always';rawMsg();
+  $('#kbwrap').classList.toggle('hidden-hint',!vis);
+  $('#hintnote').textContent=vis?'Press the highlighted keys together, then release. Words with several strokes show one keyboard per stroke. Misstroked? '+(U.on?'Just write it again, or undo with an asterisk first.':'An asterisk alone undoes it.'):(mode==='off'?'Hints are off. Change it in the hint menu.':'The hint shows after a miss.');
+}
+let R={words:[],res:[],miss:new Set()};
+// ---------- raw strokes from the Uni (Javelin console over WebHID) ----------
+// Javelin prints "EV e: p\no: <stroke>\nu: <undo count>\nd: <dictionary>\nt: <translation>\n\n" for every stroke
+// once "enable_events paper_tape" is sent. Older firmware sends the same fields as JSON.
+const HIDF=[{usagePage:0x4c4a,usage:1},{usagePage:0xff31,usage:0x74}];
+const SEQ=['S-','T-','K-','P-','W-','H-','R-','A','O','*','E','U','-F','-R','-P','-B','-L','-G','-T','-S','-D','-Z'];
+const DIG={1:'S',2:'T',3:'P',4:'H',5:'A',0:'O',6:'F',7:'P',8:'L',9:'T'};
+function parseRaw(st){ // walks steno order, so it takes any spelling Javelin prints, number-bar digits included
+  const out=new Set();let i=0;
+  for(let c of st){
+    if(c==='#'){out.add('#');continue}
+    if(c==='-'){i=Math.max(i,12);continue}
+    if(c in DIG){out.add('#');if('6789'.includes(c))i=Math.max(i,12);c=DIG[c]}
+    let j=i;while(j<SEQ.length&&SEQ[j].replace('-','')!==c)j++;
+    if(j<SEQ.length){out.add(SEQ[j]);i=j+1}else out.add(c);
+  }
+  return out;
+}
+const same=(a,b)=>a.size===b.size&&[...a].every(k=>b.has(k));
+const keyList=ks=>SEQ.concat('#').filter(k=>ks.includes(k)).join(' ');
+const LOCAL=location.protocol==='http:'&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname); // served by uni-helper.py
+const U={ws:null,helper:false,why:'',dev:null,buf:'',id:'',on:false,last:0,wait:null};
+const hidState=()=>{
+  if(window.top!==window)return 'blocked';
+  if(!('hid' in navigator))return 'none';
+  const p=document.featurePolicy||document.permissionsPolicy;
+  if(p&&p.allowsFeature&&!p.allowsFeature('hid'))return 'blocked';
+  return 'ok';
+};
+function uniUI(note){
+  document.body.classList.toggle('raw',U.on);
+  const b=$('#uni');b.classList.toggle('on',U.on);b.textContent=U.on?'Uni connected':'Connect Uni';
+  $('#fnote').textContent=U.on?'Write anything with the Uni. Each outline you use is compared with the Lapwing dictionary, and shorter ones for the same word or phrase show up beside the text.':'Write anything. Words and phrases with a shorter outline in the Lapwing dictionary show up beside the text. Connect the Uni to compare with the strokes you really used.';
+  $('#src').textContent=U.on?'Reading strokes from the Uni':'Reading typed text';
+  const h=hidState(),chrome='Chrome, Edge or Chromium';
+  $('#uconn').hidden=h==='blocked'||U.on||U.helper;$('#udis').hidden=!U.on||U.helper;
+  $('#unote').textContent=note||(U.on?'Connected'+(U.helper?' through the helper':'')+'. Every stroke lands on the tape, whatever it translates to. Text the Uni types is ignored on this page.'
+    :U.helper?(U.why==='denied'?'The helper found the Uni but may not open it. Your user needs access to it through a udev rule.'
+      :U.why==='locked'?'Console access is locked on the Uni. Unlock it, then plug it in again.'
+      :'The helper is running, but the Uni is not plugged in.')
+    :h==='blocked'?'This hosted page cannot use USB devices, so drills read the typed text. For raw strokes, open the local copy of this app (steno-practice.html) in '+chrome+', or run the helper and open http://localhost:8321 in any browser. Export and Import on the Progress page bring your progress along.'
+    :h==='none'?'This browser cannot read USB keyboards itself, so drills read the typed text. For raw strokes, start the helper on this computer and press Connect Uni, or use '+chrome+'.'
+    :'Connect the Uni to read its strokes directly. Pick "The Uni (Javelin)" in the browser\'s list.');
+  if(R&&R.words&&R.words.length&&!R.done&&!$('#run').hidden)renderDrill();
+}
+function fields(s){
+  s=s.trim();const o={};
+  if(s[0]==='{'){try{return JSON.parse(s)}catch(e){}s=s.slice(1,-1).replace(/,(\w+):/g,'\n$1:')}
+  for(const l of s.split('\n')){
+    const m=l.match(/^(\w+):\s*(.*)$/);if(!m)continue;let v=m[2];
+    if(v[0]==='"'){try{v=JSON.parse(v)}catch(e){v=v.replace(/^"|"$/g,'')}}
+    o[m[1]]=v;
+  }
+  return o;
+}
+function onBlock(b){
+  if(b.startsWith('EV ')){
+    const f=fields(b.slice(3)),e=f.e||f.event;
+    if(e==='p'||e==='paper_tape'){const o=f.o!==undefined?f.o:f.outline;if(o!==undefined)onStroke(String(o),String(f.t!==undefined?f.t:f.definition!==undefined?f.definition:''),+(f.u||f.undo||0))}
+    else if(e==='b'||e==='button_state')onButtons(f.d||f.data);
+    else if(e==='r')events();
+    return;
+  }
+  const m=b.match(/^c\d\d (?=ID )/);if(m)U.id=m[0];
+  if(U.wait){const w=U.wait;U.wait=null;w(b.replace(/^c\d\d /,''))}
+}
+function onReport(e){
+  const d=new Uint8Array(e.data.buffer,e.data.byteOffset,e.data.byteLength).filter(x=>x);
+  U.buf+=U.dec.decode(d,{stream:true});
+  let k;while((k=U.buf.indexOf('\n\n'))>=0){const b=U.buf.slice(0,k).replace(/^\n+/,'');U.buf=U.buf.slice(k+2);if(b)onBlock(b)}
+}
+async function send(cmd){
+  const enc=new TextEncoder(),head=enc.encode(U.id),body=enc.encode(cmd+'\n'),n=63-head.length;
+  const reply=new Promise((ok,no)=>{const t=setTimeout(()=>{U.wait=null;no(new Error('The Uni did not answer.'))},2000);U.wait=x=>{clearTimeout(t);ok(x)}});
+  reply.catch(()=>{});
+  for(let i=0;i<body.length;i+=n){const p=new Uint8Array(63);p.set(head);p.set(body.slice(i,i+n),head.length);await U.dev.sendReport(0,p)}
+  return reply;
+}
+async function events(){
+  const r=await send('enable_events paper_tape');
+  if(/^ERR/.test(r))throw new Error(/disabled/.test(r)?'Console access is locked on the Uni. Unlock it, then connect again.':r);
+  await send('enable_events button_state').catch(()=>{});
+}
+const isUni=d=>d.collections.some(c=>HIDF.some(f=>c.usagePage===f.usagePage&&c.usage===f.usage));
+async function attach(dev){
+  if(U.dev||U.helper)return;
+  U.dev=dev;U.buf='';U.id='';U.wait=null;U.dec=new TextDecoder();
+  try{
+    if(!dev.opened)await dev.open();
+    dev.addEventListener('inputreport',onReport);
+    await send('hello');await events();
+    U.on=true;U.last=0;uniUI();
+  }catch(e){
+    await detach();
+    uniUI(e.name==='NotAllowedError'||/open the device/i.test(e.message)?'The browser found the Uni but may not open it. On Linux this needs a udev rule that gives your user access to it.':'Could not connect: '+e.message);
+  }
+}
+async function detach(){
+  const d=U.dev;U.dev=null;U.on=false;onButtons('');
+  if(d){d.removeEventListener('inputreport',onReport);try{await d.close()}catch(e){}}
+}
+// Events left on with nobody reading fill the board's buffer and make it pause now and then.
+const quiet=()=>send('disable_events paper_tape button_state').catch(()=>{});
+addEventListener('pagehide',()=>{if(U.dev&&U.on)quiet()});
+addEventListener('pageshow',e=>{if(e.persisted&&U.dev&&U.on)events().catch(()=>{})});
+async function connectUni(){
+  if(U.helper){location.hash='tape';return}
+  if(hidState()!=='ok'){location.hash='tape';if(hidState()==='none')startHelper(true);return}
+  try{const ds=await navigator.hid.requestDevice({filters:HIDF});const d=ds.find(isUni);if(d)await attach(d)}
+  catch(e){uniUI('Could not connect: '+e.message)}
+}
+$('#uni').onclick=()=>U.on?location.hash='tape':connectUni();
+$('#uconn').onclick=connectUni;
+$('#udis').onclick=async()=>{if(U.on)await quiet();await detach();uniUI()};
+// While strokes come in raw, drop the text the Uni types, so it cannot press buttons or scroll the page.
+document.addEventListener('keydown',e=>{
+  if(!U.on||e.ctrlKey||e.metaKey||e.altKey)return;
+  const run=!$('#run').hidden;if(!run&&location.hash!=='#tape')return;
+  if(e.key==='Tab'||e.key==='Escape'||(e.key==='Enter'&&run&&R.done))return;
+  if(document.activeElement.matches('button,select,a,input,textarea'))return;
+  e.preventDefault();e.stopPropagation();
+},true);
+document.addEventListener('click',e=>{if(U.on&&e.detail){const b=e.target.closest('button,a');if(b)b.blur()}});
+document.addEventListener('change',e=>{if(U.on&&e.target.tagName==='SELECT')e.target.blur()});
+// Keys held right now. Only sent if the board's script allows it, and numbered as on a Uni v4.
+function onButtons(d){
+  let by=[];try{by=[...atob(d||'')].map(c=>c.charCodeAt(0))}catch(e){}
+  document.querySelectorAll('.k[data-b]').forEach(k=>{const n=+k.dataset.b;k.classList.toggle('live',!!((by[n>>3]||0)>>(n&7)&1))});
+}
+const rollLine=o=>{const on=parseRaw(o);return ORDER.map((k,i)=>on.has(k)?OL[i]:' ').join('')};
+const ROLL=[];
+function onStroke(o,t,u){
+  const now=performance.now(),gap=U.last?now-U.last:0;U.last=now;
+  const undo=o==='*';
+  ROLL.push({o,t,undo});if(ROLL.length>2000)ROLL.shift();
+  const el=$('#roll'),d=document.createElement('div');d.className=undo?'undo':'';
+  if(undo&&u){let p=el.lastElementChild;while(p&&/undo|gone/.test(p.className))p=p.previousElementSibling;if(p)p.classList.add('gone')}
+  d.innerHTML=`<span class="rk">${esc(rollLine(o))}</span><span class="rt">${undo?'undo':esc(t)}</span><span class="rg">${gap&&gap<60000?(gap/1000).toFixed(2)+' s':''}</span>`;
+  const stick=el.scrollHeight-el.scrollTop-el.clientHeight<60;
+  el.appendChild(d);while(el.children.length>2000)el.firstChild.remove();if(stick)el.scrollTop=el.scrollHeight;
+  $('#rcount').textContent=ROLL.length+(ROLL.length===1?' stroke':' strokes');
+  $('#rollkb').innerHTML=kbHTML(parseRaw(o));$('#rollst').textContent=o;
+  if(!$('#run').hidden){if(R.words.length&&!R.done)judge(o,t,u)}
+  else if(location.hash==='#write')freeStroke(o,t,u);
+}
+$('#rclear').onclick=()=>{ROLL.length=0;$('#roll').textContent='';$('#rcount').textContent='0 strokes';U.last=0};
+$('#rcopy').onclick=async()=>{const s=ROLL.map(r=>rollLine(r.o)+'  '+(r.undo?'undo':r.t)).join('\n');try{await navigator.clipboard.writeText(s);$('#rcount').textContent='Copied '+ROLL.length+' strokes'}catch(e){$('#rcount').textContent='Copying was blocked'}};
+function drillRow(o,txt,cls){const el=$('#tape'),d=document.createElement('div');d.className=cls;d.innerHTML=`${esc(rollLine(o))}  <span class="w">${esc(txt)}</span>`;el.appendChild(d);el.scrollTop=el.scrollHeight}
+const norm=s=>s.replace(/\s+/g,' ').trim();
+function judge(o,t,u){
+  if(!R.start)R.start=Date.now();
+  const w=norm(R.words[R.i]),exp=(R.st[R.i]||'').split('/').filter(Boolean),got=parseRaw(o);
+  const hit=k=>exp[k]!==undefined&&same(got,parseRaw(exp[k]));
+  if(o==='*'&&!hit(R.pos)){
+    if(R.bad)R.bad=null;else if(R.pos)R.pos--;
+    R.undid=true;drillRow(o,'undo','');renderDrill();return;
+  }
+  let next=-1;
+  if(hit(R.pos))next=R.pos+1;else if(R.bad&&hit(0))next=1;
+  if(next>0){
+    R.bad=null;R.pos=next;
+    const fin=next>=exp.length;drillRow(o,fin?w:'…','');
+    if(fin)advance(true);else renderDrill();
+    return;
+  }
+  const tt=norm(t);
+  if(tt&&(tt===w||(w.length>1&&tt.toLowerCase()===w.toLowerCase()))){ // another outline for the same word
+    if(u&&!R.undid)R.miss.delete(R.i); // its earlier strokes looked wrong only until the word was complete
+    drillRow(o,w+' (other outline, drill has '+R.st[R.i]+')','');advance(true);return;
+  }
+  const want=parseRaw(exp[R.pos]||'');
+  R.bad={o,miss:[...want].filter(k=>!got.has(k)),extra:[...got].filter(k=>!want.has(k))};
+  R.miss.add(R.i);if(S.settings.hint==='miss')R.shown=true;
+  drillRow(o,t||'no translation','miss');renderDrill();
+}
+function rawMsg(){
+  const el=$('#rawmsg');el.classList.toggle('bad',!!R.bad);
+  if(R.done||!R.words.length){el.textContent='';return}
+  if(!R.bad){el.textContent=R.pos?`Stroke ${R.pos+1} of ${R.st[R.i].split('/').length}`:'Write it on the Uni';return}
+  const b=R.bad,tell=S.settings.hint!=='off',p=[];
+  if(tell&&b.miss.length)p.push('missing '+keyList(b.miss));
+  if(tell&&b.extra.length)p.push('extra '+keyList(b.extra));
+  el.textContent=`You wrote ${b.o}${p.length?': '+p.join(', '):''}. Write it again.`;
+}
+function startHid(){
+  if(hidState()!=='ok')return;
+  navigator.hid.addEventListener('connect',e=>{if(isUni(e.device))attach(e.device)});
+  navigator.hid.addEventListener('disconnect',e=>{if(e.device===U.dev)detach().then(()=>uniUI('The Uni was unplugged. It reconnects when you plug it back in.'))});
+  navigator.hid.getDevices().then(ds=>{const d=ds.find(isUni);if(d)attach(d)}).catch(()=>{});
+}
+// The helper reads the Uni for browsers without WebHID and passes on Javelin's event blocks unchanged.
+const HK='steno-practice-helper'; // set once the helper worked from this address, so it reconnects by itself
+function startHelper(asked){
+  if(U.ws)return;
+  let ws,was=false;
+  const gone=()=>{
+    U.ws=null;
+    if(!was&&!U.helper){if(LOCAL)startHid();else if(asked)uniUI('No helper answered on this computer. Start it, then press Connect Uni again. If the browser asked about local network access, allow it.');return}
+    U.on=false;onButtons('');uniUI('The helper stopped. Start it again and this page reconnects.');setTimeout(startHelper,2000);
+  };
+  try{ws=U.ws=new WebSocket('ws://'+(LOCAL?location.host:'localhost:8321')+'/ws')}catch(e){gone();return}
+  ws.onopen=()=>{was=U.helper=true;try{localStorage.setItem(HK,'1')}catch(e){}};
+  ws.onmessage=e=>{
+    const m=JSON.parse(e.data);
+    if(m.k==='ev')onBlock(m.b);
+    else if(m.k==='uni'){if(m.on!==U.on)U.last=0;U.on=m.on;U.why=m.why;if(!m.on)onButtons('');uniUI()}
+  };
+  ws.onclose=gone;
+}
+if(LOCAL)startHelper();else{startHid();try{if(hidState()==='none'&&localStorage.getItem(HK))startHelper()}catch(e){}}
+// ---------- free writing: shorter outlines for what was written ----------
+// BR: text -> [strokes in its longest outline, outline, ...]; "!" marks an outline from the book. Built by lapwing/briefs.py.
+let BRF=null;
+const brf=()=>BRF||(BRF=new Map(Object.entries(JSON.parse($('#briefs').textContent))));
+const find=w=>{const m=brf();if(m.has(w))return [w,m.get(w)];const l=w.toLowerCase();return m.has(l)?[l,m.get(l)]:null};
+const nst=o=>o.split('/').length;
+const short=()=>S.short||(S.short={});
+const shortWords=()=>Object.entries(short()).filter(([,x])=>!x.x).sort((a,b)=>b[1].v-a[1].v).slice(0,60).map(([w,x])=>w.replace(/ /g,'\u00a0')+'\t'+x.o);
+let SEG=[],HIST=[],lastHint=null,PEND=null; // PEND: the hint the last stroke gave, taken back if the word goes on or is undone
+const sfx=t=>t.match(/^\{\^([a-z']+)\}$/i);
+const plainT=t=>/^[A-Za-z][A-Za-z' -]*$/.test(t);
+function joined(a,b){return [a+b,a.replace(/e$/,'')+b,a.replace(/y$/,'i')+b,a+a.slice(-1)+b]}
+// Turn the last translations into words: [{alts:[possible spellings], outline}], newest last. A word plus {^ing} is one word.
+function wordsFrom(seg){
+  const out=[];
+  for(const s of seg){
+    const m=sfx(s.t),p=out[out.length-1];
+    if(m&&p)out[out.length-1]={alts:p.alts.flatMap(a=>joined(a,m[1])),o:p.o+'/'+s.o};
+    else if(plainT(s.t))out.push({alts:[s.t],o:s.o});
+    else out.push(null);
+  }
+  return out;
+}
+function freeStroke(o,t,u){
+  if(PEND&&(o==='*'||u)){if(PEND.old)short()[PEND.w]=PEND.old;else delete short()[PEND.w];if(lastHint&&lastHint.w===PEND.w)lastHint=null;save();renderFree()}
+  PEND=null;
+  if(o==='*'){while(u-->0&&HIST.length)SEG=HIST.pop();return}
+  HIST.push(SEG.slice());if(HIST.length>200)HIST.shift();
+  const old=u?SEG.splice(-u):[];
+  SEG.push({t:t.trim(),o:old.map(s=>s.o).concat(o).join('/')});if(SEG.length>30)SEG.shift();
+  const ws=wordsFrom(SEG);
+  // longest phrase first, then the single word
+  for(let k=Math.min(5,ws.length);k>0;k--){
+    const g=ws.slice(-k);if(g.includes(null))continue;
+    const used=g.map(x=>x.o).join('/');
+    const tries=k===1?g[0].alts:[g.map(x=>x.alts[0]).join(' ')];
+    for(const w of tries){
+      const f=find(w);if(!f)continue;
+      const best=f[1].slice(1).filter(x=>nst(x)<nst(used));
+      if(best.length){const x=short()[f[0]];if(x&&x.x)return;PEND={w:f[0],old:x&&{...x}};hint(f[0],best,used);return}
+    }
+  }
+}
+// Without the Uni there are no strokes, so look at the text and compare with the longest outline.
+let seen=0;
+function freeText(v){
+  if(v.length<seen)seen=v.length;
+  const m=v.match(/^[\s\S]*[\s.,;:?!]/);if(!m||m[0].length<=seen)return;
+  const fresh=v.slice(seen,m[0].length);let pos=seen;seen=m[0].length;
+  for(const tk of fresh.match(/\S+\s*|\s+/g)||[]){
+    pos+=tk.length;const w=tk.replace(/[^A-Za-z'-]+$/,'').replace(/^[^A-Za-z]+/,'');if(!w)continue;
+    const before=(v.slice(0,pos).split(/[.,;:?!\n]+(?=\s|$)/).filter(x=>x.trim()).pop()||'').trim().split(/\s+/);
+    let done=false;
+    for(let k=Math.min(5,before.length);k>0&&!done;k--){
+      const p=k===1?w:before.slice(-k).join(' '),f=find(p);
+      if(f){hint(f[0],f[1].slice(1),'');done=true}
+    }
+  }
+}
+function hint(w,best,used){
+  const L=short(),x=L[w];if(x&&x.x)return;
+  const o=best[0].replace('!','');const save1=(used?nst(used):find(w)[1][0])-nst(o);
+  L[w]={o,n:(x?x.n:0)+1,v:(x?x.v:0)+save1,u:used||(x&&x.u)||'',b:best[0].endsWith('!')?1:0};
+  const ks=Object.keys(L);if(ks.length>300){const d=ks.filter(k=>!L[k].x&&k!==w).sort((a,b)=>L[a].v-L[b].v)[0];if(d)delete L[d]}
+  lastHint={w,used,best};save();renderFree();
+}
+function renderFree(){
+  const h=lastHint,el=$('#fhint');
+  if(h){
+    const all=h.best.map(b=>b.replace('!','')),o=all[0],n=find(h.w)[1][0];
+    el.innerHTML=`<h3>${esc(h.w)}</h3><p>${h.used?`You wrote <b>${esc(h.used)}</b> (${nst(h.used)} strokes). `:`Up to ${n} strokes in the dictionary. `}Shorter: <b>${esc(all.join(' or '))}</b>${h.best[0].endsWith('!')?', from the book':''}</p>
+      <div class="kbs ${nst(o)>1?'multi':''}">${o.split('/').map(p=>kbHTML(parseRaw(p))).join('')}</div>`;
+  }else el.innerHTML='<h3>Hints show up here</h3><p>Write a word or phrase that has a shorter outline, for example "government" or "in the".</p>';
+  const rows=Object.entries(short()).filter(([,x])=>!x.x).sort((a,b)=>b[1].v-a[1].v);
+  $('#flist').innerHTML=rows.length?`<div class="scroll"><table><thead><tr><th>Text</th><th>You wrote</th><th>Shorter</th><th>Times</th><th><span class="vh">Hide</span></th></tr></thead><tbody>${rows.slice(0,40).map(([w,x])=>`<tr><td>${esc(w)}</td><td class="s">${esc(x.u||'')}</td><td class="s">${esc(x.o)}</td><td>${x.n}</td><td><button data-hide="${esc(w)}" aria-label="Do not suggest ${esc(w)} again">Hide</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Nothing yet.</p>';
+  $('#fdrill').hidden=!rows.length;
+}
+$('#flist').onclick=e=>{const b=e.target.closest('[data-hide]');if(!b)return;const x=short()[b.dataset.hide];if(x)x.x=1;if(lastHint&&lastHint.w===b.dataset.hide)lastHint=null;save();renderFree()};
+$('#fdrill').onclick=()=>pick('short');
+const FT='steno-practice-free'; // the draft stays in this browser only
+try{$('#ftext').value=localStorage.getItem(FT)||'';seen=$('#ftext').value.length}catch(e){}
+$('#ftext').addEventListener('input',e=>{const v=e.target.value;try{localStorage.setItem(FT,v)}catch(x){}if(!U.on)freeText(v);else seen=v.length});
+$('#fclear').onclick=()=>{$('#ftext').value='';try{localStorage.removeItem(FT)}catch(e){}seen=0;SEG=[];HIST=[];lastHint=null;renderFree();$('#ftext').focus()};
+// ---------- drill ----------
+function segs(id){
+  if(POOL[id])return [{id,w:POOL[id](),shuffle:true}];
+  const L=findL(id)||findL(TREE[0].id);const list=L.s?[L.s]:L.p.subs.filter(x=>!x.test);
+  return list.map(x=>({id:x.id,w:x.w,fixed:!!x.fixed}));
+}
+function newRound(){
+  if(!findL(S.settings.lesson))S.settings.lesson=TREE[0].id;
+  const id=S.settings.lesson;const ss=segs(id);
+  const pools=ss.filter(x=>!x.fixed).length;const n=+S.settings.len;
+  const per=ss.length>1?Math.max(5,Math.round(n/pools)):n;
+  $('#len').hidden=$('#order').hidden=!pools||!!POOL[id];
+  const groups=[],used=[];
+  for(const g of ss){
+    if(g.fixed){groups.push(...g.w);continue}
+    let pool=g.w.slice();if(!pool.length)continue;
+    if(S.settings.order==='rand'||g.shuffle){for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}}
+    else{const off=((S.settings.off||{})[g.id]||0)%pool.length;pool=pool.slice(off).concat(pool.slice(0,off));used.push([g.id,per])}
+    const k=g.shuffle?Math.min(per,pool.length):per;let w=[];while(w.length<k)w=w.concat(pool.slice(0,k-w.length));
+    groups.push(...w);
+  }
+  const words=[],st=[],grp=[];groups.forEach((g,gi)=>g.split(' ').forEach(t=>{words.push(word(t));st.push(strk(t));grp.push(gi)}));
+  $('#tape').innerHTML='';clearTimeout(badT);lastBad='';
+  R={id,words,st,grp,groups,used,res:[],i:0,miss:new Set(),start:0,chars:0,done:false,shown:false,pos:0,bad:null,undid:false};
+  $('#lname').textContent=findL(id).t;{const P=findL(id).p,a=$('#lread');a.hidden=!P.url;if(P.url){a.href=P.url;a.textContent='Read chapter '+P.n}}
+  $('#lsub').textContent=words.length?`${words.length} strokes`:'';
+  $('#typed').value='';$('#typed').className='';$('#typed').disabled=!words.length;
+  renderDrill();
+}
+function renderDrill(){
+  const st=$('#drill');
+  if(!R.words.length){$('#line').innerHTML='';$('#cur').textContent=R.id==='short'?'No shorter outlines yet':'No missed words yet';showStroke('');$('#lsub').textContent=R.id==='short'?'Write in Free writing first, then they collect here.':'Finish a few rounds first, then misses collect here.';meters();return}
+  const cls=i=>i<R.i?(R.res[i]?'done':'miss'):(i===R.i?'cur':'');
+  const join=ids=>ids.map(i=>`${/^[.?:,!]$/.test(R.words[i])?'':' '}<span class="${cls(i)}">${esc(R.words[i])}</span>`).join('').trim();
+  const fin=R.i>=R.words.length;
+  const up=[];
+  if(R.grp){
+    const g=R.grp[Math.min(R.i,R.words.length-1)];const ids=g2=>R.words.map((_,i)=>i).filter(i=>R.grp[i]===g2);
+    for(let k=g+1;k<Math.min(R.groups.length,g+7);k++)up.push(plain(R.groups[k]));
+    if(!fin){const c=$('#cur'),gi=ids(g);c.classList.toggle('sent',gi.length>1);if(gi.length>1)c.innerHTML=join(gi);else c.textContent=R.words[R.i]}
+  }else{
+    for(let k=R.i+1;k<Math.min(R.words.length,R.i+7);k++)up.push(R.words[k]);
+    if(!fin){$('#cur').classList.remove('sent');$('#cur').textContent=R.words[R.i]}
+  }
+  const n=up.length;
+  $('#line').innerHTML=fin?'':up.reverse().map((t,k)=>`<div style="opacity:${(0.25+0.75*(k+1)/n).toFixed(2)}">${esc(t)}</div>`).join('');
+  if(!fin)showStroke(R.st[R.i],R.shown);
+  meters();
+}
+function meters(){
+  const done=R.i;const mins=R.start?((R.end||Date.now())-R.start)/60000:0;
+  const wpm=mins>0.02?Math.round(R.chars/5/mins):0;
+  const acc=done?Math.round(100*(done-R.miss.size)/done):100;
+  $('#mw').textContent=wpm;$('#ma').textContent=acc+'%';$('#mp').textContent=`${done}/${R.words.length}`;
+  $('#pbar').style.width=(R.words.length?100*done/R.words.length:0)+'%';
+  return {wpm,acc};
+}
+const ORDER=['#','S-','T-','K-','P-','W-','H-','R-','A','O','*','E','U','-F','-R','-P','-B','-L','-G','-T','-S','-D','-Z'],OL='#STKPWHRAO*EUFRPBLGTSDZ';
+const tapeLine=st=>{const on=parse(st);return ORDER.map((k,i)=>on.has(k)?OL[i]:' ').join('')};
+function addTape(w,outline,ok){
+  const el=$('#tape');const parts=(outline||'').split('/').filter(Boolean);
+  const div=document.createElement('div');if(!ok)div.className='miss';
+  div.innerHTML=parts.map((p,i)=>esc(tapeLine(p))+(i===parts.length-1?`  <span class="w">${esc(w)}${ok?'':' (missed)'}</span>`:'')).join('\n')||`<span class="w">${esc(w)}</span>`;
+  el.appendChild(div);el.scrollTop=el.scrollHeight;
+}
+let badT=null,lastBad='';
+function logIn(v,cls){if(!v)return;const el=$('#tape');const d=document.createElement('div');d.className=cls;d.textContent=(cls==='bad'?'✗ ':'… ')+v;el.appendChild(d);el.scrollTop=el.scrollHeight}
+function tapeUI(){const c=!!S.settings.tapeClosed;document.querySelector('.tape').classList.toggle('closed',c);$('#ttoggle').setAttribute('aria-expanded',String(!c))}
+$('#ttoggle').onclick=()=>{S.settings.tapeClosed=!S.settings.tapeClosed;save();tapeUI();$('#typed').focus()};
+function advance(ok){clearTimeout(badT);clearTimeout(missT);lastBad='';R.badVal=null;R.pos=0;R.bad=null;R.undid=false;
+  const w=R.words[R.i];R.res=R.res||[];R.res[R.i]=ok&&!R.miss.has(R.i);
+  const ws=S.words[w]||(S.words[w]={n:0,m:0});ws.n++;if(R.miss.has(R.i))ws.m++;if(R.st[R.i])ws.s=R.st[R.i];
+  if(ok)R.chars+=w.length+1;
+  if(!U.on)addTape(w,R.st[R.i],ok&&!R.miss.has(R.i));
+  R.i++;R.shown=false;$('#typed').value='';$('#typed').className='';
+  if(R.i>=R.words.length)finish();else renderDrill();
+}
+function finish(){
+  R.end=Date.now();renderDrill();const m=meters();
+  const off=S.settings.off||(S.settings.off={});for(const [k,c] of R.used)off[k]=(off[k]||0)+c;
+  S.sessions.push({id:R.end,lesson:R.id,words:R.words.length,wpm:m.wpm,acc:m.acc,miss:R.miss.size});
+  if(S.sessions.length>300)S.sessions=S.sessions.slice(-300);
+  save();
+  $('#cur').textContent=`Done: ${m.wpm} WPM, ${m.acc}%`;showStroke('');$('#typed').disabled=true;
+  $('#hintnote').textContent='Press Restart or Enter for the next round.';
+  R.done=true;rawMsg();if(!U.on)$('#restart').focus();renderLessons();
+}
+let missT=null;
+$('#typed').addEventListener('input',e=>{
+  if(R.done||!R.words.length)return;
+  if(!R.start)R.start=Date.now();
+  const el=e.target;
+  // A new word (chunk starting with a space) after a wrong attempt replaces it.
+  // Anything else (more letters, engine backspaces, asterisk undo) leaves the raw text alone.
+  {const cur=el.value;if(R.badVal!=null&&cur.length>R.badVal.length&&cur.startsWith(R.badVal)){const chunk=cur.slice(R.badVal.length);if(/^\s/.test(chunk))el.value=chunk}}
+  R.badVal=null;
+  const N=x=>x.replace(/\s+/g,' ').toLowerCase();const v=N(el.value.trim());const w=N(R.words[R.i]);
+  clearTimeout(missT);
+  if(!v){el.className='';return}
+  if(v===w){advance(true);return}
+  if(w.startsWith(v)){el.className='good';logIn(el.value.trim(),'tpart');return}
+  // Not matching right now. Multi-stroke words can pass through this state for a moment
+  // (the engine rewrites an earlier stroke), so only call it a miss if it stays wrong.
+  R.badVal=el.value;el.className='';
+  const snap=el.value,idx=R.i;
+  missT=setTimeout(()=>{
+    if(R.i!==idx||el.value!==snap)return;
+    el.className='bad';logIn(snap.trim(),'bad');
+    R.miss.add(R.i);
+    if(S.settings.hint==='miss'){R.shown=true;showStroke(R.st[R.i],true)}
+    meters();
+  },450);
+});
+$('#typed').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();if(!R.done&&R.words.length){R.miss.add(R.i);if(!R.start)R.start=Date.now();advance(false)}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&R.done&&!$('#run').hidden){closeRun();return}if(R.done&&!$('#run').hidden&&e.key==='Enter'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();newRound();$('#typed').focus()}});
+$('#skip').onclick=()=>{if(!R.done&&R.words.length){R.miss.add(R.i);if(!R.start)R.start=Date.now();advance(false)}$('#typed').focus()};
+$('#restart').onclick=()=>{newRound();$('#typed').focus()};
+setInterval(()=>{if(R.start&&!R.done)meters()},500);
+function applySettings(){$('#hintmode').value=S.settings.hint;$('#len').value=String(S.settings.len);$('#order').value=S.settings.order}
+$('#hintmode').onchange=e=>{S.settings.hint=e.target.value;save();if(R.words.length&&!R.done)showStroke(R.st[R.i],R.shown);$('#typed').focus()};
+$('#len').onchange=e=>{S.settings.len=+e.target.value;save();newRound();$('#typed').focus()};
+$('#order').onchange=e=>{S.settings.order=e.target.value;save();newRound();$('#typed').focus()};
+// ---------- lessons ----------
+function stat(id){const ss=S.sessions.filter(s=>s.lesson===id||(id==='top'&&s.lesson==='topbr'));return {n:ss.length,best:ss.reduce((m,s)=>Math.max(m,s.wpm),0)}}
+function renderLessons(){
+  const secs=[...new Set(TREE.map(p=>p.sec))];
+  $('#lessons').innerHTML=secs.map(sc=>`<h3 class="sech">${esc(sc)}</h3><div class="grid">`+TREE.filter(p=>p.sec===sc).map(p=>{
+    const st=stat(p.id);
+    const subs=p.subs;
+    const total=POOL[p.id]?POOL[p.id]().length:'';
+    return `<div class="card"><h3>${esc(p.t)}</h3><p class="clink">${p.url?`<a href="${p.url}" target="_blank" rel="noopener">Read chapter ${p.n}</a><label class="rd"><input type="checkbox" data-c="lw-ch${p.n}" ${S.chapters['lw-ch'+p.n]?'checked':''}>read</label>`:esc(p.d)}</p>
+      <div class="subs">${subs.map(x=>{const t=stat(x.id);return `<button class="sb" data-l="${x.id}"><span>${esc(x.t)}</span><small>${count(x)}${t.n?` · best ${t.best} WPM`:''}</small></button>`}).join('')}</div>
+      <button class="pri all" data-l="${p.id}">${POOL[p.id]?`Practise ${total} words`:'Practise all'}</button>
+      <span class="meta">${st.n?`<b>${st.n}</b> rounds of all, best <b>${st.best}</b> WPM`:''}</span></div>`}).join('')+'</div>').join('');
+}
+$('#lessons').onchange=e=>{const id=e.target.dataset.c;if(!id)return;if(e.target.checked)S.chapters[id]=Date.now();else delete S.chapters[id];save();renderChapters()};
+$('#lessons').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;pick(b.dataset.l)};
+function pick(id){S.settings.lesson=id;save();renderLessons();newRound();openRun()}
+function openRun(){tapeUI();$('#run').hidden=false;document.body.classList.add('running');setTimeout(()=>$('#typed').focus(),60)}
+function closeRun(){$('#run').hidden=true;document.body.classList.remove('running');renderLessons();if(location.hash!=='#practice')location.hash='practice'}
+$('#close').onclick=closeRun;
+// ---------- chapters ----------
+function partHTML(p,base){const d=p.c.filter(c=>S.chapters[c[0]]).length;return `<div class="part"><h3>${esc(p.t)}<span>${d}/${p.c.length}</span></h3>${p.c.map(([id,t,u,les])=>{const st=S.chapters[id];const dt=st?new Date(st).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
+    return `<div class="ch ${st?'done':''}"><label><input type="checkbox" data-c="${id}" ${st?'checked':''}><span class="t">${esc(t)}</span>${dt?`<span class="d">${esc(dt)}</span>`:''}</label><a href="${base+u}" target="_blank" rel="noopener">Read</a>${les?`<button data-p="${les}">Practice</button>`:''}</div>`}).join('')}</div>`}
+function renderChapters(){
+  const all=LWPARTS.flatMap(p=>p.c);const n=all.filter(c=>S.chapters[c[0]]).length;
+  const pct=Math.round(100*n/all.length);
+  $('#cpct').textContent=pct+'%';$('#cbar').style.width=pct+'%';$('#ccount').textContent=`${n} of ${all.length} chapters read`;
+  const old=PARTS.flatMap(p=>p.c).filter(c=>S.chapters[c[0]]).length;
+  $('#parts').innerHTML=LWPARTS.map(p=>partHTML(p,'')).join('')+`<details class="old"><summary>Art of Chording (Plover theory)${old?`, ${old} pages ticked`:''}</summary>${PARTS.map(p=>partHTML(p,AOC)).join('')}</details>`;
+}
+$('#parts').onchange=e=>{const id=e.target.dataset.c;if(!id)return;if(e.target.checked)S.chapters[id]=Date.now();else delete S.chapters[id];save();renderChapters();renderLessons()};
+$('#parts').onclick=e=>{const b=e.target.closest('[data-p]');if(b)pick(b.dataset.p)};
+// ---------- progress ----------
+function renderProgress(){
+  const ss=S.sessions;const all=LWPARTS.flatMap(p=>p.c);
+  const words=ss.reduce((a,s)=>a+s.words,0);
+  const last=ss.slice(-10);const avg=last.length?Math.round(last.reduce((a,s)=>a+s.wpm,0)/last.length):0;
+  const acc=last.length?Math.round(last.reduce((a,s)=>a+s.acc,0)/last.length):0;
+  const best=ss.reduce((m,s)=>Math.max(m,s.wpm),0);
+  const days=new Set(ss.map(s=>new Date(s.id).toDateString())).size;
+  $('#figs').innerHTML=[[ss.length,'rounds finished'],[words,'words written'],[avg,'WPM, last 10 rounds'],[acc+'%','accuracy, last 10'],[best,'best WPM'],[days,'days practised'],[all.filter(c=>S.chapters[c[0]]).length+'/'+all.length,'chapters read']].map(([b,t])=>`<div><b>${esc(b)}</b>${esc(t)}</div>`).join('');
+  const h=ss.slice(-15).reverse();const mx=Math.max(10,...h.map(s=>s.wpm));
+  $('#hist').innerHTML=h.length?h.map(s=>{const L=findL(s.lesson);const d=new Date(s.id);return `<div class="row"><span class="l" title="${esc(L?L.t:s.lesson)}">${esc(d.toLocaleDateString(undefined,{month:'short',day:'numeric'}))} · ${esc(L?L.t:'Earlier drill (Plover theory)')}</span><span class="rb"><i style="width:${100*s.wpm/mx}%"></i></span><span class="n">${s.wpm} · ${s.acc}%</span></div>`}).join(''):'<p class="empty">Finish a round and it shows here.</p>';
+  const ms=Object.entries(S.words).filter(([,s])=>s.m>0&&s.s).sort((a,b)=>b[1].m-a[1].m).slice(0,12);
+  $('#missed').innerHTML=ms.length?`<table><thead><tr><th>Word</th><th>Stroke</th><th>Missed</th></tr></thead><tbody>${ms.map(([w,s])=>`<tr><td>${esc(w)}</td><td class="s">${esc(s.s||'')}</td><td>${s.m} of ${s.n}</td></tr>`).join('')}</tbody></table><div class="ctrl"><button data-p="missed" id="pm">Practise these</button></div>`:'<p class="empty">No misses yet.</p>';
+  const pm=$('#pm');if(pm)pm.onclick=()=>pick('missed');
+}
+// ---------- backup ----------
+const msg=t=>{$('#msg').textContent=t};
+const dump=()=>JSON.stringify(S,null,1);
+$('#exp').onclick=async()=>{
+  const name='steno-progress-'+new Date().toLocaleDateString('sv')+'.json';
+  try{const dl=window.claude&&await claude.use('downloads');if(dl){await dl.save({filename:name,data:dump()});msg('Exported '+name);return}}catch(e){msg('Export was cancelled or refused. Try Copy JSON.');return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dump()],{type:'application/json'}));a.download=name;a.click();msg('Exported '+name)}catch(e){msg('Download is blocked here. Use Copy JSON.')}
+};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(dump());msg('Copied to the clipboard.')}catch(e){$('#paste').value=dump();$('#paste').select();msg('Copy was blocked, so the backup is in the box below. Copy it from there.')}};
+function load(txt){
+  let j;try{j=JSON.parse(txt)}catch(e){msg('That is not valid JSON.');return}
+  if(!j||j.v!==1||typeof j.chapters!=='object'||!Array.isArray(j.sessions)){msg('That does not look like a backup from this app.');return}
+  S=Object.assign(blank(),j);S.settings=Object.assign(blank().settings,S.settings||{});save();applySettings();renderAll();newRound();msg(`Loaded: ${S.sessions.length} rounds, ${Object.keys(S.chapters).length} chapters.`);$('#paste').value='';
+}
+$('#load').onclick=()=>load($('#paste').value);
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(load);e.target.value=''};
+// ---------- boot ----------
+function renderAll(){renderLessons();renderChapters();renderProgress()}
+$('#rollkb').innerHTML=kbHTML(new Set());applySettings();renderAll();newRound();route();uniUI();
+window.addEventListener('hashchange',route);
+connect();
+}
+</script>
+</body>
+</html>

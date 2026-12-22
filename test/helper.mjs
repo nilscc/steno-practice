@@ -1,0 +1,20 @@
+// helper/uni-helper.py with a simulated Uni on a pty. Needs: npm i playwright, python3 build.py
+import * as pw from 'playwright';import {spawn} from 'child_process';import net from 'net';
+process.chdir(new URL('..',import.meta.url).pathname);let failed=0;
+const ok=(n,v)=>{if(!v)failed++;console.log(v?'ok  ':'FAIL',n)},S=ms=>new Promise(r=>setTimeout(r,ms));
+const fake=spawn('python3',['-I','test/fake-uni.py']);let log='';fake.stdout.on('data',d=>log+=d);await S(500);const dev=log.split('\n')[0];
+let h;const start=async()=>{h=spawn('python3',['-I','helper/uni-helper.py','--device',dev]);h.stderr.on('data',d=>console.log('ERR',String(d)));await S(700)};await start();
+const b=await pw.chromium.launch({args:['--no-proxy-server']});const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));
+await p.goto('http://localhost:8321/#tape');await S(600);
+ok('connects by itself',await p.textContent('#uni')==='Uni connected');console.log(await p.textContent('#unote'));
+fake.stdin.write('EV e: p\\no: KAT\\nd: main.json\\nt: "caf\\u00e9"\\n\\nEV e: p\\no: "*"\\nu: 1\\n\\n\n');await S(300);
+console.log(JSON.stringify(await p.innerText('#roll')));
+const raw=(head)=>new Promise(res=>{const s=net.connect(8321,'127.0.0.1',()=>s.write(head+'\r\n\r\n'));let d='';s.on('data',x=>{d+=x;if(d.includes('101'))s.destroy()});s.on('close',()=>res(d.split('\r\n')[0]))});
+const up='Upgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==';
+ok('own origin accepted',(await raw(`GET /ws HTTP/1.1\r\nHost: localhost:8321\r\nOrigin: http://localhost:8321\r\n${up}`)).includes('101'));
+for(const [n,H,O] of [['foreign site','localhost:8321','Origin: https://evil.example\r\n'],['file/sandbox (null)','localhost:8321','Origin: null\r\n'],['no origin','localhost:8321',''],['rebound host','evil.example:8321','Origin: http://evil.example:8321\r\n'],['other local port','localhost:8321','Origin: http://localhost:3000\r\n']])ok('refused: '+n,(await raw(`GET /ws HTTP/1.1\r\nHost: ${H}\r\n${O}${up}`)).includes('403'));
+ok('page refused for rebound host',(await raw('GET / HTTP/1.1\r\nHost: evil.example:8321')).includes('403'));
+h.kill();await S(500);ok('notices helper stop',(await p.textContent('#unote')).startsWith('The helper stopped'));
+await start();await S(2500);ok('reconnects',await p.textContent('#uni')==='Uni connected');
+await p.close();await S(400);console.log(log.split('\n').slice(1,-1).join(' | '));ok('events off when page closes',log.trim().endsWith('disable_events paper_tape button_state'));
+ok('no page errors',!errs.length);await b.close();h.kill();fake.kill();process.exit(failed?1:0);
