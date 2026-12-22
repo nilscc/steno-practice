@@ -10,16 +10,21 @@ permissions:
 concurrency:
   group: pages
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - run: python3 build.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+  # Its own job, so that rerunning a failed deployment does not upload the page twice.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
