@@ -14,9 +14,11 @@ With 2 and 3 the app sees every stroke, so it can show a real tape, name the wro
 
 ## Build
 
-    python3 build.py        # writes dist/index.html, one self-contained file
+    python3 build.py        # writes dist/
 
 Open the file directly or host it. Pushing to `main` deploys it to GitHub Pages (set Pages to "GitHub Actions" in the repository settings).
+
+The hosted build is a PWA: it can be installed and works offline. Open copies look for a new deployment every minute and reload by themselves once no round is open and nothing was typed for 20 seconds. `python3 build.py FILE.html` writes a single file without these parts.
 
 ## Helper (Linux)
 
@@ -45,7 +47,7 @@ The module also adds the udev rule that Chromium needs.
 
 ## Tests
 
-    npm i playwright && python3 build.py && node test/app.mjs && node test/helper.mjs
+    npm i playwright && python3 build.py && node test/app.mjs && node test/helper.mjs && node test/update.mjs
 
 ## Licence
 

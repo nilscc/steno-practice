@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Steno practice</title>
 <meta name="claude:search" content="A stenography practice app for Lapwing theory beginners using Plover. Pick a chapter drill, type the shown words and sentences with a steno keyboard, and see a steno key diagram hint, accuracy and words per minute. It also has a reading checklist for the Lapwing for Beginners chapters and a progress page with past rounds and most-missed words. In a local copy opened in Chrome it can also read raw strokes from a Javelin steno keyboard over USB and show them on a live paper tape. A free writing page suggests briefs and shorter outlines for the words written. Similar to Typey Type.">
+<!--PWA-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -112,7 +113,7 @@ body.running{overflow:hidden}
 .k.live{outline:3px solid #ffd35c;outline-offset:-2px}
 .k.extra{background:#7a1f16;color:#fff;border-color:#ff6b5e}
 .kbs.multi .kb.past{opacity:.35}
-#uni{background:transparent;color:var(--bandink);border-color:#3a3a43}
+#uni,#upd{background:transparent;color:var(--bandink);border-color:#3a3a43}
 #uni.on{border-color:#4ad07a}
 #rawmsg{display:none;text-align:center;font-size:18px;min-height:58px;align-items:center;justify-content:center;border:2px solid #3a3a43;border-radius:12px;background:#0f0f12;padding:10px 16px}
 #rawmsg.bad{border-color:#ff6b5e;color:#ff9a88}
@@ -213,6 +214,7 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
     <a href="#progress" data-v="progress">Progress</a>
   </nav>
   <span id="sync">Saved in this browser</span>
+  <button id="upd" hidden>Update ready</button>
   <button id="uni">Connect Uni</button>
 </div></header>
 
@@ -560,20 +562,26 @@ function onButtons(d){
 }
 const rollLine=o=>{const on=parseRaw(o);return ORDER.map((k,i)=>on.has(k)?OL[i]:' ').join('')};
 const ROLL=[];
-function onStroke(o,t,u){
-  const now=performance.now(),gap=U.last?now-U.last:0;U.last=now;
-  const undo=o==='*';
-  ROLL.push({o,t,undo});if(ROLL.length>2000)ROLL.shift();
-  const el=$('#roll'),d=document.createElement('div');d.className=undo?'undo':'';
-  if(undo&&u){let p=el.lastElementChild;while(p&&/undo|gone/.test(p.className))p=p.previousElementSibling;if(p)p.classList.add('gone')}
+function addRoll(o,t,undo,g,gap){
+  ROLL.push({o,t,undo,g});if(ROLL.length>2000)ROLL.shift();
+  const el=$('#roll'),d=document.createElement('div');d.className=undo?'undo':g?'gone':'';
   d.innerHTML=`<span class="rk">${esc(rollLine(o))}</span><span class="rt">${undo?'undo':esc(t)}</span><span class="rg">${gap&&gap<60000?(gap/1000).toFixed(2)+' s':''}</span>`;
   const stick=el.scrollHeight-el.scrollTop-el.clientHeight<60;
-  el.appendChild(d);while(el.children.length>2000)el.firstChild.remove();if(stick)el.scrollTop=el.scrollHeight;
+  el.appendChild(d);while(el.children.length>ROLL.length)el.firstChild.remove();if(stick)el.scrollTop=el.scrollHeight;
   $('#rcount').textContent=ROLL.length+(ROLL.length===1?' stroke':' strokes');
+}
+function onStroke(o,t,u){
+  const now=performance.now(),gap=U.last?now-U.last:0;U.last=now;U.at=Date.now();
+  const undo=o==='*';
+  if(undo&&u){let i=ROLL.length-1;while(i>=0&&(ROLL[i].undo||ROLL[i].g))i--;if(i>=0){ROLL[i].g=1;const row=$('#roll').children[i];if(row)row.classList.add('gone')}}
+  addRoll(o,t,undo,0,gap);
   $('#rollkb').innerHTML=kbHTML(parseRaw(o));$('#rollst').textContent=o;
   if(!$('#run').hidden){if(R.words.length&&!R.done)judge(o,t,u)}
   else if(location.hash==='#write')freeStroke(o,t,u);
 }
+// Rows of the tape survive an update of the app (see updates below)
+const RK='steno-practice-roll';
+try{const old=JSON.parse(sessionStorage.getItem(RK)||'[]');sessionStorage.removeItem(RK);for(const r of old)addRoll(r.o,r.t,r.undo,r.g)}catch(e){}
 $('#rclear').onclick=()=>{ROLL.length=0;$('#roll').textContent='';$('#rcount').textContent='0 strokes';U.last=0};
 $('#rcopy').onclick=async()=>{const s=ROLL.map(r=>rollLine(r.o)+'  '+(r.undo?'undo':r.t)).join('\n');try{await navigator.clipboard.writeText(s);$('#rcount').textContent='Copied '+ROLL.length+' strokes'}catch(e){$('#rcount').textContent='Copying was blocked'}};
 function drillRow(o,txt,cls){const el=$('#tape'),d=document.createElement('div');d.className=cls;d.innerHTML=`${esc(rollLine(o))}  <span class="w">${esc(txt)}</span>`;el.appendChild(d);el.scrollTop=el.scrollHeight}
@@ -906,6 +914,28 @@ function load(txt){
 }
 $('#load').onclick=()=>load($('#paste').value);
 $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(load);e.target.value=''};
+// ---------- updates (hosted build only) ----------
+const VERSION='__VERSION__';let next='',lastKey=0,busy=false;
+const idle=()=>$('#run').hidden&&!$('#paste').value&&Date.now()-lastKey>20000&&Date.now()-(U.at||0)>20000;
+async function reloadTo(){
+  if(busy)return;busy=true;
+  try{ // the new page may reach this server a little later than version.json
+    const h=await(await fetch('./',{cache:'reload'})).text();if(!h.includes("'"+next+"'"))return;
+    try{sessionStorage.setItem(RK,JSON.stringify(ROLL))}catch(e){}
+    location.reload();
+  }catch(e){}finally{busy=false}
+}
+async function look(){
+  if(!next&&!document.hidden){try{const v=(await(await fetch('version.json',{cache:'no-store'})).json()).version;if(v&&v!==VERSION){next=v;$('#upd').hidden=false}}catch(e){}}
+  if(next&&idle())reloadTo();
+}
+if(VERSION&&location.protocol==='https:'&&window.top===window){
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  document.addEventListener('keydown',()=>{lastKey=Date.now()},true);
+  let checked=Date.now();const due=()=>{if(next||Date.now()-checked>60000){checked=Date.now();look()}};
+  setInterval(due,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){checked=0;due()}});addEventListener('online',()=>{checked=0;due()});
+}
+$('#upd').onclick=reloadTo;
 // ---------- boot ----------
 function renderAll(){renderLessons();renderChapters();renderProgress()}
 $('#rollkb').innerHTML=kbHTML(new Set());applySettings();renderAll();newRound();route();uniUI();
