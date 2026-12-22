@@ -84,6 +84,13 @@ body{padding-right:var(--sr);padding-bottom:var(--sb)}
 .chev{transform:rotate(90deg)}.sclosed .chev{transform:rotate(-90deg)}
 .raw #lastk{display:none}
 #touch:not([hidden])~#side{display:none}}
+/* Phones and tablets: part of the page, because iOS lets fixed bars drift up from the bottom edge while scrolling */
+@media(max-width:1100px) and (pointer:coarse){
+:root,:root.sclosed{--sb:0px}
+body{padding-bottom:env(safe-area-inset-bottom,0px)}
+#side{position:static;flex:none;height:min(60vh,420px);margin-top:24px}
+.sclosed #side{height:auto}
+.rbody{flex:none;flex-direction:column}.rmain{flex:none}.queue{flex:none;height:150px}}
 .queue{flex:1 1 0;min-height:120px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;overflow:hidden;padding-top:12px;font-size:22px;text-align:center}
 .queue div{color:#8d8d98;line-height:1.35}
 .big{text-align:center}
@@ -633,7 +640,9 @@ const rollLine=o=>{const on=parseRaw(o);return ORDER.map((k,i)=>on.has(k)?OL[i]:
 const ROLL=[];
 // The sidebar opens as last left, or closed on a narrow screen. openSide() is for this visit only.
 const NARROW=matchMedia('(max-width:1100px)');var sideOpen=null,SUG=null,CAP=false; // SUG, CAP: see suggestions below
+const HANDHELD=matchMedia('(max-width:1100px) and (pointer:coarse)'); // the tape is part of the page there, so it moves into an open drill
 function tapeUI(){
+  const home=HANDHELD.matches&&!$('#run').hidden?document.querySelector('.rbody'):document.body;if($('#side').parentNode!==home)home.appendChild($('#side'));
   const c=sideOpen===null?S.settings.tapeClosed??NARROW.matches:!sideOpen,h=document.documentElement.classList;
   h.toggle('sclosed',c);$('#ttoggle').setAttribute('aria-expanded',String(!c));
   const was=h.contains('showroll'),roll=U.on||(ROLL.length>0&&$('#run').hidden);h.toggle('showroll',roll);
@@ -641,9 +650,10 @@ function tapeUI(){
   if(CAP&&(location.hash!=='#write'||!U.on))capEnd();
   $('#sug').hidden=!SUG||location.hash!=='#write'||!$('#run').hidden;
 }
-function openSide(){sideOpen=true;tapeUI()}
-NARROW.addEventListener('change',tapeUI);
-$('#ttoggle').onclick=()=>{const c=!document.documentElement.classList.contains('sclosed');sideOpen=!c;S.settings.tapeClosed=c;save();tapeUI();if(!c)for(const q of ['#roll','#tape'])$(q).scrollTop=1e9};
+const showSide=()=>{if(HANDHELD.matches)$('#side').scrollIntoView({block:'nearest'})};
+function openSide(){sideOpen=true;tapeUI();showSide()}
+NARROW.addEventListener('change',tapeUI);HANDHELD.addEventListener('change',tapeUI);
+$('#ttoggle').onclick=()=>{const c=!document.documentElement.classList.contains('sclosed');sideOpen=!c;S.settings.tapeClosed=c;save();tapeUI();if(!c)showSide();if(!c)for(const q of ['#roll','#tape'])$(q).scrollTop=1e9};
 $('#side').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()}); // the text field keeps the focus
 function addRoll(o,t,undo,g,gap){
   ROLL.push({o,t,undo,g});if(ROLL.length>2000)ROLL.shift();
