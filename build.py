@@ -8,7 +8,7 @@ import hashlib, json, pathlib, shutil, sys
 root = pathlib.Path(__file__).resolve().parent
 read = lambda p: (root / p).read_text(encoding="utf-8")
 html = read("src/app.html").replace("__TOUCH_HTML__", read("src/touch.html")).replace("__TOUCH_JS__", read("src/touch.js"))
-html = html.replace("__TOUCH_DATA__", read("data/touch.json")).replace("__BRIEFS__", read("data/briefs.json")).replace("__DATA__", '{"lw":' + read("data/lw.json") + "}")
+html = html.replace("__TOUCH_DATA__", read("data/touch.json")).replace("__BRIEFS__", read("data/briefs.json")).replace("__WORDS__", read("data/words.txt")).replace("__SUGGEST_JS__", read("src/suggest.js")).replace("__DATA__", '{"lw":' + read("data/lw.json") + "}")
 # The page may hold a GitHub token, so it can only talk to itself, GitHub and the local helper
 CSP = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\' \'unsafe-inline\'; style-src \'unsafe-inline\' https://fonts.googleapis.com; '
        'font-src https://fonts.gstatic.com; img-src \'self\' data:; manifest-src \'self\'; worker-src \'self\'; base-uri \'none\'; form-action \'none\'; '

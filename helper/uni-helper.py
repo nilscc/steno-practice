@@ -10,12 +10,16 @@ What it does and does not do:
 - Sends strokes only to the page it serves itself, and to addresses you name with --allow-origin.
   Requests from other sites are refused (Origin and Host checks).
 - Opens the keyboard only while the app is open in a browser. Writes nothing to disk and logs no strokes.
-- The page cannot send commands to the keyboard through it.
+- The page can ask three things of the keyboard's dictionaries and nothing else: the outlines of a word,
+  the meaning of an outline, and to save a new outline for a word. Existing outlines are never replaced.
 """
-import argparse, asyncio, base64, codecs, errno, glob, hashlib, json, os, signal, sys
+import argparse, asyncio, base64, codecs, collections, errno, glob, hashlib, json, os, re, signal, sys, time
 
 CONSOLE = (b"\x06\x4a\x4c\x09\x01", b"\x06\x31\xff\x09\x74")  # HID usage of the Javelin console, new and old firmware
 EVENTS = "paper_tape", "button_state"
+VERSION = 2  # what the page may ask; the page tells the user when this is too old
+OUTLINE = re.compile(r"[#^+STKPWHRAO*EUFBLGDZ/-]{1,80}")
+WORD = re.compile(r"[^\W\d_](?:[^\W_]|['’ -]){0,39}")
 
 
 def find_device():
@@ -34,21 +38,44 @@ class Uni:
 
     def __init__(self, send, path=None):
         self.send, self.path, self.fd = send, path, None
-        self.status = {"k": "uni", "on": False, "why": "missing"}
+        self.waiting = collections.deque()  # one entry per command sent on the channel, answers come in the same order
+        self.status = {"k": "uni", "on": False, "why": "missing", "v": VERSION}
 
     def set_status(self, on, why=""):
-        s = {"k": "uni", "on": on, "why": why}
+        s = {"k": "uni", "on": on, "why": why, "v": VERSION}
         if s != self.status:
             self.status = s
             self.send(s)
 
-    def command(self, text):
+    def command(self, text, answer=None):
+        if self.channel:
+            self.waiting.append((time.monotonic(), answer))
         data = (self.channel + text + "\n").encode()
         while data:
             os.write(self.fd, b"\0" + data[:63].ljust(63, b"\0"))
             data = data[63:]
             if data and self.channel:
                 data = self.channel.encode() + data
+
+    def ask(self, q, a, b, answer):
+        """q: "word" (outlines of word a), "outline" (meaning of outline a) or "add" (save outline a for word b)."""
+        if not self.status["on"]:
+            return answer("ERR The Uni is not connected")
+        if self.waiting and time.monotonic() - self.waiting[0][0] > 3:
+            self.waiting.clear()  # an answer got lost
+        if q == "word" and WORD.fullmatch(a):
+            self.command("lookup " + a, answer)
+        elif q == "outline" and OUTLINE.fullmatch(a):
+            self.command("lookup_stroke " + a, answer)
+        elif q == "add" and OUTLINE.fullmatch(a) and WORD.fullmatch(b):
+            def add(found):
+                if re.match(r"ERR|\[?\{", found):
+                    answer("ERR The outline is taken" if found[:3] != "ERR" else found)
+                else:
+                    self.command(f"add_user_entry {a} {b}", answer)
+            self.command("lookup_stroke " + a, add)
+        else:
+            answer("ERR Not allowed")
 
     def open(self):
         path = self.path or find_device()
@@ -58,6 +85,7 @@ class Uni:
             self.fd = os.open(path, os.O_RDWR | os.O_NONBLOCK)
         except OSError as e:
             return self.set_status(False, "denied" if e.errno in (errno.EACCES, errno.EPERM) else "missing")
+        self.waiting.clear()
         self.buf, self.channel, self.dec = "", "", codecs.getincrementaldecoder("utf-8")("replace")
         asyncio.get_running_loop().add_reader(self.fd, self.readable)
         try:
@@ -102,16 +130,22 @@ class Uni:
     def block(self, b):
         if b.startswith("EV "):
             if b.startswith("EV e: r"):
+                self.waiting.clear()
                 self.enable()
             else:
                 self.send({"k": "ev", "b": b})
         elif " ID Hello" in b and b.startswith("c") and not self.channel:
             self.channel = b[:4]
             self.enable()
-        elif self.channel and b.startswith(self.channel + "ERR") and "disabled" in b:
-            self.set_status(False, "locked")
-        elif self.channel and b.startswith(self.channel + "OK"):
-            self.set_status(True)
+        elif self.channel and b.startswith(self.channel):
+            answer = self.waiting.popleft()[1] if self.waiting else None
+            text = b[4:]
+            if text.startswith("ERR") and "disabled" in text:
+                self.set_status(False, "locked")
+            if answer:
+                answer(text)
+            elif text.startswith("OK"):
+                self.set_status(True)
 
     def enable(self):
         for e in EVENTS:
@@ -124,11 +158,11 @@ class Server:
         self.origins = {"http://" + x for x in self.hosts} | {o.rstrip("/") for o in origins}
         self.page, self.clients, self.uni = page, set(), Uni(self.send, device)
 
-    def send(self, msg):
+    def send(self, msg, to=None):
         data = json.dumps(msg).encode()
         n = len(data)
         head = b"\x81" + (bytes([n]) if n < 126 else b"\x7e" + n.to_bytes(2, "big") if n < 65536 else b"\x7f" + n.to_bytes(8, "big"))
-        for w in list(self.clients):
+        for w in [to] if to else list(self.clients):
             w.write(head + data)
 
     async def watch(self):  # plugging in and out; the device is open only while a page is connected
@@ -170,6 +204,17 @@ class Server:
         w.write((f"HTTP/1.1 {status}\r\nContent-Type: {kind}\r\nContent-Length: {len(body)}\r\nConnection: close\r\nCache-Control: no-cache\r\n"
                  "X-Frame-Options: DENY\r\nCross-Origin-Resource-Policy: same-origin\r\nX-Content-Type-Options: nosniff\r\n\r\n").encode() + body)
 
+    def request(self, data, w):
+        try:
+            m = json.loads(data)
+            i, q, a, b = int(m["id"]), m["q"], str(m["a"]), str(m.get("b", ""))
+        except (ValueError, KeyError, TypeError):
+            return
+        try:
+            self.uni.ask(q, a, b, lambda text: self.send({"k": "re", "id": i, "b": text}, w) if w in self.clients else None)
+        except OSError:
+            self.uni.drop()
+
     async def socket(self, r, w, key):
         accept = base64.b64encode(hashlib.sha1((key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()).decode()
         w.write(f"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n".encode())
@@ -178,20 +223,22 @@ class Server:
         try:
             if first and self.uni.fd is None:
                 self.uni.open()
-            others, self.clients = self.clients, {w}
-            self.send(self.uni.status)
-            self.clients = others
-            while True:  # the page has nothing to say; only answer pings and notice when it leaves
+            self.send(self.uni.status, w)
+            while True:
                 a, b = await r.readexactly(2)
                 n = b & 127
-                if not b & 128 or n > 125:
+                if n == 126:
+                    n = int.from_bytes(await r.readexactly(2), "big")
+                if not a & 128 or not b & 128 or n > 1000:
                     break
                 mask = await r.readexactly(4)
                 data = bytes(c ^ mask[i % 4] for i, c in enumerate(await r.readexactly(n)))
                 if a & 15 == 8:
                     w.write(b"\x88\x00")
                     break
-                if a & 15 == 9:
+                if a & 15 == 1:
+                    self.request(data, w)
+                if a & 15 == 9 and n < 126:
                     w.write(bytes([0x8A, n]) + data)
         finally:
             self.clients.discard(w)

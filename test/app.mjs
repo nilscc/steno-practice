@@ -8,7 +8,12 @@ await c.addInitScript(()=>{ // simulated Uni speaking Javelin's console protocol
   class Dev extends EventTarget{constructor(){super();this.opened=false;this.collections=[{usagePage:0x4c4a,usage:1}];this.productName='The Uni (Javelin)';this.cmds=[];this.line=''}
     async open(){this.opened=true}async close(){this.opened=false}
     out(s){const d=enc.encode(s);for(let i=0;i<d.length;i+=64){const p=new Uint8Array(64);p.set(d.slice(i,i+64));const e=new Event('inputreport');e.data=new DataView(p.buffer);e.reportId=0;this.dispatchEvent(e)}}
-    async sendReport(id,p){if(id!==0||p.length!==63)throw Error('bad report');let t=dec.decode(p.filter(x=>x)),pre='';if(/^c\d\d /.test(t)){pre=t.slice(0,4);t=t.slice(4)}this.line+=t;if(this.line.endsWith('\n')){const l=this.line.slice(0,-1);this.line='';this.cmds.push(pre+l);this.out(pre+(l==='hello'?'c01 ID Hello\n\n':/^(enable_events (paper_tape|button_state)|disable_events paper_tape button_state)$/.test(l)?'OK\n\n':'ERR Invalid command\n\n'))}}}
+    async sendReport(id,p){if(id!==0||p.length!==63)throw Error('bad report');let t=dec.decode(p.filter(x=>x)),pre='';if(/^c\d\d /.test(t)){pre=t.slice(0,4);t=t.slice(4)}this.line+=t;if(this.line.endsWith('\n')){const l=this.line.slice(0,-1);this.line='';this.cmds.push(pre+l);this.out(pre+(/^(lookup|lookup_stroke|add_user_entry) /.test(l)?dict(l):l==='hello'?'c01 ID Hello\n\n':/^(enable_events (paper_tape|button_state)|disable_events paper_tape button_state)$/.test(l)?'OK\n\n':'ERR Invalid command\n\n'))}}}
+  const DICT=window.DICT={KAT:'cat',KUT:'cut','KAOU/PWER/TPHE/TES':'taken already'};
+  const dict=l=>{const [c,a,...x]=l.split(' '),w=x.join(' ');
+    if(c==='add_user_entry'){DICT[a]=w;return 'OK\n\n'}
+    if(c==='lookup_stroke')return DICT[a]?`{t: ${JSON.stringify(DICT[a])},d: user_dictionary,r: 1}\n\n`:a.startsWith('KAOU/PWER')?'t: "cue burr"\n\n':'[]\n\n';
+    const os=Object.keys(DICT).filter(o=>DICT[o]===a).map((o,i)=>`{o: ${o},d: ${i?0:'main.json'}}`);return (os.length===1?os[0]:'['+os+']')+'\n\n'};
   const dev=new Dev();window.DEV=dev;
   const hid=new EventTarget();hid.getDevices=async()=>[];hid.requestDevice=async()=>[dev];
   Object.defineProperty(navigator,'hid',{value:hid,configurable:true});
@@ -52,6 +57,29 @@ await p.evaluate(()=>{st('STAOP','stoop');st('-G','{^ing}')});console.log((await
 
 await p.click('[data-hide="stooping"]');ok('hide',!(await T('#flist')).includes('stooping'));
 ok('no hint for half a word',!(await T('#flist')).includes('governTK'));await p.click('#fdrill');console.log(await cur());await p.click('#close');
+// suggestions
+const W=ms=>p.waitForTimeout(ms),sug=async()=>(await p.isVisible('#sug'))?(await p.innerText('#sug')).replace(/\s+/g,' '):'';
+await p.click('nav a[data-v=write]');await W(100);ok('no note while connected',!await p.isVisible('#unote'));
+await p.evaluate(()=>{st('TPHES/SAEUR'.split('/')[0],'nes');st('*','',1)});ok('one undo is not stuck',await sug()==='');
+await p.evaluate(()=>{st('TPHES','nes');st('SAEUR','sair');st('*','',1);st('*','',1)});let g=await sug();console.log(g);ok('stuck shows words',g.includes('necessary'));
+await p.evaluate(()=>{st('TPHES','nes');st('SER','ser');st('*','',1)});ok('a partly undone attempt counts from its start',(await sug()).startsWith('Looking for one of these? ✕ necessary'));
+await p.hover('#sug [data-w=necessary]');ok('hover shows it in the hint box',(await T('#fhint h3'))==='necessary');
+const spell=async w=>{for(const c of w){await p.evaluate(c=>st(c.toUpperCase()==='K'?'K*':'T*','{>}{&'+c+'}'),c);await W(15)}};
+await p.evaluate(()=>st('-FPLT','{.}'));await spell('cat');await W(100);g=await sug();console.log(g);ok('spelled word is looked up',g.startsWith('cat ✕ cat KAT'));
+await p.evaluate(()=>st('-FPLT','{.}'));await spell('kubernetes');await W(1200);g=await sug();console.log(g);
+ok('offers free outlines only',g.includes('still free')&&!g.includes('KAOU/PWER/TPHE/TES'));
+await p.click('#sug [data-a=cap]');await p.evaluate(()=>st('KAT','cat'));await W(100);g=await sug();ok('taken outline cannot be saved',g.includes('KAT is taken by "cat"')&&await p.isDisabled('#sug [data-a=save]'));
+const ft=await p.inputValue('#ftext');await p.keyboard.type('x');ok('text is dropped while capturing',await p.inputValue('#ftext')===ft);
+await p.evaluate(()=>{st('*','',1);st('KAOUB','')});await W(100);ok('own outline is free',(await sug()).includes('KAOUB is free'));
+await p.click('#sug [data-a=save]');await W(150);g=await sug();console.log(g);ok('saved on the Uni',g.includes('Saved')&&await p.evaluate(()=>DICT.KAOUB==='kubernetes'&&DICT.KAT==='cat'));
+ok('text field has the focus again',await p.evaluate(()=>document.activeElement.id==='ftext'));
+await p.keyboard.type(' ');await W(1000);await p.keyboard.type('squirr');await W(400);g=await sug();console.log(g);ok('typed word is looked up',g.startsWith('squirr ')&&g.includes('squirrel'));
+// worth learning: hover and lock
+const h3=()=>T('#fhint h3');await p.evaluate(()=>{st('TPH','in');st('-T','the')});await p.evaluate(()=>{st('TKPWO','go');st('SRERPB','govern',1);st('-PLT','government',1)});const top=await h3();
+const other=await p.evaluate(t=>[...document.querySelectorAll('#flist tr[data-w]')].map(x=>x.dataset.w).find(w=>w!==t),top);
+await p.hover(`#flist tr[data-w="${other}"]`);ok('hover previews',await h3()===other);await p.hover('#ftext');ok('and goes back',await h3()===top);
+await p.click(`#flist tr[data-w="${other}"] td.s`);await p.hover('#ftext');ok('click locks',await h3()===other&&await p.locator('#flist tr.lock').count()===1);
+await p.evaluate(()=>{st('-FPLT','{.}');st('TPH','in');st('-T','the')});ok('a new hint ends the lock',await h3()==='in the'||other==='in the');
 await p.click('#udis');await p.waitForTimeout(100);ok('events off on disconnect',await p.evaluate(()=>DEV.cmds.at(-1)==='c01 disable_events paper_tape button_state'));await p.click('nav a[data-v=write]');
 await p.fill('#ftext','');await p.type('#ftext','The information about the water, as well as people. ');
 console.log((await T('#flist')).replace(/\s+/g,' '));
