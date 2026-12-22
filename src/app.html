@@ -210,6 +210,7 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
   <h1>Steno practice</h1>
   <nav aria-label="Sections">
     <a href="#practice" data-v="practice">Practice</a>
+    <a href="#touch" data-v="touch">Touch drills</a>
     <a href="#write" data-v="write">Free writing</a>
     <a href="#tape" data-v="tape">Tape</a>
     <a href="#chapters" data-v="chapters">Chapters</a>
@@ -335,7 +336,7 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
   </div>
   <div class="backup">
     <h3 style="font-size:20px">Backup</h3>
-    <p class="sub" style="margin:6px 0 0">Your progress is saved in this browser. Opened inside Claude, it is saved to your Claude account too. Export a JSON file to keep your own copy, or to move it to another version of this app.</p>
+    <p class="sub" style="margin:6px 0 0">Your progress is saved in this browser. Opened inside Claude, it is saved to your Claude account too. Export a JSON file to keep your own copy, or to move it to another version of this app. Progress copied from the separate Steno drills app loads here too, and only adds to the touch drills.</p>
     <div class="ctrl">
       <button id="exp" class="pri">Export JSON</button>
       <button id="copy">Copy JSON</button>
@@ -347,7 +348,12 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
 </div></div></section>
 </main>
 
+<div id="touch" role="dialog" aria-modal="true" aria-label="Touch drills" hidden></div>
+<template id="touchui">
+__TOUCH_HTML__</template>
+
 <script id="data" type="application/json">__DATA__</script>
+<script id="touchdata" type="application/json">__TOUCH_DATA__</script>
 <script id="briefs" type="application/json">__BRIEFS__</script>
 <script>
 {
@@ -427,11 +433,11 @@ async function connect(){
 }
 // ---------- routing ----------
 function route(){
-  const v=(location.hash||'#practice').slice(1);const ok=['practice','write','tape','chapters','progress'].includes(v)?v:'practice';
+  const v=(location.hash||'#practice').slice(1);const ok=['practice','touch','write','tape','chapters','progress'].includes(v)?v:'practice';
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+ok));
   document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(ok==='progress')renderProgress();if(ok==='chapters')renderChapters();if(ok==='write'){renderFree();$('#ftext').focus({preventScroll:true})}
-  
+  if(ok==='touch')Touch.open();else Touch.close();
 }
 // ---------- keyboard ----------
 const btn=(c,r)=>r===4?(c<8?c+19:c+17):(c<=5?c-1:c-3)+(r===2?11:0);
@@ -562,7 +568,7 @@ $('#udis').onclick=async()=>{if(U.on)await quiet();await detach();uniUI()};
 // While strokes come in raw, drop the text the Uni types, so it cannot press buttons or scroll the page.
 document.addEventListener('keydown',e=>{
   if(!U.on||e.ctrlKey||e.metaKey||e.altKey)return;
-  const run=!$('#run').hidden;if(!run&&location.hash!=='#tape')return;
+  const run=!$('#run').hidden;if(!run&&!Touch.isOpen()&&location.hash!=='#tape')return;
   if(e.key==='Tab'||e.key==='Escape'||(e.key==='Enter'&&run&&R.done))return;
   if(document.activeElement.matches('button,select,a,input,textarea'))return;
   e.preventDefault();e.stopPropagation();
@@ -591,6 +597,7 @@ function onStroke(o,t,u){
   addRoll(o,t,undo,0,gap);
   $('#rollkb').innerHTML=kbHTML(parseRaw(o));$('#rollst').textContent=o;
   if(!$('#run').hidden){if(R.words.length&&!R.done)judge(o,t,u)}
+  else if(Touch.isOpen())Touch.stroke(o);
   else if(location.hash==='#write')freeStroke(o,t,u);
 }
 // Rows of the tape survive an update of the app (see updates below)
@@ -905,7 +912,7 @@ function renderProgress(){
   const acc=last.length?Math.round(last.reduce((a,s)=>a+s.acc,0)/last.length):0;
   const best=ss.reduce((m,s)=>Math.max(m,s.wpm),0);
   const days=new Set(ss.map(s=>new Date(s.id).toDateString())).size;
-  $('#figs').innerHTML=[[ss.length,'rounds finished'],[words,'words written'],[avg,'WPM, last 10 rounds'],[acc+'%','accuracy, last 10'],[best,'best WPM'],[days,'days practised'],[all.filter(c=>S.chapters[c[0]]).length+'/'+all.length,'chapters read']].map(([b,t])=>`<div><b>${esc(b)}</b>${esc(t)}</div>`).join('');
+  $('#figs').innerHTML=[[ss.length,'rounds finished'],[words,'words written'],[avg,'WPM, last 10 rounds'],[acc+'%','accuracy, last 10'],[best,'best WPM'],[days,'days practised'],[all.filter(c=>S.chapters[c[0]]).length+'/'+all.length,'chapters read'],...(Touch.answers()?[[Touch.answers(),'touch drill answers']]:[])].map(([b,t])=>`<div><b>${esc(b)}</b>${esc(t)}</div>`).join('');
   const h=ss.slice(-15).reverse();const mx=Math.max(10,...h.map(s=>s.wpm));
   $('#hist').innerHTML=h.length?h.map(s=>{const L=findL(s.lesson);const d=new Date(s.id);return `<div class="row"><span class="l" title="${esc(L?L.t:s.lesson)}">${esc(d.toLocaleDateString(undefined,{month:'short',day:'numeric'}))} · ${esc(L?L.t:'Earlier drill (Plover theory)')}</span><span class="rb"><i style="width:${100*s.wpm/mx}%"></i></span><span class="n">${s.wpm} · ${s.acc}%</span></div>`}).join(''):'<p class="empty">Finish a round and it shows here.</p>';
   const ms=Object.entries(S.words).filter(([,s])=>s.m>0&&s.s).sort((a,b)=>b[1].m-a[1].m).slice(0,12);
@@ -923,12 +930,13 @@ $('#exp').onclick=async()=>{
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(dump());msg('Copied to the clipboard.')}catch(e){$('#paste').value=dump();$('#paste').select();msg('Copy was blocked, so the backup is in the box below. Copy it from there.')}};
 function load(txt){
   let j;try{j=JSON.parse(txt)}catch(e){msg('That is not valid JSON.');return}
+  if(Touch.isOld(j)){const n=Touch.load(j);renderAll();msg(`Touch drills loaded: ${n} answers. The rest of your progress is unchanged.`);$('#paste').value='';return}
   if(!j||j.v!==1||typeof j.chapters!=='object'||!Array.isArray(j.sessions)){msg('That does not look like a backup from this app.');return}
   S=Object.assign(blank(),j);S.settings=Object.assign(blank().settings,S.settings||{});save();applySettings();renderAll();newRound();msg(`Loaded: ${S.sessions.length} rounds, ${Object.keys(S.chapters).length} chapters.`);$('#paste').value='';
 }
 $('#load').onclick=()=>load($('#paste').value);
 $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(load);e.target.value=''};
-// ---------- progress in a GitHub repo (optional) ----------
+__TOUCH_JS__// ---------- progress in a GitHub repo (optional) ----------
 // One JSON file in a repo of yours, written with a token that is kept in this browser only and never exported.
 // The browser copy S is always saved first; GitHub is merged in when it can be reached.
 const GK='steno-practice-github',GB='steno-practice-github-base',GFILE='progress.json';
@@ -957,6 +965,11 @@ function merge(a,b,o){
   out.chapters=mergeKeys(a.chapters,b.chapters,o&&o.chapters,pick3);
   out.words=mergeKeys(a.words,b.words,o&&o.words,(x,y,z)=>({...y,...x,n:total(x,y,z,'n'),m:total(x,y,z,'m')}));
   if(a.short||b.short)out.short=mergeKeys(a.short,b.short,o&&o.short,(x,y,z)=>{const r={...y,...x,n:total(x,y,z,'n'),v:total(x,y,z,'v')};if(x.x||y.x)r.x=1;return r});
+  if(a.touch||b.touch){ // a chord or day the base does not have counts from zero, so answers from two devices add up
+    const x=a.touch||{},y=b.touch||{},z=(o&&o.touch)||{},zero=o?{n:0,ok:0,dn:0,dok:0}:null,late=(x.day||'')>=(y.day||'')?x:y,zd=z.day===x.day?z:zero;
+    const d=x.day===y.day?{dn:total(x,y,zd,'dn'),dok:total(x,y,zd,'dok')}:{dn:late.dn,dok:late.dok};
+    out.touch={stats:mergeKeys(x.stats,y.stats,z.stats,(p,q,r)=>({n:total(p,q,r||zero,'n'),ok:total(p,q,r||zero,'ok')})),day:late.day,...d};
+  }
   const byId=l=>Object.fromEntries((l||[]).map(s=>[s.id,s]));
   out.sessions=Object.values(mergeKeys(byId(a.sessions),byId(b.sessions),o&&byId(o.sessions),x=>x)).sort((x,y)=>x.id-y.id).slice(-300);
   const sa=a.settings||{},sb=b.settings||{},off=mergeKeys(sa.off,sb.off,null,(x,y)=>Math.max(x,y));
@@ -997,7 +1010,7 @@ async function ghRun(){
     const changed=canon(now)!==canon(S);
     S=Object.assign(blank(),copy(now));S.settings=Object.assign(blank().settings,S.settings);PEND=null;
     try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(GB,JSON.stringify(m))}catch(e){}
-    if(changed){applySettings();renderAll();renderFree()}
+    if(changed){applySettings();renderAll();renderFree()}else Touch.refresh();
     return;
   }
 }
@@ -1038,7 +1051,7 @@ document.addEventListener('visibilitychange',()=>{if(!G)return;if(document.hidde
 addEventListener('online',()=>ghSync());
 // ---------- updates (hosted build only) ----------
 const VERSION='__VERSION__';let next='',lastKey=0,busy=false;
-const idle=()=>$('#run').hidden&&!$('#paste').value&&!$('#ghtoken').value&&!ghBusy&&Date.now()-lastKey>20000&&Date.now()-(U.at||0)>20000;
+const idle=()=>$('#run').hidden&&!Touch.isOpen()&&!$('#paste').value&&!$('#ghtoken').value&&!ghBusy&&Date.now()-lastKey>20000&&Date.now()-(U.at||0)>20000;
 async function reloadTo(){
   if(busy)return;busy=true;
   try{ // the new page may reach this server a little later than version.json
@@ -1059,7 +1072,7 @@ if(VERSION&&location.protocol==='https:'&&window.top===window){
 }
 $('#upd').onclick=reloadTo;
 // ---------- boot ----------
-function renderAll(){renderLessons();renderChapters();renderProgress()}
+function renderAll(){renderLessons();renderChapters();renderProgress();Touch.refresh()}
 $('#rollkb').innerHTML=kbHTML(new Set());applySettings();renderAll();newRound();route();uniUI();
 {const o=location.hostname.match(/^([\w-]+)\.github\.io$/);$('#ghrepo').value=o?o[1]+'/steno-progress':''}
 ghUI();if(G)ghSync();
