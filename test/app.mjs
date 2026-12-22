@@ -53,6 +53,12 @@ await p.fill('#ftext','');await p.type('#ftext','The information about the water
 console.log((await T('#flist')).replace(/\s+/g,' '));
 // typed drill still works
 await p.click('nav a[data-v=practice]');await p.click('[data-l=lw5-5-cvc]');const w=(await cur()).w;await p.type('#typed',w);ok('typed drill',(await cur()).p.startsWith('1/'));await p.click('#close');
+// touch drills with the Uni: its strokes count, its text does not press keys
+await p.click('#uni');await p.waitForTimeout(200);await p.evaluate(()=>location.hash='touch');await p.waitForTimeout(100);
+const tch=()=>p.evaluate(()=>{const r=document.querySelector('#touch').shadowRoot,S=JSON.parse(localStorage.getItem('steno-practice-v1')),w=r.getElementById('word').textContent;return{n:S.touch?.dn||0,ok:S.touch?.dok||0,on:r.querySelectorAll('.key.on').length,st:JSON.parse(document.querySelector('#touchdata').textContent).V.flatMap(g=>g.w).find(x=>x[0]===w)[1]}});
+await p.keyboard.down('c');ok('uni text presses no touch key',(await tch()).on===0);await p.keyboard.up('c');
+await p.evaluate(o=>st(o,'x'),(await tch()).st);let q=await tch();ok('whole word on the Uni answers a vowel drill',q.n===1&&q.ok===1);
+await p.evaluate(()=>st('*','',1));ok('undo is no answer',(await tch()).n===1);await p.click('#back');await p.waitForTimeout(80);
 ok('no page errors',!errs.length);
 await p.setViewportSize({width:390,height:800});for(const h of ['write','tape','practice']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(80);ok('fits phone '+h,await p.evaluate(()=>document.documentElement.scrollWidth<=390))}
 await p.evaluate(()=>location.hash='write');

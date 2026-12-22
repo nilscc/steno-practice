@@ -35,6 +35,12 @@ await A.evaluate(()=>location.hash='progress');await A.reload();mode='ok';await 
 ok('both catch up',F().sessions.length===5);ok('word counts add up once',F().words[w].n===n3+2*(n2/2));
 await now(A);await tick(A,'lw-ch6');await now(A);await now(B);ok('unticking travels',!F().chapters['lw-ch6']&&!(await B.evaluate(()=>JSON.parse(localStorage.getItem('steno-practice-v1')).chapters['lw-ch6'])));
 await tick(B,'lw-ch7');race=()=>{const f=F();f.chapters['lw-ch8']=5;file=JSON.stringify(f);rev++};await now(B);ok('write conflict is retried',F().chapters['lw-ch7']&&F().chapters['lw-ch8']);
+// touch drills: both devices answer, the numbers add up once
+const touch=async(p,n)=>{await p.evaluate(()=>location.hash='touch');await S(60);for(let i=0;i<n;i++){const k=await p.evaluate(()=>{const r=document.querySelector('#touch').shadowRoot,w=r.getElementById('word').textContent;return JSON.parse(document.querySelector('#touchdata').textContent).V.flatMap(g=>g.w.map(x=>[x[0],g.c])).find(x=>x[0]===w)[1]});for(const c of k)await p.keyboard.down({A:'c',O:'v',E:'n',U:'m'}[c]);for(const c of k)await p.keyboard.up({A:'c',O:'v',E:'n',U:'m'}[c])}await p.click('#back');await S(60)};
+const sum=()=>Object.values(F().touch.stats).reduce((a,s)=>a+s.n,0);
+await now(A);await touch(A,3);await now(A);ok('touch answers saved',sum()===3&&F().touch.dn===3);await touch(B,4);await touch(A,2);await now(B);await now(A);await now(B);
+ok('touch answers merge',sum()===9&&F().touch.dn===9&&F().touch.dok===9&&(await B.evaluate(()=>JSON.parse(localStorage.getItem('steno-practice-v1')).touch.dn))===9);
+await touch(A,1);await S(1600);ok('saved after leaving the touch drills',sum()===10);
 const keep=file;file='{"x":1}';rev++;await now(A);ok('foreign file left alone',file==='{"x":1}'&&(await A.textContent('#ghstate')).includes('left alone'));file=keep;
 ok('token not in progress data',!(await A.evaluate(()=>localStorage.getItem('steno-practice-v1'))).includes('good')&&!file.includes('"good"'));
 await A.click('#ghoff');ok('disconnect forgets the token',await A.evaluate(()=>localStorage.getItem('steno-practice-github'))===null);

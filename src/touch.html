@@ -1,0 +1,143 @@
+<style>
+:host{position:fixed;inset:0;z-index:50;display:block;color-scheme:inherit;
+--bg:light-dark(#ffffff,#18181c);--ink:light-dark(#17171a,#f2f2f4);--mute:light-dark(#5d5d66,#a2a2ad);--line:light-dark(#e3e3e8,#2c2c33);--soft:light-dark(#f4f4f6,#222228);--acc:#e5482d;--acc2:light-dark(#c23a22,#ff7a5e);--ok:light-dark(#17803d,#4ad07a);--bad:light-dark(#c4281c,#ff6b5e);
+background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+:host([hidden]){display:none}
+*{box-sizing:border-box;min-width:0}
+h1,h2,.word,.key,.chord{font-family:"Space Grotesk",system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--soft);border-radius:12px;min-height:44px;padding:0 14px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top,0) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+header{display:flex;align-items:center;gap:10px;padding:8px 0}
+header h1{font-size:20px;margin:0;margin-right:auto}
+.stat{font-size:14px;color:var(--mute);text-align:right;line-height:1.2}
+.stat b{display:block;color:var(--ink);font-size:18px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.tabs button{font-size:15px;padding:0 6px}
+#banks{grid-template-columns:repeat(4,minmax(0,1fr))}
+#modes[hidden]{display:none}
+#banks button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+#modes button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+main{touch-action:none;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow:auto;text-align:center;gap:6px;padding:8px 0;min-height:0}
+.ask{font-size:15px;color:var(--mute)}
+.word{font-size:clamp(40px,14vw,68px);font-weight:700;line-height:1.05;overflow-wrap:anywhere}
+.word.snd{font-size:clamp(32px,10vw,50px)}
+.skel{font-family:"Space Grotesk",monospace;font-size:20px;letter-spacing:.08em;color:var(--mute);min-height:30px}
+.skel i{font-style:normal;color:var(--acc2)}
+#fb{min-height:48px;font-size:17px;max-width:30em}
+#fb.ok{color:var(--ok)}#fb.bad{color:var(--bad)}
+#pad.good{animation:good .35s ease-out}@keyframes good{from{box-shadow:inset 0 0 0 3px var(--ok)}to{box-shadow:inset 0 0 0 3px transparent}}
+@media(prefers-reduced-motion:reduce){#pad.good{animation:none}}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--acc);border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px}
+#peek{border:0;background:none;color:var(--mute);font-size:13px;min-height:32px;padding:0 8px}
+#last{position:fixed;left:50%;transform:translateX(-50%);top:110px;width:min(528px,calc(100% - 32px));z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 12px 40px #0008;text-align:center}
+#last[hidden]{display:none}
+#last .lw{font-family:"Space Grotesk",sans-serif;font-size:32px;font-weight:700;line-height:1.1}
+#last .lt{font-size:13px;color:var(--mute)}
+#last .why{display:block;margin-top:8px;font-size:14px;line-height:1.4;text-align:left;background:var(--soft);border-radius:12px;padding:8px 12px}
+#fb .why{display:block;margin-top:6px;font-size:14px;line-height:1.4;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-align:left}
+.chord{font-weight:700}
+#choices[hidden]{display:none}
+#choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:100%}
+#choices button{min-height:58px;font-size:16px;line-height:1.2;padding:6px 10px}
+#choices button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+#choices button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+#pad{flex:none;background:light-dark(#2a2a31,#0f0f12);border-radius:22px;padding:14px 12px 12px;box-shadow:inset 0 1px 0 #ffffff14}
+.keys{touch-action:none;display:grid;gap:8px}
+.key{touch-action:none;border-radius:14px;border:0;background:#3a3a44;color:#f2f2f4;font-size:28px;font-weight:700;padding:0;min-height:0;box-shadow:0 5px 0 #000,inset 0 2px 0 #ffffff1f;transition:transform 60ms,background 60ms}
+.keys.v{grid-template-columns:1fr 1fr 18px 1fr 1fr}
+.keys.c{grid-template-columns:1fr 1fr .8fr 1fr 1fr}
+.keys.c .key{height:clamp(92px,22vh,150px);font-size:34px;border-radius:18px 18px 30px 30px}
+.keys.v .key{height:clamp(92px,22vh,150px);font-size:34px;border-radius:18px 18px 30px 30px}
+.keys.v .key[data-k=A]{border-bottom-left-radius:44px}.keys.v .key[data-k=U]{border-bottom-right-radius:44px}
+.keys.l{grid-template-columns:repeat(4,minmax(0,1fr))}
+.keys.r{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.keys.l .key,.keys.r .key{height:clamp(62px,11vh,96px)}
+.keys .tall{grid-row:span 2;height:auto!important}
+.keys.r .key{font-size:24px}
+.key.on{background:var(--acc);transform:translateY(4px);box-shadow:0 1px 0 #000,inset 0 2px 0 #ffffff33}
+.key.want{outline:3px dashed var(--ok);outline-offset:-6px}
+.gap{display:flex;align-items:center;justify-content:center;color:#6d6d78;font-size:12px}
+.row[hidden]{display:none}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;margin-top:14px}
+.row button{background:#26262d;border-color:#33333b;color:#f2f2f4;min-height:52px}
+.row #go{background:var(--acc);border-color:var(--acc);font-weight:700}
+.row.chordmode{display:none}
+.hint{font-size:13px;color:#8d8d98;text-align:center;margin-top:8px}
+#sheet{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+#sheet[hidden]{display:none}
+.panel{background:var(--bg);width:100%;max-width:560px;max-height:88%;overflow:auto;border-radius:20px 20px 0 0;padding:18px max(16px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.panel h2{font-size:20px;margin:6px 0 10px}
+.panel h3{font-size:15px;margin:18px 0 8px;color:var(--mute);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-width:64px;padding:6px 10px;text-align:left;line-height:1.15;font-family:"Space Grotesk",sans-serif;font-weight:700}
+.chips button small{display:block;font-size:13px;color:var(--mute);font-family:"Atkinson Hyperlegible",sans-serif;font-weight:400}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips button[aria-pressed=true] small{color:#ffe3dc}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.5em;align-items:center;gap:8px;font-size:14px}
+.bar b{font-family:"Space Grotesk",sans-serif;overflow-wrap:anywhere}
+.bar span{height:12px;border-radius:6px;background:var(--soft);overflow:hidden;display:block}
+.bar span i{display:block;height:100%}
+.bar em{font-style:normal;color:var(--mute);text-align:right}
+.note{font-size:14px;color:var(--mute)}
+.end{display:flex;gap:8px;margin-top:18px;position:sticky;bottom:0;background:var(--bg);padding-top:8px}.end button{flex:1}
+@media(min-height:760px){.word{font-size:clamp(44px,15vw,80px)}}
+@media(prefers-reduced-motion:reduce){.key{transition:none}}
+</style>
+<div id="app">
+  <header>
+    <button id="back" aria-label="Back to Practice">&larr;</button>
+    <h1 id="title">Touch drills</h1>
+    <div class="stat">streak<b id="streak">0</b></div>
+    <div class="stat">today<b id="acc">–</b></div>
+    <button id="menu" aria-label="Settings and stats">Set</button>
+  </header>
+  <div class="tabs" id="banks" role="group" aria-label="Which keys">
+    <button data-b="L" aria-pressed="false">Left</button>
+    <button data-b="V" aria-pressed="true">Vowels</button>
+    <button data-b="R" aria-pressed="false">Right</button>
+    <button data-b="C" aria-pressed="false">Conflicts</button>
+  </div>
+  <div class="tabs" id="modes" role="group" aria-label="Drill mode">
+    <button data-m="word" aria-pressed="true">Words</button>
+    <button data-m="sound" aria-pressed="false">Sounds</button>
+    <button data-m="rev" aria-pressed="false">Read chord</button>
+  </div>
+  <main aria-live="polite">
+    <div class="ask" id="ask"></div>
+    <div class="word" id="word"></div>
+    <div class="skel" id="skel"></div>
+    <div id="choices" hidden></div>
+    <div id="fb"></div>
+    <button id="peek" hidden>Swipe up or tap here for the last answer</button>
+  </main>
+  <div id="pad">
+    <div class="keys v" id="keys"></div>
+    <div class="row" id="row"><button id="clr">Clear</button><button id="go">Check</button></div>
+    <div class="hint" id="hint"></div>
+  </div>
+</div>
+
+<div id="last" hidden role="dialog" aria-label="Last answer"></div>
+
+<div id="sheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sh">
+    <h2 id="sh">Practice settings</h2>
+    <h3 id="chh">Chords to drill</h3>
+    <div class="chips" id="presets"></div>
+    <div class="chips" id="chips" style="margin-top:8px"></div>
+    <h3>How you enter a chord</h3>
+    <div class="seg" id="inmode">
+      <button data-i="tap" aria-pressed="true">Tap or swipe, then Check</button>
+      <button data-i="chord" aria-pressed="false">Hold keys, lift to send</button>
+    </div>
+    <p class="note">Conflicts shows one word of a homophone pair, like stair and stare. Write its vowel chord, with * if the word needs it.</p>
+    <p class="note">With a keyboard, use the Plover QWERTY keys: C V N M for vowels, Q W E R and A S D F for the left hand, T Y G H for the star, and U I O P [ and J K L ; ' for the right hand. Hold them together and release.</p>
+    <h3>Your accuracy per chord</h3>
+    <div class="bars" id="bars"></div>
+    <div class="end"><button id="reset">Reset stats</button><button id="close" style="background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700">Done</button></div>
+  </div>
+</div>
