@@ -1,0 +1,2437 @@
+#	=repeat_last_translation
+#KOPL	com
+#KP*PL	{^}.xml
+#KP-PL	{^}.xml
+#KR	{^}.c
+#KR*	{^}.c
+#KRA	{^}.ca
+#KRA*	{^}.ca
+#KRO*PL	{^}.com
+#KROPL	{^}.com
+#O*RG	{^}.org
+#ORG	{^}.org
+#P*EU	{^}.py
+#PEU	{^}.py
+#PH*FRP	{^}.mp4
+#PH*PG	{^}.mp3
+#PH-FRP	{^}.mp4
+#SH	{^}.sh
+#SH*	{^}.sh
+#TPH*FPLT	{;}
+#TPH-FPLT	{:}
+*	=undo
+*D	{^}'d
+*E	{>}{&e}
+*EB	{^ ^}{>}{&e}
+*EFPLT	{&E.}
+*EFRD	every day
+*EG	e.g.
+*ELGTS	{&Ε}
+*EP	{&E}
+*EPL	{~|'^}em
+*ER	{^er}
+*ERBGS	{:stitch:E}
+*ERG	{^ering}
+*ETS	et cetera
+*EU	{>}{&i}
+*EUB	{^ ^}{>}{&i}
+*EUFPLT	{&I.}
+*EULGTS	{&Ι}
+*EUP	{&I}
+*EUPLS	{~|'^}imself
+*EURBGS	{:stitch:I}
+*EURL	in real life
+*F	{^'ve}
+*FP	{^ch}
+*FPL	{^sm}
+*FR	{every^}
+*G	{^in'}
+*L	{^'ll}
+*PBD	{^nd}
+*PBT	{^n't}
+*R	{^}'re
+*RD	{^rd}
+*S	{^st}
+*T	{^th}
+*U	{>}{&u}
+*UB	{^ ^}{>}{&u}
+*UD	you'd
+*UF	you've
+*UFPLT	{&U.}
+*UL	you'll
+*ULGTS	{&Υ}
+*UP	{&U}
+*URBGS	{:stitch:U}
+-BL	{^able}
+-BLT	{^ability}
+-BT	be the
+-D	{^ed}
+-FBG	of being
+-FL	{^ful}
+-FPLT	{:stitch_last_word:1:.}
+-FT	of the
+-G	{^ing}
+-L	{^le}
+-LD	{^led}
+-LG	{^ling}
+-LS	{^less}
+-LT	{^let}
+-PBLS	{^lessness}
+-PBS	{^ness}
+-PLT	{^ment}
+-PLTS	{^ments}
+-RBGS	{:stitch_last_word:1:-}
+-RBL	{^tial}
+-RL	recall
+-RLD	recalled
+-RLZ	recalls
+-RT	are the
+-S	{^s}
+-Z	{^s}
+A	{a^}
+A*	{>}{&a}
+A*B	{^ ^}{>}{&a}
+A*EPBG	{^}>
+A*ES	{^s'}
+A*EUBG	{^ache}
+A*FPLT	{&A.}
+A*LGTS	{&Α}
+A*LS	{^als}
+A*P	{&A}
+A*R	{^ar}
+A*RBGS	{:stitch:A}
+A*RS	{^ars}
+A*T	{^}@{^}
+A*UFL	all of
+A*UFLT	all of the
+A/HRA	a la
+A/TPHEBG/TKOET/KWRAL	anecdotal
+ABGS/KWRO	{axio^}
+AD/PHEUPB/STRAEU/TEUF	administrative
+AD/SROE/KAEUT	advocate
+AEPBG	<{^}
+AEPBT	{ante^}
+AER/KWRO	{aero^}
+AER/KWROE	{aero^}
+AERBG	{>}aerick
+AERT	{^arity}
+AES	{^'s}
+AEURBS	{^aceous}
+AFL	after all
+AFPLT	{>}{&a.}
+AFR	{after^}
+AFRT	after the
+AL/KO/HOL	alcohol
+ALGTS	{&α}
+AO*EBGS	{^}.exe
+AO*ELGTS	{&Η}
+AOE	{e^}
+AOE/HREBG/TRO	{electro^}
+AOE/HREBG/TRO/TPHEUBG	electronic
+AOE/KWAL	equal
+AOE/KWAUL	equal
+AOE/KWRO/SEU/TPHO/TP*EUL	eosinophil
+AOE/ROPB/KWRUS	erroneous
+AOE/SEPB/SHAL	essential
+AOE/TKPWOE	ego
+AOE/TPHOR/PHUS	enormous
+AOELGTS	{&η}
+AOES/KWREU	easy
+AOEU/SOE	{iso^}
+AOU/PWEU/KWEU/TEU	ubiquity
+AOU/TPHEU	{uni^}
+AOUFT	out of
+AOUPB	{uni^}
+AOUR/KWRO/HRO/SKWREU	urology
+AOURT	or the
+APB/SER	answer
+APB/TEU	{anti^}
+APB/THROE	{anthro^}
+APBTD	and the
+APL/PWEU	{ambi^}
+ARBGS	{:stitch:a}
+AS/TRO	{astro^}
+AU/TO/PHA/TEUBG	automatic
+AU/TOE	{auto^}
+AUFLT	all of the
+AUFRT	over the
+AUFT	off the
+AULT	all the
+AUPT	up the
+AURT	or the
+AUZ	as you
+E	{e^}
+E/HRA/PWOR/KWRAEUT	elaborate
+E/HRE/-PLT	element
+E/HREBG/TRO	{electro^}
+E/HREBG/TROE	{electro^}
+E/HREBG/TROPB/KWREUBG	electronic
+E/KWEUF/HREPBS	equivalence
+E/KWRO/SEU/TPHO/TP*EUL	eosinophil
+E/PEU	{epi^}
+E/PHOEGS/KWRAL	emotional
+E/SKWRAOU/KAEUGS	education
+E/SREU/TKEPBT	evident
+E/SROE/HRAOUGS	evolution
+E/TEU/KWRO/HRO/SKWREU	etiology
+EBG/SO	{exo^}
+EBG/SOE	{exo^}
+EBG/TO	{ecto^}
+EBG/TOE	{ecto^}
+EBG/WEU	{equi^}
+EBGS	{ex^}
+EBGS/PAOER/KWREPB/SHAL	experiential
+EBGS/PAOERPBS/-RBL	experiential
+EBGS/POE/TPHEPB/-RBL	exponential
+EBGS/POE/TPHEPB/SHAL	exponential
+EBGS/TRA	{extra^}
+EBL	{^ably}
+EFPLT	{>}{&e.}
+EFRPL	every time
+EFRPLT	every night
+EGTS	et cetera
+ELGTS	{&ε}
+EP	{epi^}
+EPB	{en^}
+EPB/SRAOEU/ROPB/-PLT	environment
+EPB/TKO	{endo^}
+EPB/TKOE	{endo^}
+EPB/TO	{ento^}
+EPB/TOE	{ento^}
+EPL	{em^}
+EPL/PWREU/KWROE	embryo
+ER	{er^}
+ER/KWROPB/KWRUS	erroneous
+ERBGS	{:stitch:e}
+ETD/O*R/KWRAL	editorial
+EUFPLT	{>}{&i.}
+EUL/HRAOE/TKPWAL	illegal
+EUL/HRAOUGS	illusion
+EUL/HRO/SKWREU/KAL	illogical
+EULGTS	{&ι}
+EULT	{^ility}
+EUPB	{in^}
+EUPB/KRE/-PLT	increment
+EUPB/KWREURBL	initial
+EUPB/STKAOEU/SEUF	indecisive
+EUPB/STRU/-PLT	instrument
+EUPB/TER	{inter^}
+EUPB/TER/ABGT	interact
+EUPB/TKEU/SREU/SKWRAOU/WAL	individual
+EUPB/TKEU/SREU/SKWRAOUL	individual
+EUPB/TKEU/SREUPBLG/WAL	individual
+EUPB/TPER/KWREPB/SHAL	inferential
+EUPB/TPRA	{infra^}
+EUPB/TRA	{intra^}
+EUPB/TRO	{intro^}
+EUPB/TROE	{intro^}
+EUPL	{im^}
+EUPL/PHOE/-BL	immobile
+EUR	{ir^}
+EURBGS	{:stitch:i}
+EURPBT	{inter^}
+EZ/P-Z	easy peasy
+H*	{>}{&h}
+H*B	{^ ^}{>}{&h}
+H*EL	{heli^}
+H*ERB	he or she
+H*FPLT	{&H.}
+H*P	{&H}
+H*PB	-
+H*PBZ	--
+H*PLT	{^}.html
+H*PT	{>}http://{^}
+H*PTS	https://{^}
+H*RBGS	{:stitch:H}
+H-BG	health care
+H-F	{?}
+H-FPLT	{>}{&h.}
+H-PB	{^}-{^}
+H-PBS	-{^}
+H-PBSZ	{^}--{^}
+H-PBZ	--{^}
+H-PT	{>}http
+H-PTS	{>}https
+H-RBGS	{:stitch:h}
+H-T	had the
+HA*ERB	{^}#{^}
+HA*FLG	halving
+HA*PL	{^ham}
+HAB	has been
+HAEBD	happy birthday
+HAEFD	ahead of
+HAEPBD	{handi-^}
+HAERB	#{^}
+HAFR	half an hour
+HAO*D	{^hood}
+HAO*EURD	{hydro^}
+HAOE/PHOE	{hemo^}
+HAOEFRS	here was
+HAOEL/KWROE	{helio^}
+HAOEU/HRAO*EUT	highlight
+HAOEU/PER	{hyper^}
+HAOEU/POE	{hypo^}
+HAOEU/TKRA	{hydra^}
+HAOEU/TKROE	{hydro^}
+HAOEUFBG	high school
+HAOEURP	{hyper^}
+HAOL	high school
+HAOUBG	human being
+HAOUBGZ	human beings
+HAOUPLG	human being
+HAOUPLGZ	human beings
+HAPBLT	has not
+HAUFR	half an hour
+HE/HREU	{heli^}
+HE/PHEU	{hemi^}
+HE/TER/KWROE	{hetero^}
+HEBG/SA	{hexa^}
+HERT	{hetero^}
+HET/RO	{hetero^}
+HET/ROE	{hetero^}
+HEUPB/TER/HRA*PBD	hinterland
+HO*F	who've
+HO/HRO	{holo^}
+HO/PHO	{homo^}
+HOE/PHAOE/KWRO	{homeo^}
+HOE/PHOE	{homo^}
+HOEPL/KWRO	{homeo^}
+HOEPL/KWROE	{homeo^}
+HOEUP	{hypo^}
+HOEUPL	in my humble opinion
+HOEUR/KWREUBG	heroic
+HOEURD	{hydro^}
+HOUB	how about
+HOUBG	how can
+HOUBGD	how could
+HOUBT	how about
+HOUF	how have
+HOUFBG	how the fuck
+HOUFP	how much
+HOUFPB	how often
+HOUFS	how was
+HOUFT	how fast
+HOUFZ	how fast
+HOULD	how would
+HOULT	how late
+HOUP	hold up
+HOUPBG	how long
+HOUPBT	how in the
+HOUPL	how many
+HOURBD	how should
+HOURP	how were
+HOUT	how the
+HR*	{>}{&l}
+HR*B	{^ ^}{>}{&l}
+HR*EBGS	election
+HR*EFPB	eleven
+HR*FPLT	{&L.}
+HR*GT	altogether
+HR*LGTS	{&Λ}
+HR*P	{&L}
+HR*RBGS	{:stitch:L}
+HR*S	{>}ls
+HR-B	will be
+HR-FPBD	will find
+HR-FPLT	{>}{&l.}
+HR-FR	will ever
+HR-FRPBT	alternative
+HR-FRPBTS	alternatives
+HR-GT	all together
+HR-LGTS	{&λ}
+HR-PBLT	will not
+HR-PBT	will not
+HR-PLT	element
+HR-R	all ready
+HR-RBGS	{:stitch:l}
+HR-RL	will recall
+HR-RPL	will remember
+HR-RT	all right
+HR-T	will the
+HRA*EURPBLG	Ladies and Gentlemen of the Jury
+HRA*PBD	{^land}
+HRAEPS	epilepsy
+HRAEPTS	epileptics
+HRAEUGS	{^ulation}
+HRAEUPBLG	ladies and gentlemen
+HRAEURPBLG	ladies and gentlemen of the jury
+HRAFBG	elastic
+HRAO*EL	illegal
+HRAOERPL	equilibrium
+HRAOEUBGT	like the
+HRAPBT	{^lant}
+HRAR	{^ular}
+HRARBT	elaborate
+HRAT/RAL	lateral
+HREBG/TREU	electrically
+HREBGTD	elected
+HREBGTS	elects
+HREFPBT	eleventh
+HRERBGT	{electro^}
+HRERPL	long term
+HREU	{^ly}
+HREU/PWER/KWRAL	liberal
+HREU/PWRAL	liberal
+HREURBS	{^licious}
+HRO*EFLT	a lot of the
+HRO*FT	lot of
+HRO*FTS	lots of
+HRO*U	allow
+HRO/SKWREUS/TEUBG	logistic
+HROEFLT	a lot of
+HROELT	a lot
+HROLT	a lot
+HROUF	love you
+HROUPBS	allowance
+HRU	will you
+HRUBG/SUR/KWREU	luxury
+HRUFRPBLG/KWROPB	luncheon
+HRULT	ultimately
+HRUPLT	ultimately
+HUPBG/TKPWREU	hungry
+HUZ/PWAPBD	husband
+K*	{>}{&k}
+K*B	{^ ^}{>}{&k}
+K*EUL	{kilo^}
+K*EUL/SAOEUBG/-L	kilocycle
+K*FPLT	{&K.}
+K*LGTS	{&Κ}
+K*P	{&K}
+K*RBGS	{:stitch:K}
+K*UZ	{~|'^}cuz
+K-B	can be
+K-FPLT	{>}{&k.}
+K-GT	accounting
+K-L	{^}:{^}
+K-LGTS	{&κ}
+K-RBGS	{:stitch:k}
+KA*RT	{^}^{^}
+KA*UPL	{^-cum-^}
+KA*US	{~|'^}cause
+KA/PEU/HRAER	capillary
+KAEL	{^ically}
+KAEUGS	{^cation}
+KAEUR/KWRABG/TER	character
+KAEUR/KWRAPBLG	carriage
+KAEURBG/TER	character
+KAEUT	{^cate}
+KAL	{^cal}
+KAO*E	{^key}
+KAO*EP	{^keep}
+KAO*EPG	{^keeping}
+KAO*ERP	{^keeper}
+KAOEUFPBD	kind of
+KAOEUFPBDZ	kinds of
+KAR/KWRO	{cario^}
+KARD/KWRO	{cardio^}
+KARPLT	carpal tunnel
+KEU/HRO	{kilo^}
+KEU/HROE	{kilo^}
+KH*	{&ch}
+KH*FG	{^}`
+KH*LGTS	{&Χ}
+KH*P	{&Ch}
+KH-BG	which can
+KH-BGD	which could
+KH-BGT	which cannot
+KH-D	which had
+KH-FG	`{^}
+KH-FL	which feel
+KH-FLT	which felt
+KH-FLZ	which feels
+KH-FS	which was
+KH-L	which will
+KH-LGTS	{&χ}
+KH-PD	which happened
+KH-PS	which happens
+KH-PT	which part
+KH-R	which are
+KH-RB	which shall
+KH-RP	which were
+KH-S	which is
+KH-T	which the
+KH-Z	which has
+KHAEURBG/TER	character
+KHAO*EBG	chic
+KHARBG/TER	character
+KHEPBT	ancient
+KHOEPB	{>}chown
+KHOL	alcohol
+KHOURS	chorus
+KHR-PB	{^}:{^}
+KHRAEUR/KWREU/TPHET	clarinet
+KHRAEUR/TPHET	clarinet
+KHRAEUT	accumulate
+KHRAOEUZ	cloudy skies
+KHRAOUFL	occlusal
+KHREUPBT	alkalinity
+KHROEPGS	closed caption
+KHRUP	clean up
+KO*FPB	{^}.conf
+KOBGS	{^cox}
+KOE	{co^}
+KOPB	{con^}
+KOPB/STEU/TAOUGS	constitution
+KOPB/TRA	{contra^}
+KOPB/TRO	{contro^}
+KOPB/TROE	{contro^}
+KOPL/PART/-PLT	compartment
+KOPL/PE/TEU/TEUF	competitive
+KOPL/PUL/SOR/KWREU	compulsory
+KORD/TPHAEUT	coordinate
+KOURPBT	{counter^}
+KP*	{>}{&x}
+KP*B	{^ ^}{>}{&x}
+KP*EULGTS	{&Ξ}
+KP*FPLT	{&X.}
+KP*LGTS	{&Ξ}
+KP*P	{&X}
+KP*RBGS	{:stitch:X}
+KP*US	anxious
+KP-FPLT	{>}{&x.}
+KP-LGTS	{&ξ}
+KP-RBGS	{:stitch:x}
+KPAO*EUL	{xylo^}
+KPAO*EUT	anxiety
+KPAOE/TPHO	{xeno^}
+KPAOE/TPHOE	{xeno^}
+KPAOE/TPHOE/TPO*EB	xenophobe
+KPAOERPBLS	experiencial
+KPAOERPBSZ	experiences
+KPAOEU/HRO	{xylo^}
+KPAOEU/HROE	{xylo^}
+KPAOEUTD	excited
+KPAOEUZ	excise
+KPAORD	extraordinary
+KPAORLD	extraordinarily
+KPAOUFG	excusing
+KPART/-PLT/KWRAL/KWRAOEUZ	compartmentalize
+KPAUFTD	exhausted
+KPAUFTS	exhausts
+KPAUTS	exhausts
+KPE/TPHOE	{xeno^}
+KPEBGT	expect
+KPEBGTD	expected
+KPERSZ	exercises
+KPET/KWREUF	competitive
+KPEUFPBL	existential
+KPEUFPBS	existence
+KPEULGTS	{&ξ}
+KPH-FPLT	Mx.{-|}
+KPH-PBS	common sense
+KPHAOER	come here
+KPHAUFT	exhaust
+KPHAUPB	come on
+KPHE	economy
+KPHEBG	economic
+KPHEUFT	economist
+KPHEUFTS	economists
+KPHOUT	come out
+KPHREPBS	excellence
+KPHREPBT	excellent
+KPHRORD	explored
+KPOBGT	exotic
+KPRA	{extra^}
+KPRAEUGS	expiration
+KPRAORD	extraordinary
+KPRORD	extraordinary
+KR*	{>}{&c}
+KR*B	{^ ^}{>}{&c}
+KR*EPBT	{centi^}
+KR*FG	{^}.cfg
+KR*FPLT	{&C.}
+KR*FS	{^}.css
+KR*P	{&C}
+KR*RBGS	{:stitch:C}
+KR*RG	{^~|'}
+KR-FPLT	{>}{&c.}
+KR-P	{>}cp
+KR-PL	{>}cm
+KR-RBGS	{:stitch:c}
+KR-RG	{~|'^}
+KRA*	{^}.ca
+KRAES	{^cracy}
+KRAO*EFS	increases
+KRAO*ESZ	increases
+KRAOPBG	correct me if I am wrong
+KREPB/TEU	{centi^}
+KREU/PHEU/TPHA/TOR	criminator
+KREUS/TAL/KWREUPB	crystalline
+KRO*PL	{^}.com
+KROERGT	court reporting
+KROERT	court reporter
+KROERTS	court reporters
+KROPBG	correct me if I'm wrong
+KRORT	court report
+KU	can you
+KUBD	could be
+KUL/KHUR	culture
+KUPBT	can you not
+KUTD	could the
+KW*	{>}{&q}
+KW*B	{^ ^}{>}{&q}
+KW*BGS	{} ' {^}{-|}
+KW*EULD	liquid
+KW*EUR	inquiry
+KW*FPLT	{&Q.}
+KW*GS	{^~|"}
+KW*P	{&Q}
+KW*RBGS	{:stitch:Q}
+KW-BG	{,}
+KW-BGS	{} " {^}{-|}
+KW-FPLT	{>}{&q.}
+KW-GS	{~|"^}
+KW-PBLG	{>}qmk
+KW-PL	{?}
+KW-RBGS	{:stitch:q}
+KW-RZ	requesters
+KW-S	requests
+KWABGT	aquatic
+KWAEL	equally
+KWAELGS	occasionally
+KWAELT	equality
+KWAEUGSZ	occasions
+KWAEUPBS	acquaintance
+KWAEUPBTS	acquaintance
+KWAL	equal
+KWALD	equaled
+KWART/*ER	quarter
+KWAUBGT	aquatic
+KWAULS	equals
+KWET	equity
+KWETS	equities
+KWEUFLS	equivalence
+KWEUFLT	equivalent
+KWEUGS	acquisition
+KWEULDZ	liquids
+KWEUPG	equipping
+KWEUPLT	equipment
+KWH*	{>}{&y}
+KWH*B	{^ ^}{>}{&y}
+KWH*P	{&Y}
+KWH*RBGS	{:stitch:Y}
+KWH-FBG	why the fuck
+KWH-FPLT	{>}{&y.}
+KWH-FS	why was
+KWH-PB	why know
+KWH-PBT	why not
+KWH-R	why are
+KWH-RBGS	{:stitch:y}
+KWH-S	why is
+KWH-T	why the
+KWHU	why you
+KWOEUPD	equipped
+KWR*BGS	{^}."{-|}
+KWR*EPB	{^ien}
+KWR*EPBS	{^ence}
+KWR*EPBT	{^ient}
+KWR*EUFT	{^ivity}
+KWR*GS	{,} {~|'^}
+KWR*US	{^eus}
+KWR-BGS	{,} " {^}{-|}
+KWR-DZ	ideas
+KWR-GS	{,} {~|"^}
+KWRA	{^a}
+KWRA*EURZ	areas
+KWRA*PB	{^ian}
+KWRA*PBT	{^iant}
+KWRA*T	@{^}
+KWRABGT	{^atic}
+KWRABL	{^able}
+KWRABLT	{^iability}
+KWRAEL	{^ally}
+KWRAER	{^ary}
+KWRAERPB	{^arian}
+KWRAERPL	{^arium}
+KWRAERS	{^aries}
+KWRAERT	{^arity}
+KWRAEUBG	{^ache}
+KWRAEUGS	{^ation}
+KWRAEUR	{^aire}
+KWRAEUT	{^iate}
+KWRAFBGT	{^iastic}
+KWRAL	{^al}
+KWRALT	{^ality}
+KWRAOE	{^ie}
+KWRAOER	{^eer}
+KWRAOES	{^ese}
+KWRAOEUDZ	{^ized}
+KWRAOEUGZ	{^izing}
+KWRAOEUL	{^ile}
+KWRAOEUPB	{^ine}
+KWRAOEURZ	{^izer}
+KWRAOEUSZ	{^izes}
+KWRAOEUT	{^ite}
+KWRAOEUTS	{^itis}
+KWRAOEUZ	{^ize}
+KWRAOUL	{^ule}
+KWRAPB	{^an}
+KWRAPBLG	{^age}
+KWRAPBS	{^ance}
+KWRAPBT	{^ant}
+KWRAS	{^ias}
+KWRAT	{^ate}
+KWRE	{^e}
+KWREBGS	{^ex}
+KWREFBG	{^esque}
+KWREFT	{^est}
+KWREL	{^el}
+KWREPB	{^en}
+KWREPBL	{^ential}
+KWREPBS	{^ens}
+KWREPBT	{^ent}
+KWRER	{^ier}
+KWRES	{^es}
+KWRET	{^et}
+KWREU	{^y}
+KWREUBG	{^ic}
+KWREUBL	{^ible}
+KWREUF	{^ive}
+KWREUFL	{^ively}
+KWREUFPBS	{^iveness}
+KWREUFPL	{^ism}
+KWREUFS	{^ives}
+KWREUFT	{^ist}
+KWREUGS	{^ition}
+KWREULT	{^ility}
+KWREUPB	{^in}
+KWREUPL	{^im}
+KWREURB	{^ish}
+KWREURBS	{^itious}
+KWREUT	{^it}
+KWRO	{^o}
+KWRO*LG	{^ological}
+KWRO*PB	{^ion}
+KWROER	{^ory}
+KWROERS	{^ories}
+KWROEUBG	{^oic}
+KWROEUD	{^oid}
+KWROL	{^ol}
+KWROLG	{^ology}
+KWROLGS	{^ologist}
+KWROPBD	beyond
+KWRORL	{^iorly}
+KWRORT	{^iority}
+KWROS	{^os}
+KWROUPB	{^down}
+KWROUS	{^ous}
+KWROUT	{^out}
+KWRUPL	{^ium}
+KWRUR	{^ure}
+KWRUS	{^us}
+O*	{>}{&o}
+O*B	{^ ^}{>}{&o}
+O*EPBD	{^-owned}
+O*EPL	{^}Ω
+O*EPLS	{^}Ω
+O*ERDZ	other side
+O*ERPB	other than
+O*EUPBZ	ions
+O*FPLT	{&O.}
+O*LGTS	{&Ο}
+O*P	{&O}
+O*PBT	on the
+O*PLG	oh my god
+O*R	{^or}
+O*RBGS	{:stitch:O}
+O*RT	{ortho^}
+O*URSZ	ourselves
+OB/HREU/TKPWA/TOR/KWREU	obligatory
+OBGS/KWREU	{oxy^}
+OBS	{>}obs
+OE/SRER	{over^}
+OE/SRER/-T	{over-the-^}
+OE/SRER/WEPLG	overwhelming
+OEFR	{over^}
+OEFR/-T	{over-the-^}
+OEU	{^}/{^}
+OEUPL	in my opinion
+OEUS	{iso^}
+OEUT	{auto^}
+OF	{off^}
+OFBG	of course
+OFPLT	{>}{&o.}
+OFT	off the
+OLGTS	{&ο}
+OPB	{on^}
+OPBT	on the
+OPL/TPHEU	{omni^}
+OPLG	{>}omg
+OR	{or^}
+OR/KWRA/TOR/KWREU	oratory
+OR/THO	{ortho^}
+OR/THOE	{ortho^}
+ORBGS	{:stitch:o}
+ORD/TPHAEUR/KWREU	ordinary
+ORPBT	or not
+OUF	out of
+OUT	{out^}
+P*	{>}{&p}
+P*B	{^ ^}{>}{&p}
+P*EPBS	independence
+P*EPBT	{penta^}
+P*ERS	{^}%
+P*FD	{^}.pdf
+P*FPLT	{&P.}
+P*LGTS	{&Π}
+P*P	{&P}
+P*PBG	{^}.png
+P*PL	{>}p.m.
+P*RBGS	{:stitch:P}
+P-FD	{>}pdf
+P-FPLT	{>}{&p.}
+P-LGTS	{&π}
+P-P	{^}.{^}
+P-PBG	{>}png
+P-PL	{>}pm
+P-RBGS	{:stitch:p}
+PA*D	{^pad}
+PA*R	{para^}
+PA*S	{^pass}
+PA/THO	{patho^}
+PA/THOE	{patho^}
+PA/TREU/PHOE/TPHEU	patrimony
+PAEUBGS	application
+PAEUL/KWRO	{paleo^}
+PAEUL/KWROE	{paleo^}
+PAEUR/KWRA	{para^}
+PAEURPBL	apparently
+PAEURPBLT	apparently
+PAFRT	part of the
+PAOED/KWRA	{^pedia}
+PAOEU/ROE	{pyro^}
+PAPB/TOE	{panto^}
+PAR/TKO*PB	pardon
+PARPBL	apparently
+PARPBLT	apparently
+PART/TPHER	partner
+PEPB/TA	{penta^}
+PER/PEFP	perpetual
+PER/PHA	{perma^}
+PER/TPEBGS	perfection
+PER/TPEBGT	perfect
+PEU/KOE	{pico^}
+PEUBG/TO	{picto^}
+PEUBG/TOE	{picto^}
+PEUPL/P-L/KWREU	pimply
+PH*	{>}{&m}
+PH*B	{^ ^}{>}{&m}
+PH*EG	{mega^}
+PH*EPB	{^men}
+PH*ET/-L	{methyl^}
+PH*EUFBG	misc.
+PH*EUL	{milli^}
+PH*EUPB	{mini^}
+PH*FPLT	{&M.}
+PH*LGTS	{&Μ}
+PH*P	{&M}
+PH*PG	{^}.mp3
+PH*RB	—
+PH*RBGS	{:stitch:M}
+PH-FPLT	{>}{&m.}
+PH-FRP	mp4
+PH-LGTS	{&μ}
+PH-P	{>}php
+PH-PG	mp3
+PH-RB	{^}—{^}
+PH-RBGS	{:stitch:m}
+PH-RPL	millimeters of mercury
+PH-RPLS	millimeters of mercury
+PH-T	Mt.
+PHA*ED	{^made}
+PHA*EUB	may be
+PHA*EUBG	{^make}
+PHA*EULGTS	{&Ω}
+PHA*PB	{^man}
+PHABG/ROE	{macro^}
+PHAEFD	made of
+PHAEGS	imagination
+PHAEUBL	may believe
+PHAEUF	may have
+PHAEUFB	may have been
+PHAEUFL	may feel
+PHAEUFPBD	may find
+PHAEUGS	{^mation}
+PHAEULGTS	{&ω}
+PHAEUPBT	may not
+PHAEUR/KWREU/TPHA	marina
+PHAEURPL	may remember
+PHAL	{mal^}
+PHAO*EUBLS	it might as well be
+PHAOED	immediate
+PHAOED/KWROE	{medio^}
+PHAOELD	immediately
+PHAOEU/KROE	{micro^}
+PHAOEUBG/ROE	{micro^}
+PHAOEUBT	might be
+PHAOEURBG	{micro^}
+PHAOL	medical school
+PHAOU/KO	{muco^}
+PHAOU/KOE	{muco^}
+PHAPBLGD	imagined
+PHAR/SKWREU/TPHAL	marginal
+PHAR/SKWREUPB/KWRAL	marginal
+PHE/HRAPB/KO/HREU	melancholy
+PHE/PHOR/KWREU	memory
+PHE/TA	{meta^}
+PHE/TKPWA	{mega^}
+PHE/TKPWA/HRO	{megalo^}
+PHE/TKPWA/HROE	{megalo^}
+PHE/TRO	{metro^}
+PHE/TROE	{metro^}
+PHERB/KWRUR	measure
+PHEU/HREU	{milli^}
+PHEU/TPHER/KWRAL	mineral
+PHEU/TPHEU	{mini^}
+PHEUD	{mid^}
+PHEUFPBT	magnificent
+PHEUL/TAEUR/KWREU	military
+PHEUS	{mis^}
+PHO*EFT	{^most}
+PHO*PB	{mono^}
+PHO/TPHE/TAEUR/KWREU	monetary
+PHO/TPHO	{mono^}
+PHO/TPHOE	{mono^}
+PHOE/TPHOE	{mono^}
+PHOEURPBLG	emergency
+PHOR/TPO*E	{morpho^}
+PHOUFPLTS	announcements
+PHR-FPLT	Mr.{-|}
+PHUFPS	much as
+PHUL/TEU	{multi^}
+PHULT	{multi^}
+PHULT/P-L	multiple
+PO*L	{poly^}
+PO/HREU	{poly^}
+PO/TEPB/SHAL	potential
+POE/HREUS	police
+POE/SEUGS	position
+POEPBT	opponent
+POEPBTS	opponents
+POEUFPBT	point of
+POEUPLTS	appointments
+POLGD	apologized
+POLGZ	apologize
+PR*EPB	{^~|)}
+PRAEUGS	operation
+PRAEUGSZ	operations
+PRAEUGT	operating
+PRAEULGS	operational
+PRAEURT	operator
+PRAEURTS	operators
+PRAEUT	operate
+PRAEUTS	operates
+PRAO*URPB	entrepreneur
+PRAOE	{pre^}
+PRAOE/PAEURD	prepared
+PRAOERB	appreciate
+PRAOERBT	appreciate
+PRAOERBTD	appreciated
+PRAOURPBL	entrepreneurial
+PRAOURPBS	entrepreneurs
+PRE	{pre^}
+PRE/SAOUPLD	presumed
+PRE/SHUR/KWRAOEUZ	pressurize
+PRE/TKEUBG/TOR	predictor
+PREFGS/KWRAL	professional
+PREPB	{~|(^}
+PRERPB	entrepreneur
+PRERPBL	entrepreneurial
+PRO	{pro^}
+PRO*EPLT	appropriately
+PRO/TPE/SOR	professor
+PROBGS	approximate
+PROE	{pro^}
+PROE/PRAOEURT	proprietary
+PROE/SAOE/SKWRUR	procedure
+PROE/TOE	{proto^}
+PROEPGS	appropriation
+PROEPT	appropriate
+PROEPTS	appropriates
+PROEPZ	propose
+PROET	{proto^}
+PRORGS/KWRAL	proportional
+PROS/KAOU/TOR	prosecutor
+PW*	{>}{&b}
+PW*B	{^ ^}{>}{&b}
+PW*EPBD	{^bend}
+PW*FPLT	{&B.}
+PW*LGTS	{&Β}
+PW*P	{&B}
+PW*RBGS	{:stitch:B}
+PW*URG	{^burg}
+PW-FPLT	{>}{&b.}
+PW-FRT	before the
+PW-LGTS	{&β}
+PW-RBGS	{:stitch:b}
+PW-T	about the
+PW-TS	{>}bts
+PWA*BG	{^back}
+PWABG/TAOER/KWRO	{bacterio^}
+PWABG/TAOER/KWROE	{bacterio^}
+PWAO*BG	{^book}
+PWAOEU	{bi^}
+PWAOEU/KWRO	{bio^}
+PWAOEU/KWROE	{bio^}
+PWAOEU/SEU/K-L	bicycle
+PWAUF	because of
+PWAUFS	because of
+PWAUFT	because of the
+PWAUFTS	because of the
+PWE	{be^}
+PWE/HRAOEF/-BL	believable
+PWE/TER	better
+PWEUS/TPHES	business
+PWHAERG	hearing about
+PWHRAOEFRPBT	believe it or not
+PWHREFRPBT	believe it or not
+PWHREU	{^ably}
+PWHROF	all of the above
+PWHRUBG	bad luck
+PWO*E	{bio^}
+PWO*UT	'bout
+PWOFT	above the
+PWR*BGT	{^]}
+PWR-B	be right back
+PWR-BGT	{[^}
+PWU	about you
+PWU/TER	butter
+PWUR/KWREU	bury
+R*	{>}{&r}
+R*B	{^ ^}{>}{&r}
+R*ES	{^ress}
+R*FPLT	{&R.}
+R*LGTS	{&Ρ}
+R*P	{&R}
+R*RBGS	{:stitch:R}
+R*ULT	as the result
+R-FPLT	{>}{&r.}
+R-LGTS	{&ρ}
+R-RBGS	{:stitch:r}
+R-T	are the
+RA*URL	rock and roll
+RAE	{rea^}
+RAEFLT	real estate
+RAEU/TKEU/KWRA	radia
+RAEU/TKEU/KWROE	radio
+RAEUFT	real estate
+RAO*PL	{^room}
+RAOE	{re^}
+RAOE/ABGS	reaction
+RAOE/KOPB/STRUBGT	reconstruct
+RAOE/PAOEL	repeal
+RAOE/PAOETD	repeated
+RAOE/SOPB	reason
+RAOE/SPOPBD/KWREPBT	respondent
+RAOE/SRERS	reverse
+RAOE/TKPWAEUL	regale
+RAOE/TKPWRET	regret
+RAOEPBLG/KWROPB	region
+RAOEUPBT	right now
+RAOEUT/KWRUS	righteous
+RAPBS	{^erance}
+RAURL	rock and roll
+RE	{re^}
+RE/AD/SKWRUFT	readjust
+RE/KO/HREBGT	recollect
+RE/KO/PHEPB/TKAEUGS	recommendation
+RE/KOPBS/TRUBGT	reconstruct
+RE/POS/TOER	repository
+RE/SROE/HRAOUGS	revolution
+RE/TRO	{retro^}
+RE/TROE	{retro^}
+RERT	{retro^}
+RET/TPHO	{retino^}
+REU	{^ry}
+RO*EUD	{radio^}
+RO*UPBD	'round
+ROE/TOE	{roto^}
+ROL/*ER	roller
+RU	are you
+RUPBD	{^}_{^}
+RUS	{^rous}
+S*	{>}{&s}
+S*B	{^ ^}{>}{&s}
+S*EFL	{^self}
+S*FG	{^}.svg
+S*FPLT	{&S.}
+S*LGTS	{&Σ}
+S*P	{&S}
+S*RBGS	{:stitch:S}
+S-BG	is being
+S-FPLT	{>}{&s.}
+S-LGTS	{&σ}
+S-RBGS	{:stitch:s}
+S-T	is the
+SA*EPB	as an
+SA*PBG/TEU/PHOEPB	sanctimony
+SA*UR	{^saur}
+SA*URS	{^saurus}
+SA/PWOE/TAUPBLG	sabotage
+SA/SRA	ça va
+SAO*EF	receive
+SAO*EFD	received
+SAO*EFZ	receives
+SAOEF	receive
+SAOEFG	receiving
+SAOEFRZ	receivers
+SAOEFZ	receives
+SAOERBL	essential
+SAOEU/KO	{psycho^}
+SAOEU/KOE	{psycho^}
+SAOEURB	{cyber^}
+SAOEUS/PHO	{seismo^}
+SAOPBS	as soon as
+SAOU/PER	{super^}
+SAOU/PRA	{supra^}
+SAOU/TKOE	{pseudo^}
+SAOUP/RA	{supra^}
+SAOUPLGS	assumption
+SAOURP	{super^}
+SAR/KO	{sarco^}
+SAR/KOE	{sarco^}
+SAR/KOE/PHA	sarcoma
+SARBG	{sarco^}
+SE/KAOUR	secure
+SE/PHEU	{semi^}
+SE/TKA/TEUF	sedative
+SE/TKEPB/TAEUR/KWREU	sedentary
+SEF	{self-^}
+SEFS	{^selves}
+SEPB/TEU	{centi^}
+SER/KWRO	{sero^}
+SERBL	essential
+SEU	{^cy}
+SEU/HREUPB/TKREUBG/KWRAL	cylindrical
+SEU/TPEU	{^sifi}
+SEUL/-BL	syllable
+SEUR/K-L	circle
+SEURBG/-L	circle
+SEUS/TE/PHA/TAOEUZ	systematize
+SH*	{&sh}
+SH*EUP	{^ship}
+SH*EUPS	{^ships}
+SH*P	{&Sh}
+SH-PBS	{^ishness}
+SH-S	{>}ssh
+SHA*RD	as hard
+SHA*RDZ	as hard as
+SHA*U	{^shaw}
+SHAO*EUPB	{^shine}
+SHEP/HERD	shepherd
+SHO*U	some how
+SHRA*EUF	legislative
+SHRA*EUFRP	legislature
+SHRA*EUFRPZ	legislatures
+SHRA*EUGS	legislation
+SHRA*EURT	legislator
+SHRA*EURTS	legislators
+SHRA*EUT	legislate
+SHRA*EUTS	legislates
+SHRAO*EUBG	so like
+SHRAOEUBG	is like
+SHRAOULT	absolutely
+SHRAOUT	absolute
+SHRARPBLGS	as large as
+SHRO*PBG	so long
+SHRO*PBGS	so long as
+SHROEPBL	as lonely
+SHROEPBLS	as lonely as
+SHROEUBG	so, like
+SHROPBG	as long
+SHROPBGS	as long as
+SHUBD	should be
+SHUP	shut up
+SHUTD	should the
+SK*	{>}{&e}
+SK*P	{&E}
+SK-T	ask the
+SKA*EUPBL	escapable
+SKAEUPBL	escapable
+SKAO*E	as you can see
+SKAO*UF	executive
+SKAOUF	executive
+SKAOUFZ	executives
+SKHRAGS	exclamation
+SKHRAOERLS	as clearly as
+SKHRAOERS	as clear as
+SKHROELS	as closely as
+SKHROES	as close as
+SKOEUFR	discovery
+SKP*	&
+SKP-B	and be
+SKP-BG	and can
+SKP-BGD	and could
+SKP-D	and had
+SKP-F	and have
+SKP-FL	and feel
+SKP-FLT	and felt
+SKP-FPBD	and find
+SKP-FS	and was
+SKP-L	and will
+SKP-LD	and would
+SKP-R	and are
+SKP-RBG	and recollect
+SKP-RBGD	and recollected
+SKP-RL	and recall
+SKP-RLD	and recalled
+SKP-RP	and were
+SKP-RPL	and remember
+SKP-RPLD	and remembered
+SKP-S	and is
+SKP-T	and the
+SKPAEU	and a
+SKPE	and he
+SKPEBG	and he can
+SKPEFRG	and everything
+SKPEU	and I
+SKPEUT	and it
+SKPHE	and she
+SKPHOR	and more
+SKPOEFR	and over
+SKPOPS	pops and
+SKPOR	and/or
+SKPU	and you
+SKR*F	{^}.csv
+SKREUPGS	description
+SKU	ask you
+SKW*	{>}{&i}
+SKW*P	{&I}
+SKW-BGS	{^}...{-|}
+SKWAEUFRPB	square inch
+SKWAEUFRPBZ	square inches
+SKWAEUFRT	square feet
+SKWAEUFT	square feet
+SKWAOFT	square foot
+SKWAORTS	square roots
+SKWAOTS	square roots
+SKWEUBGS	as quick as
+SKWEUBLGS	as quickly as
+SKWEULGS	as quickly as
+SKWHA*FP	"{^}{-|}
+SKWOBL	as quickly as possible
+SKWR*	{>}{&j}
+SKWR*B	{^ ^}{>}{&j}
+SKWR*FPLT	{&J.}
+SKWR*P	{&J}
+SKWR*PG	{^}.jpg
+SKWR*RBGS	{:stitch:J}
+SKWR*S	{^.^}js
+SKWR-FPLT	{>}{&j.}
+SKWR-RBGS	{:stitch:j}
+SKWRAO*ER	engineer
+SKWRAO*ERG	engineering
+SKWRAOE/KWRO/PHE/TREU	geometry
+SKWRAOE/KWROE	{geo^}
+SKWRAOE/KWROE/PHE/TREU	geometry
+SKWRAOUFPBT	adjuvant
+SKWRAUL	{^-all}
+SKWREFGS	digestion
+SKWREU	{^i}
+SKWRUBGS/TA	{juxta^}
+SKWRUPL	{^um}
+SO*PB	{^son}
+SO*PL	{^some}
+SOE/SAOEU/KWRE/TAL	societal
+SOE/SEU/KWRO	{socio^}
+SOEFPB	so often
+SOEPL	so many
+SOERBT	associate
+SOERBTS	associates
+SOES/KWRO	{socio^}
+SOES/KWROE	{socio^}
+SOFPL	some of
+SOFPLT	some of the
+SOFR	so far
+SOFRS	so far as
+SOFRT	sort of
+SOT	so the
+SOU	so you
+SOUFP	so much
+SOUFPS	so much as
+SP*LGTS	{&Ψ}
+SP-LGTS	{&ψ}
+SPA*EUT	anticipate
+SPA*FPL	{^spasm}
+SPAO*EUPL	at this point in time
+SPAOEUF	spite of
+SPAOEUFT	spite of
+SPAOEUPL	by this point in time
+SPEBG/TRO	{spectro^}
+SPEBG/TROE	{spectro^}
+SPEGS	possession
+SPERPLT	experiment
+SPERPLTD	experimented
+SPERPLTS	experiments
+SPEUR/KWREU/TWAL	spiritual
+SPEURT/WAL	spiritual
+SPH-FPLT	Ms.{-|}
+SPHA*EPB	as many
+SPHA*EPBS	as many as
+SPHA*EUPB	mistaken
+SPHA*RTS	as smart as
+SPHADZ	as mad as
+SPHAEPB	as many
+SPHAEPBS	as many as
+SPHAERBGT	as a matter of fact
+SPHAERT	as a matter
+SPHARBGD	so marked
+SPHAULS	as small as
+SPHEU	{semi^}
+SPHOR	some more
+SPHR-FPLT	Mrs.{-|}
+SPHRAEUPBGS	explanation
+SPHRAOES	so please
+SPHUFP	as much
+SPHUFPS	as much as
+SPOPBD	respond
+SPOPBD/KWREPB	respondent
+SPOPBDZ	responds
+SPOPBGD	responding
+SPOPBL	responsible
+SPOPBLT	responsibility
+SPOPBS	response
+SPOPBSZ	responses
+SPORPBD	responder
+SPORPBDZ	responders
+SPRA*EUGS	inspiration
+SPRA*EULGS	inspirational
+SPRAEULGS	inspirational
+SPULT	space shuttle
+SPWADZ	as bad as
+SPWAOEULTD	entitled
+SPWAOUZ	enthuse
+SPWAUPBT	entente
+SPWERGT	integrity
+SPWERPBT	internet
+SPWEUG	as big
+SPWEUGS	as big as
+SPWHREBGT	intellect
+SPWORPBLG	entourage
+SPWRA	{intra^}
+SPWRABGT	interact
+SPWRAEUGS	integration
+SPWRAEUT	integrate
+SPWRAL	integral
+SPWRALZ	integrals
+SPWRAOEG	intrigue
+SPWREFT	interest
+SPWREUPL	interim
+SPWRO	{intro^}
+SPWRO*E	intro
+SPWROE	{intro^}
+SPWROP	entropy
+SPWRUPGS	interruption
+SPWRUPTD	interrupted
+SR*	{>}{&v}
+SR*B	{^ ^}{>}{&v}
+SR*ERL	developer
+SR*ERLZ	developers
+SR*EUL	{^ville}
+SR*FG	{^}.svg
+SR*FPLT	{&V.}
+SR*P	{&V}
+SR*PL	virtual machine
+SR*RBGS	{:stitch:V}
+SR-FPLT	{>}{&v.}
+SR-PT	vice president
+SR-RBGS	{:stitch:v}
+SR-T	have the
+SRA/HREUD	valid
+SRAEBGS	evacuation
+SRAEBGT	evacuate
+SRAEBGTS	evacuates
+SRAELGS	evaluation
+SRAELGT	evaluating
+SRAELS	as real as
+SRAELT	evaluate
+SRAELTD	evaluated
+SRAELTS	evaluates
+SRAEUR/KWREU/-BL	variable
+SRAO*EURL	environmental
+SRAOEURPLT	environment
+SRAOEURPLTS	environments
+SRE/HRO	{velo^}
+SREFR	investor
+SREFRZ	investors
+SREGT	investigate
+SREGTD	investigated
+SREPLTS	developments
+SRERGT	investigator
+SRERGTS	investigators
+SREU	have I
+SREU/TKAOE/KWRO	video
+SREU/TKAOE/KWROE	video
+SREUFRPB/WAL	virtual
+SRO*FL	evolve
+SRO/HRUPB/TAER	voluntary
+SRO/HRUPB/TAEUR/KWREU	voluntary
+SROFD	involved
+SROFG	involving
+SROFL	involve
+SROFLD	involved
+SROFLG	involving
+SROFLS	involves
+SROFPLT	involvement
+SROFPLTS	involvements
+SRU	have you
+SRUFR	have you ever
+SRULT	as a result
+ST	is it
+ST*L	{^}.stl
+ST-BG	{^istic}
+ST-T	is it the
+STA*ES	{^stasis}
+STA*EUPBLG	{^-stage}
+STA*PBD	{^stand}
+STAEB	establish
+STAEBL	establish
+STAEBLT	establishment
+STAEURBLGS	stable{,}
+STAEURPBG	staring
+STAO	is too
+STAO*EFD	standard deviation
+STAO*EPB	{^stein}
+STAO*EUFD	standard deviation
+STAOE	see it
+STAOEG	seeing it
+STAOEPLT	establishment
+STAOF	state of
+STAOFP	is too much
+STAORT	start to
+STAORTS	starts to
+STAOU/WAURD	steward
+STAOUBT	subject to
+STAOUL	actual
+STAOUPBD	stay tuned
+STAU	saw it
+STER/KWROE	{stereo^}
+STEUPLT	estimate
+STH	is this
+STH-S	{^s}{?}
+STH-T	is this the
+STHA	is that
+STHA*RT	isn't that right
+STHAEFRPB	search that
+STHAEPBS	sense that
+STHAERBG	is that correct
+STHAOE	see this
+STHAOELD	shield it
+STHAOEPB	seen this
+STHAOES	in these
+STHAOUPBD	sound that
+STHAPBD	and this
+STHAPL	system that
+STHARBG	is that correct
+STHAT	is that the
+STHAUL	is that all
+STHAUT	thought is
+STHEBGZ	aesthetics
+STHEPB	then is
+STHERG	instructing her
+STHEUPBS	in this
+STHOE	as though
+STHOEPB	shown to
+STHR	is there
+STHRAEUGS	installation
+STHRED	thread is
+STK*	{>}{&z}
+STK*EUPBGS	distinction
+STK*EUPBGT	distinct
+STK*EUPBLT	incidentally
+STK*UPB	when all is said and done
+STK-RBGZ	{^-Z}
+STKA*EU	some day
+STKABL	disable
+STKAEPBL	accidental
+STKAEPBLT	accidentally
+STKAEPBT	accident
+STKAFRT	disaster
+STKAO*EF	deceive
+STKAO*EUPBD	designed
+STKAOEF	deceive
+STKAOEFD	deceived
+STKAOEFG	deceiving
+STKAOEFR	deceiver
+STKAOEFRZ	deceivers
+STKAOEFZ	deceives
+STKAOESZ	diseases
+STKAOEUFPBS	decisiveness
+STKAOEUFRPLT	desire{.}
+STKAOEUFS	decisive
+STKAOEUPBD	designed
+STKAOEUPBZ	designs
+STKAOEURBL	desirable
+STKAOEURBLT	desirability
+STKAOEURBLZ	desirables
+STKAOEURD	desired
+STKAOEURPB	designer
+STKAOEURPBG	desiring
+STKAOEURZ	desires
+STKAOURB	distinguish
+STKARPLT	disarmament
+STKED	dead is
+STKEFRBD	deserved
+STKEFRBG	deserving
+STKEFRBLD	deservedly
+STKEFRBZ	deserves
+STKEPBGD	descending
+STKEPBL	accidental
+STKEPBLT	accidentally
+STKEPT/KWREUF	deceptive
+STKERPBD	discerned
+STKERPBG	discerning
+STKERT	desert
+STKEUPBGT	distinct
+STKEUPBLT	incidentally
+STKEUPBT	incident
+STKEUPBTS	incidents
+STKEUS	decision
+STKHRAOEUBGZ	dislikes
+STKHRAOUGS	dissolution
+STKHRAOUT	dissolute
+STKHROUPBS	disallowance
+STKO	do is
+STKOFD	dissolved
+STKOFG	dissolving
+STKOFR	discover
+STKOFRBLT	discoverability
+STKOFZ	dissolves
+STKOPB	is done
+STKORT	accident report
+STKPAERT	disparity
+STKPAEURPBLG	disparage
+STKPAEURT	disparity
+STKPAOEUFD	despised
+STKPAOEURPB	designer
+STKPAOEUZ	despise
+STKPERPBS	dispensers
+STKPEUGS	decision
+STKPHAOERPB	misdemeanor
+STKPHAOERPBZ	misdemeanors
+STKPHEUGS	dismissing
+STKPHREUPB	discipline
+STKPO*RT	forth and
+STKPOEFG	disposing
+STKPOEUPBGT	disappointing
+STKPOEUPBTD	disappointed
+STKPRAEUGS	desperation
+STKPRAEULT	desperately
+STKPRAEUT	desperate
+STKPRALT	desperately
+STKPRAT	desperate
+STKPROEPL	syndrome
+STKPROEU	destroy
+STKPW*	{>}{&z}
+STKPW*B	{^ ^}{>}{&z}
+STKPW*FPLT	{&Z.}
+STKPW*LGTS	{&Ζ}
+STKPW*P	{&Z}
+STKPW*RBGS	{:stitch:Z}
+STKPW-FPLT	{>}{&z.}
+STKPW-G	is going
+STKPW-LGTS	{&ζ}
+STKPW-RBGS	{:stitch:z}
+STKPWAEUGS	{^ization}
+STKPWAO*D	so far, so good
+STKPWAOD	as good
+STKPWAODZ	as good as
+STKPWAOEUSZ	disguises
+STKPWHRAEU	display
+STKPWOET	get so
+STKPWOEUT	{^zoite}
+STKPWRAOE	disagree
+STKPWRAOEG	disagreeing
+STKR-T	school district
+STKRAEUF	administrative
+STKRAEUG	administrating
+STKRAEUGS	administration
+STKRAEUR	administrator
+STKRAEUT	demonstrate
+STKRAOEG	disagreeing
+STKRAOEUB	describe
+STKRAOEUB/-BL	describable
+STKRAOEUBD	described
+STKRAOEUBG	describing
+STKRAOEUBL	describable
+STKRAOEUBZ	describes
+STKRAOEURB	describer
+STKRAOEURPB	designer
+STKREFG	distressing
+STKREUBGT	district
+STKREUBT	distribute
+STKREUPGS	description
+STKREUPGSZ	descriptions
+STKROEU	destroy
+STKROEUD	destroyed
+STKROEUG	destroying
+STKROEUT	destroy the
+STKROEUZ	destroys
+STKRUBGT	destruct
+STKRUF	destructive
+STKRUGS	destruction
+STKUPB	when it's all said and done
+STKURPBLG	discourage
+STKWERS	adverse
+STKWEURBL	distinguishable
+STKWORGS	distortion
+STKWROUFT	just to
+STO	is to
+STO*EUL	{stylo^}
+STO*PB	{^ston}
+STOB	is to be
+STOEFPB	seven to
+STOEPBT	sent to
+STOERPB	state's attorney
+STOEUR	{stereo^}
+STOPBT	is tonight
+STOT	is to the
+STP-R	is for
+STPA*FRT	so far as to
+STPA*FT	so fast
+STPA*R	so far
+STPA*RS	so far as
+STPA*RZ	so far as
+STPAFT	as fast
+STPAFTS	as fast as
+STPARS	as far as
+STPARZ	as far as
+STPEBGT	side effect
+STPEU	fantasy
+STPEUBGS	science fiction
+STPH	is in
+STPH*EUPB	intestine
+STPH*EUPBGT	instinct
+STPH*FPL	{;}
+STPH*FPLT	{;}
+STPH*FPLTS	{^)}
+STPH-FPLT	{:}
+STPH-FPLTS	{(^}
+STPH-FRTS	isn't it fair to say
+STPH-S	{^s}{?}
+STPH-T	is in the
+STPH-TS	notice is
+STPHA*EUPBS	instantaneous
+STPHABGT	isn't that correct
+STPHAERBGT	as a matter of fact
+STPHAEUPBLS	instantaneously
+STPHAEUPBS	instantaneous
+STPHAO*ERS	as near as
+STPHAO*EUF	incisive
+STPHAOERPBS	as near as
+STPHAOPBS	as soon as
+STPHAORBGT	stock market
+STPHAOUG	institution
+STPHAOUGS	institution
+STPHAOUTS	institutes
+STPHAPBLT	instantly
+STPHAU	isn't that true
+STPHAULD	installed
+STPHAULGS	installation
+STPHAUPBS	nonsense
+STPHAUPLT	installment
+STPHAUPLTS	installments
+STPHEBGZ	anesthetics
+STPHEFD	instead of
+STPHEPBT	internet
+STPHERPBL	internal
+STPHERPBT	uncertainty
+STPHEUPBL	incidental
+STPHEUPBLT	incidentally
+STPHEUPBT	incident
+STPHO	is no
+STPHO*F	and so on and so forth
+STPHO*FR	and so on and so forth
+STPHO*RT	and so forth
+STPHOEPBS	also known as
+STPHOERDZ	in other words
+STPHOERPBS	in accordance with
+STPHOF	and so forth
+STPHOFR	and so forth and so on
+STPHOP	as soon as possible
+STPHORPBS	in accordance with
+STPHOT	is not
+STPHRAEPB	center lane
+STPHRAEUBL	available in
+STPHRAEUGS	installation
+STPHRAOUGS	institution
+STPHREFPLT	investment in
+STPHUFPS	inasmuch as
+STPHURGT	insurance agent
+STPO*EGD	exposed to
+STPO*FR	and so on and so forth
+STPO*RT	so forth
+STPOEFD	supposed to
+STPOLS	as follows
+STPOR	is for
+STPRAOES	as free as
+STPRERBS	as fresh as
+STPROPBT	in front
+STPUBG	as fuck
+STPUS	esophagus
+STPUSZ	esophaguses
+STR*EU	industry
+STR*EUBGS	restriction
+STR*EUL	industrial
+STR-FT	center of the
+STRA*EUPBS	extraneous
+STRAEBLT	establishment
+STRAEUR	administrator
+STRAOEUPBG	strange to
+STRAOPBLG	strategy to
+STRAOUL	value to
+STRAOUPLT	instrument
+STRAUPBT	restaurant
+STRAUPBTS	restaurants
+STREU	industry
+STREUBGS	restriction
+STREUBT	distribute
+STREUGS	transition
+STRO	have to
+STROEU	destroy
+STROEUD	destroyed
+STROPBGS	as strong as
+STRUBG/KHURL	structural
+STRUBGT/TRAL	structural
+STRUPLT	instrument
+STRURBGT	instructor
+STWAOEL	steering wheel
+STWART	start with
+SUB	{sub^}
+SUBS/TAPB/-RBL	substantial
+SUBS/TAPB/SHAL	substantial
+SUFPS	such as
+SUR	{sur^}
+SUR/SRAOEUF/O*R	survivor
+SURBL	as usual
+SUS/TAEUPB/-BL	sustainable
+SW*EBL	as well be
+SW*EL	as well
+SW*ELS	as well as
+SW*FG	{^}.svg
+SW-BS	{^...}
+SWAOL	swimming pool
+SWARPBT	search warrant
+SWAURPBT	search warrant
+SWH	is when
+SWHA	is what
+SWHAE	what she
+SWHAPS	what happens is
+SWORLD	world is
+T*	{>}{&t}
+T*B	{^ ^}{>}{&t}
+T*EL	{tele^}
+T*ER	{tera^}
+T*ERP	interpreter
+T*ERPT	interpreter
+T*EUL	{~|'^}til
+T*EUPB	it in
+T*FPLT	{&T.}
+T*GT	{^}.txt
+T*LGTS	{&Τ}
+T*P	{&T}
+T*RBGS	{:stitch:T}
+T-B	it be
+T-BG	it can
+T-BGT	it cannot
+T-F	of it
+T-FPLT	{>}{&t.}
+T-L	it will
+T-LGTS	{&τ}
+T-PBL	continual
+T-PBS	continuous
+T-PBT	continuity
+T-RBGS	{:stitch:t}
+T-S	it is
+TA*	at a
+TA*EFTD	activated
+TA*EUS	it's a
+TA*PB	at an
+TAEFL	actively
+TAEFT	activity
+TAEPBL	continually
+TAERPB	{^itarian}
+TAEUBGT	take the
+TAEUPLT	entertainment
+TAEUS	it's a
+TAO*EUZ	{^atize}
+TAOBLT	ability to
+TAOERLT	materiality
+TAOERLZ	materials
+TAOEUBL	able to
+TAOEUF	type of
+TAOFP	too much
+TAOFPB	too often
+TAOFR	too far
+TAOGD	too good
+TAOLT	too late
+TAOPBG	too long
+TAOPL	too many
+TAORPBLG	too large
+TAOUD	{^itude}
+TAOUPBT	opportunity
+TAOUPBTS	opportunities
+TAOUT	to the
+TE	at the
+TE/HRE	{tele^}
+TE/TRA	{tetra^}
+TEBG/TPHO/HRO/SKWREU	technology
+TEFRG	everything it
+TELGTS	{&η}
+TER/KWRA/PWAO*EUT	terabyte
+TERP	interpret
+TERPBT	eternity
+TERPD	interpreted
+TERPG	interpreting
+TERPGS	interpretation
+TERPZ	interprets
+TES/TEU/PHOE/TPHEU	testimony
+TEU	{^ity}
+TEU/TPEU	{^ify}
+TEUF	{^tive}
+TEUFT	{^tivity}
+TEUS	{~|'^}tis
+TH*	{>}{&th}
+TH*BGT	this can't
+TH*EBGT	they can't
+TH*LGTS	{&ϴ}
+TH*P	{&Th}
+TH-B	this be
+TH-BG	this can
+TH-BGD	this could
+TH-BGT	this cannot
+TH-F	of this
+TH-FRPB	this afternoon
+TH-FS	this was
+TH-L	this will
+TH-LD	this would
+TH-LGTS	{&θ}
+TH-PBT	than the
+TH-RP	this were
+TH-S	this is
+TH-T	this the
+TH-TS	this is the
+THA*	that a
+THA*P	that happen
+THA*PD	that happened
+THA*PZ	that happens
+THAB	that be
+THAD	that would
+THAE	that he
+THAEFRG	everything that
+THAEPL	that many
+THAEU	that I
+THAEUFS	that I was
+THAEUPBD	behind that
+THAEUPBGS	things that
+THAFP	that much
+THAFS	that was
+THAFZ	that fast
+THAL	that will
+THALD	that would
+THAOERS	these are
+THAOPB	on that
+THAOS	has to
+THAP	that happen
+THAPBT	than the
+THAPD	that happened
+THAPLT	that time
+THAPZ	that happens
+THAR	that are
+THARP	that were
+THAS	that is
+THAT	that the
+THAUBG	thank you
+THAZ	that has
+THEBGD	they could
+THEBGT	they can't
+THEBL	they believe
+THEBLD	they believed
+THEBLGT	they cannot
+THEF	they have
+THEFR	they ever
+THEL	they will
+THEPBT	then the
+THEPT	they want
+THEPTD	they wanted
+THER	they are
+THER/PHOE	{thermo^}
+THERBG	they recollect
+THERBGD	they recollected
+THERL	they recall
+THERLD	they recalled
+THEUBT	think about
+THEUF	think of
+THEUFT	think of the
+THOEPL	them to
+THOEUPBG	thing to
+THOEUPBGS	things to
+THOEUPBGTS	things to the
+THOEURPL	{thermo^}
+THOPB	on this
+THOR/KWRO	thorough
+THR*RPBT	there aren't
+THR-BG	there can
+THR-D	there had
+THR-FS	there was
+THR-L	there will
+THR-LD	there would
+THR-PL	there may
+THR-R	there are
+THR-RLT	there are a lot
+THR-RP	there were
+THR-RPBT	there aren't
+THR-S	there is
+THR-Z	there has
+THRAOBG	take a look
+THRAOED	3D
+THRAOEFT	at least
+THRAOEUDZ	utilized
+THRAOEUFBL	utilizable
+THRAOEUGZ	utilizing
+THRAOEUSZ	utilizes
+THRAOEUZ	utilize
+THRAOUS	to lose
+THRAURPB	return that
+THREPBG	at length
+THREUPBGS	things are
+THROEFLT	a lot of this
+THROEFR	over there
+THROPL/PWO	{thrombo^}
+THRUT	through the
+TK*	{>}{&d}
+TK*B	{^ ^}{>}{&d}
+TK*EPB	{^den}
+TK*ERG	{^}°{^}
+TK*EUZ	{dys^}
+TK*FPLT	{&D.}
+TK*LGTS	{&Δ}
+TK*P	{&D}
+TK*RBGS	{:stitch:D}
+TK-FPLT	{>}{&d.}
+TK-LGTS	{&δ}
+TK-RBGS	{:stitch:d}
+TK-T	did the
+TKA*	did a
+TKAEUBGS	education
+TKAEUBGT	educate
+TKAEUGS	{^dation}
+TKAOE	{de^}
+TKAOE/KA	{deca^}
+TKAOE/OE/TKOR/KWRAOEUZ	deodorize
+TKAOE/PEPBD	depend
+TKAOE/PHO	demo
+TKAOE/PRAOERB	depreciate
+TKAOE/SEU	{deci^}
+TKAOE/TPEPBS	defense
+TKAOE/TPER	defer
+TKAOES/KRAOEUB	describe
+TKAOEU	{di^}
+TKAOEU/KWRA	{dia^}
+TKAOEU/SRERS	diverse
+TKAPBD	and did
+TKE	{de^}
+TKE/HRE/TKPWAEUT	delegate
+TKE/KA	{deca^}
+TKE/KRE/-PLT	decrement
+TKE/PHO	demo
+TKE/PHOE	demo
+TKE/SEPB/SEU	decency
+TKE/SEU	{deci^}
+TKEBG/RE/-PLT	decrement
+TKER/PHA	{derma^}
+TKERG	{^}°
+TKERPL/TO/HRO/SKWREUBG	dermatologic
+TKEU	{di^}
+TKEU/KWRA	{dia^}
+TKEU/KWRA/PWAOE/TEUBG	diabetic
+TKEU/KWRA/TKPWRA/PHA/TEUBG	diagrammatic
+TKEU/PHROE/PHA	diploma
+TKEUGS	{^dition}
+TKEUS	{dis^}
+TKHAOPB	done that
+TKHAOS	does that
+TKHE	they did
+TKHOE	they do
+TKHOPB	done this
+TKHOU	how do
+TKHOUS	how does
+TKHRERPBG	deep learning
+TKO*EULT	Δ{^}
+TKO*T	do the
+TKOB	do be
+TKOE/PHES/TEU/KAEUT	domesticate
+TKOERBS	{^adocious}
+TKOEU	do I
+TKOEUB	date of birth
+TKOU	do you
+TKOUPBT	down the
+TKPHEU	{demi^}
+TKPHEURL	admiral
+TKPHO	{demo^}
+TKPW*	{>}{&g}
+TKPW*B	{^ ^}{>}{&g}
+TKPW*EUG	{giga^}
+TKPW*FPLT	{&G.}
+TKPW*LGTS	{&Γ}
+TKPW*P	{&G}
+TKPW*PS	global positioning system
+TKPW*RBGS	{:stitch:G}
+TKPW-D	good day
+TKPW-FPLT	{>}{&g.}
+TKPW-LGTS	{&γ}
+TKPW-RBGS	{:stitch:g}
+TKPW-T	go the
+TKPWAEFPB	good afternoon
+TKPWAEPB	again
+TKPWAFPL	{^gasm}
+TKPWAOEFPB	good evening
+TKPWAOEFPBG	good evening
+TKPWAOFPBG	good evening
+TKPWAOPBLG	good job
+TKPWAOPBT	good night
+TKPWAOPL	good morning
+TKPWAOUT	ambiguity
+TKPWEPBS	against
+TKPWEU/TKPWA	{giga^}
+TKPWEURPBZ	beginners
+TKPWHRAEUBGSZ	congratulations
+TKPWHRAEUGS	congratulations
+TKPWHREURB	english
+TKPWHROG	git log
+TKPWHRUBG	good luck
+TKPWO/SRERPB/-PLT	government
+TKPWOEPBT	don't go
+TKPWOPBD	double bond
+TKPWOPBDZ	double bonds
+TKPWORPBG	good morning
+TKPWORPL	good morning
+TKPWORPLG	good morning
+TKPWR-LT	green light
+TKPWRAEF	{^graphy}
+TKPWRAEL	great deal
+TKPWRAEPL	great many
+TKPWRAFR	{^grapher}
+TKPWRAO*ERPBG	engineering
+TKPWRAOEL	great deal
+TKPWRAOELG	greater than or equal to
+TKPWRAOEPBTS	ingredients
+TKPWRAOEPLT	agreement
+TKPWRAOL	graduate school
+TKPWRAOUFP	group of
+TKPWRAT	congratulate
+TKPWUF	good enough
+TKR-FPLT	Dr.{-|}
+TKR-LS	driver's license
+TKRA*UPB	{^drawn}
+TKRAUFS	doctor's office
+TKROEPL	{^drome}
+TKROEUPB	hydrogen
+TKU	did you
+TKWAEL	individually
+TKWAL	individual
+TKWALZ	individuals
+TKWOER	don't worry
+TKWOERB	don't worry about
+TKWOERBT	don't worry about it
+TO*P	{^top}
+TO*UPB	{^town}
+TO/PO	{topo^}
+TOB	to be
+TOBL	to believe
+TOBT	to be the
+TOD	{^ed} to
+TOEFRG	everything to
+TOEFRPB	everyone to
+TOER	{^tory}
+TOERL	{^torial}
+TOF	to have
+TOFP	top of
+TOFPT	top of the
+TOPT	to want
+TOR/KWREU	{^tory}
+TOT	to the
+TOU	to you
+TOUP	up to
+TP*	{>}{&f}
+TP*B	{^ ^}{>}{&f}
+TP*EU/HRO/SO/TP*EU	philosophy
+TP*EU/SEU/KAL	physical
+TP*FPLT	{&F.}
+TP*LGTS	{&Φ}
+TP*P	{&F}
+TP*RBGS	{:stitch:F}
+TP*U	phở
+TP-BG	{!}
+TP-FPLT	{>}{&f.}
+TP-LGTS	{&φ}
+TP-PL	{.}
+TP-PLG	{>}ffmpeg
+TP-RBGS	{:stitch:f}
+TP-RT	for the
+TP-T	if the
+TPAEUBGS	{^ification}
+TPAOEFPB	even if
+TPAOEU	{^ify}
+TPAOEUBLT	{^fiability}
+TPAOEUPL	if I'm
+TPAURT	for the
+TPEBGTD	effected
+TPEBGTS	effects
+TPEF	effective
+TPEFL	effectively
+TPEFPBS	effectiveness
+TPEPL/TO	{femto^}
+TPEPL/TOE	{femto^}
+TPER/KWROE	{ferro^}
+TPERD	for the record
+TPEU	if I
+TPEURBLT	efficiently
+TPEURBLZ	officials
+TPEURBT	efficient
+TPH*	{>}{&n}
+TPH*B	{^ ^}{>}{&n}
+TPH*ET	{^}.net
+TPH*EUBGS	any objection
+TPH*EUPL	any more
+TPH*FPLT	{&N.}
+TPH*LGTS	{&Ν}
+TPH*P	{&N}
+TPH*RB	–
+TPH*RBGS	{:stitch:N}
+TPH-BD	no big deal
+TPH-FBG	{!}{?}
+TPH-FLG	enveloping
+TPH-FLZ	envelopes
+TPH-FPL	{>}nvm
+TPH-FPLT	{>}{&n.}
+TPH-FRB	inb4
+TPH-FT	in fact
+TPH-LGTS	{&ν}
+TPH-PBLT	innocently
+TPH-PBS	innocence
+TPH-PBT	innocent
+TPH-RB	{^}–{^}
+TPH-RBGS	{:stitch:n}
+TPH-RGZ	energies
+TPH-T	in the
+TPHA	in a
+TPHA*E	any way
+TPHA*EPLD	enameled
+TPHA*EPLG	enameling
+TPHA*EUBL	unable
+TPHA*EUFT	{^inative}
+TPHA*EUGS	{^ination}
+TPHA*PB	in an
+TPHA*UPB	{non-^}
+TPHA/TPHOE	{nano^}
+TPHAERT	no matter
+TPHAEU/PWOR/HREU	neighborly
+TPHAEUBL	enable
+TPHAEUBLD	enabled
+TPHAEUPT	international airport
+TPHAF	and a half
+TPHALGTS	{&∇}
+TPHALGZ	analogies
+TPHAOE/KWROE	{neo^}
+TPHAOEBDZ	needs to be
+TPHAOEFPB	even in
+TPHAOT	into the
+TPHAOU/PHOE	{pneumo^}
+TPHAOUPBD	found that
+TPHAOUPL	{pneumo^}
+TPHAOUR	{neuro^}
+TPHAOUR/KWRO	{neuro^}
+TPHAOUR/KWROE	{neuro^}
+TPHE/KRO	{necro^}
+TPHE/KROE	{necro^}
+TPHEBG/ROE	{necro^}
+TPHEFBLT	inevitability
+TPHEFRBGT	innervating
+TPHEFRG	everything in
+TPHEFRGT	everything in the
+TPHEFRPB	everyone in
+TPHEFRPLS	in terms of
+TPHEFRPLZ	in terms of
+TPHEPL	in them
+TPHERBG	{necro^}
+TPHERPBL	internal
+TPHERPLS	in terms
+TPHERPLZ	in terms
+TPHERT	inert
+TPHEUF	any of
+TPHEUFBGT	any fact
+TPHEUFR	any further
+TPHEUPBLG	any knowledge
+TPHEUPBLS	anyone else
+TPHEUPLT	any time
+TPHEURBL	initial
+TPHEURBLD	initialed
+TPHEURBLG	initialing
+TPHEURBLZ	initials
+TPHEURLS	anywhere else
+TPHO*ERT	{~|'^}'nother
+TPHO*ET	know the
+TPHO*EU	{neo^}
+TPHO*RT/W*EFT	northwest
+TPHOEBT	know about
+TPHOEFP	no such
+TPHOEPBT	meant to
+TPHOERPLS	enormous
+TPHOEUPB	no one
+TPHOEUPBD	no wonder
+TPHOEUPL	no more
+TPHOEUPLGS	noise pollution
+TPHOFBG	no, of course
+TPHOPB	{non^}
+TPHORD	in order
+TPHORDZ	in other words
+TPHORPBD	on the other hand
+TPHORPGS	incorporation
+TPHORPGT	incorporating
+TPHORPLD	informed
+TPHORPT	incorporate
+TPHORPTD	incorporated
+TPHORPTS	incorporates
+TPHORT	nor the
+TPHORTD	in order to
+TPHOUF	now have
+TPHOUFP	no such
+TPHOUFPLT	announcement
+TPHOUFRP	much for
+TPHOUPBD	found this
+TPHOUS	now is
+TPHOUT	now the
+TPHR*EBGS	{^flection}
+TPHR*URB	flourish
+TPHR-PT	in respect
+TPHRA*T	{^}♭
+TPHRAOUPBL	influential
+TPHRAOUR	{fluoro^}
+TPHRARD	in regard
+TPHREBGT	reflect
+TPHREFRPBS	in reference
+TPHRO*	n-key rollover
+TPHRO*PBT	front of
+TPHRO*RPBG	any longer
+TPHROFPBT	in front of
+TPHROPBT	in front
+TPHRORPBG	no longer
+TPHROUP	follow up
+TPO*/TPHO	{phono^}
+TPO*E/TOE/KO*/PEU	photocopy
+TPO*E/TPHOE	{phono^}
+TPO*ELD	{^fold}
+TPO*FR	for ever
+TPO*RD	{^ford}
+TPO*RPL	{^form}
+TPO*S/TPO*	{phospho^}
+TPOERBGS	for example
+TPOR	{for^}
+TPORG	for how long
+TPR*BGT	{^}\}
+TPR-BGT	\{{^}
+TPR-PLT	from the
+TPR-T	from the
+TPRA*EU	for a
+TPRAO*E	{^-free}
+TPRAO*UT	{^fruit}
+TPRAOEPL	free time
+TPRAOEPLT	free time
+TPRAOEUT/KWREPB	frighten
+TPRAPL	free body diagram
+TPRAPLS	free body diagrams
+TPREUPLT	from time to time
+TPROEPB	prone to
+TPROEPLT	from moment to moment
+TPROF	front of
+TPROPLT	from the
+TPRU	from you
+TPRUPBLG	federal judge
+TPRUPBS	for once
+TPRURP	for all intents and purposes
+TPRURPS	for all intents and purposes
+TPU	if you
+TPUBG	if you can
+TPUD/KWREU/TKUD	fuddy dud
+TPUFL	full of
+TPUFS	all of a sudden
+TPURP	for all intents and purposes
+TPURPS	for all intents and purposes
+TPWAUBG	talk about
+TPWH-PB	been in
+TPWHREF	believe in
+TPWOPB	been to
+TPWREU	bring it
+TR*EUBGZ	electrics
+TR*PL	{^™}
+TR-BTD	attributed
+TR-D	interested
+TR-S	interests
+TRA/TKEUGS/KWRAL	traditional
+TRAEPBG	{^}‽{-|}
+TRAOEU	{tri^}
+TRAPBG	{^}‽{-|}
+TRAPBS	{trans^}
+TREBGT	architect
+TRERT	{tetra^}
+TRO*PBG	electronic
+TRO*PBGZ	electronics
+TRO*PBZ	electrons
+TROUBGT	introductory
+TROUG	introducing
+TROUPBD	round it
+TROUR	introducer
+TROURPBS	returns to
+TROUZ	introduces
+TUP	it up
+TW*EUBGTS	{~|'^}twixt
+TWAEL	intellectually
+TWAEUL	actually
+TWAL	intellectual
+TWALZ	intellectuals
+TWAOEPBT	between the
+TWAOEPL	between me
+TWAOPBT	want to
+TWAOPBTD	wanted to
+TWAOUF	intuitive
+TWAOUFL	intuitively
+TWAOUPBT	want to
+TWAOUT	intuit
+TWAUL	actual
+TWAULT	actuality
+TWEUPT	at which point
+TWOD	{~|'^}twould
+TWUPB	at one
+TWUPBD	on the one hand
+TWUPBS	at once
+UFPLT	{>}{&u.}
+UL/TRA	{ultra^}
+ULGTS	{&υ}
+UP/*ER	upper
+UPB	{un^}
+UPB/AOURB/WAL	unusual
+UPB/TKER	{under^}
+UPB/TKER/STAPBD	understand
+UPB/TPOR/KHAOU/TPHAT	unfortunate
+UPT	up to
+URBGS	{:stitch:u}
+URLT	{ultra^}
+URPBD	{under^}
+W*	{>}{&w}
+W*B	{^ ^}{>}{&w}
+W*EPL	with 'em
+W*FPLT	{&W.}
+W*P	{&W}
+W*RBGS	{:stitch:W}
+W-BG	{>}wc
+W-FPLT	{>}{&w.}
+W-FRS	where was
+W-FT	{>}wtf
+W-PL	{>}wpm
+W-RBG	where can
+W-RBGD	where could
+W-RBGS	{:stitch:w}
+W-RD	where had
+W-RL	where will
+W-RP	where were
+W-RS	where is
+W-RT	where the
+W-T	with the
+WA*EF	wave
+WA*EU	{^way}
+WA*EUR	{^ware}
+WA*EUS	was a
+WAEUGS	{^uation}
+WAFPBLT	was not
+WAL	{^ual}
+WAO*D	{^wood}
+WAPBS	{^uance}
+WEFR	everywhere
+WEUS	which is
+WH*	{>}{&wh}
+WH-BG	when can
+WH-D	when had
+WH-L	when will
+WH-LD	when would
+WH-R	when are
+WH-S	when is
+WH-T	when the
+WHA*	what a
+WHA*BG	what can
+WHA*TS	what's the
+WHA*UR	what you're
+WHABGD	what could
+WHABT	what about the
+WHAD	what had
+WHAE	what he
+WHAELS	what else
+WHAEU	what I
+WHAFBG	what the fuck
+WHAFL	what feel
+WHAFLT	what felt
+WHAFLZ	what feels
+WHAFS	what was
+WHALD	what would
+WHALT	what the hell
+WHAOEULT	while the
+WHAPD	what happened
+WHAPLT	what time
+WHAPS	what happens
+WHAPT	what part
+WHAR	what are
+WHARB	what shall
+WHARP	what were
+WHAS	what is
+WHAT	what the
+WHAU	what you
+WHAUFBG	what the actual fuck
+WHAUR	what you are
+WHAZ	what has
+WHEU	when I
+WHEUS/-L	whistle
+WHOBS	who said
+WHOBSZ	who says
+WHOBZ	who say
+WHOD	who had
+WHOFBG	who the fuck
+WHOFS	who was
+WHOL	who will
+WHOPBG	who think
+WHOPBGZ	who thinks
+WHOPT	who want
+WHOPTD	who wanted
+WHOPTS	who wants
+WHOS	who is
+WHOT	who the
+WHOUL	how would
+WHRAR	what are you
+WHU	when you
+WHUR	when you're
+WO*RBG	{^work}
+WO*RLD	{^world}
+WO*RPL	one more
+WO*RPLT	one more time
+WOPBD/*ER	wonder
+WORPLT	one more time
+WR*	{>}{&u}
+WR*P	{&U}
+WR*PT	with respect to the
+WR-BG	where can
+WR-FBG	where the fuck
+WR-P	with respect
+WR-PT	with respect to
+WR-R	where are
+WR-T	were the
+WRARD	with regard
+WRART	with regard to
+WRARTD	with regard to
+WRARTSDZ	with regards to
+WRERS	reverse
+WRU	were you
+WU	with you
+WUBD	would be
+WUFPB	one of
+WUFPBT	one of the
+WUR	with your
+WUTD	would the

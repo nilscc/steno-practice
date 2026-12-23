@@ -393,6 +393,7 @@ __TOUCH_HTML__</template>
 
 <script id="data" type="application/json">__DATA__</script>
 <script id="words" type="text/plain">__WORDS__</script>
+<script id="partials" type="text/plain">__PARTS__</script>
 <script id="touchdata" type="application/json">__TOUCH_DATA__</script>
 <script id="briefs" type="application/json">__BRIEFS__</script>
 <script>
@@ -488,17 +489,18 @@ const kbHTML=(on,extra=[],idle)=>`<div class="kb${idle?' idle':''}">${KB.map(([i
 function showStroke(st,force){
   const parts=(st||'').split('/').filter(Boolean);
   $('#kb').className='kbs'+(parts.length>1?' multi':'');
+  const known=parts.length>1&&(U.on||!!stageMap());
   $('#kb').innerHTML=(parts.length?parts:['']).map((p,k)=>{
-    // With strokes from the Uni only the keyboard of the current stroke is lit. Typed text does not tell which stroke is next.
-    const idle=U.on&&parts.length>1&&k!==R.pos;
+    // Only the keyboard of the current stroke is lit, if that is known: from the Uni, or from the text written so far.
+    const idle=known&&k!==R.pos;
     return kbHTML(p&&!idle?parse(p):new Set(),U.on&&!idle&&R.tip&&k===R.tip.pos?R.tip.extra:[],idle);
   }).join('');
-  $('#stroke').innerHTML=parts.map((p,k)=>U.on&&parts.length>1&&k!==R.pos?`<i>${esc(p)}</i>`:esc(p)).join('/');showHeld();
+  $('#stroke').innerHTML=parts.map((p,k)=>known&&k!==R.pos?`<i>${esc(p)}</i>`:esc(p)).join('/');showHeld();
   const mode=S.settings.hint;const vis=force||mode==='always';rawMsg();
   $('#kbwrap').classList.toggle('hidden-hint',!vis);
-  $('#hintnote').textContent=vis?'Press the highlighted keys together, then release. Words with several strokes show one keyboard per stroke'+(U.on?', and only the current one lights up':'')+'. Misstroked? '+(U.on?'Just write it again, or undo with an asterisk first.':'An asterisk alone undoes it.'):(mode==='off'?'Hints are off. Change it in the hint menu.':'The hint shows after a miss.');
+  $('#hintnote').textContent=vis?'Press the highlighted keys together, then release. Words with several strokes show one keyboard per stroke'+(known?', and only the current one lights up':'')+'. Misstroked? '+(U.on?'Just write it again, or undo with an asterisk first.':'An asterisk alone undoes it.'):(mode==='off'?'Hints are off. Change it in the hint menu.':'The hint shows after a miss.');
 }
-let R={words:[],res:[],miss:new Set()};
+__FOLLOW_JS__let R={words:[],res:[],miss:new Set()};
 // ---------- raw strokes from the Uni (Javelin console over WebHID) ----------
 // Javelin prints "EV e: p\no: <stroke>\nu: <undo count>\nd: <dictionary>\nt: <translation>\n\n" for every stroke
 // once "enable_events paper_tape" is sent. Older firmware sends the same fields as JSON.
@@ -1137,7 +1139,20 @@ function addTape(w,outline,ok){
 }
 let badT=null,lastBad='';
 function logIn(v,cls){if(!v)return;const el=$('#tape');const d=document.createElement('div');d.className=cls;d.textContent=(cls==='bad'?'✗ ':'… ')+v;el.appendChild(d);el.scrollTop=el.scrollHeight}
-function advance(ok){clearTimeout(badT);clearTimeout(missT);lastBad='';R.badVal=null;R.pos=0;R.bad=R.tip=null;R.undid=false;
+// The stages of the current word for typed text (follow.js)
+function stageMap(){
+  const k=R.i+' '+R.st[R.i];
+  if(R.stK!==k){R.stK=k;R.stM=R.i<R.words.length&&R.st[R.i]?stages(R.st[R.i],R.words[R.i]):null}
+  return R.stM;
+}
+let posT=null;
+// The engine rewrites text letter by letter, so wait until it rests. Text that fits no stage leaves the stroke as it was.
+function followTyped(v){
+  clearTimeout(posT);const m=!U.on&&stageMap(),n=m?m.get(v):undefined;
+  if(n!==undefined&&n!==R.pos){const i=R.i;posT=setTimeout(()=>{if(R.i===i&&!R.done&&!U.on){R.pos=n;showStroke(R.st[i],R.shown)}},40)}
+  return n>0;
+}
+function advance(ok){clearTimeout(badT);clearTimeout(missT);clearTimeout(posT);lastBad='';R.badVal=null;R.pos=0;R.bad=R.tip=null;R.undid=false;
   const w=R.words[R.i];R.res=R.res||[];R.res[R.i]=ok&&!R.miss.has(R.i);
   const ws=S.words[w]||(S.words[w]={n:0,m:0});ws.n++;if(R.miss.has(R.i))ws.m++;if(R.st[R.i])ws.s=R.st[R.i];
   if(ok)R.chars+=w.length+1;
@@ -1166,9 +1181,10 @@ $('#typed').addEventListener('input',e=>{
   R.badVal=null;
   const N=x=>x.replace(/\s+/g,' ').toLowerCase();const v=N(el.value.trim());const w=N(R.words[R.i]);
   clearTimeout(missT);
-  if(!v){el.className='';return}
   if(v===w){advance(true);return}
-  if(w.startsWith(v)){el.className='good';logIn(el.value.trim(),'tpart');return}
+  const stage=followTyped(v);
+  if(!v){el.className='';return}
+  if(stage||w.startsWith(v)){el.className='good';logIn(el.value.trim(),'tpart');return}
   // Not matching right now. Multi-stroke words can pass through this state for a moment
   // (the engine rewrites an earlier stroke), so only call it a miss if it stays wrong.
   R.badVal=el.value;el.className='';

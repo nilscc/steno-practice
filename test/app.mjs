@@ -116,6 +116,20 @@ await p.fill('#ftext','');await p.type('#ftext','The information about the water
 console.log((await T('#flist')).replace(/\s+/g,' '));
 // typed drill still works
 await p.click('nav a[data-v=practice]');await p.click('[data-l=lw5-5-cvc]');const w=(await cur()).w;await p.type('#typed',w);ok('typed drill',(await cur()).p.startsWith('1/'));await p.click('#close');
+// typed text alone: the stroke is told from what an unfinished outline writes
+{const eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y),stg=(o,w)=>p.evaluate(([o,w])=>{const m=stages(o,w);return m&&[...m]},[o,w]);
+ok('first stroke',eq(await stg('KOT/TER','cotter'),[['',0],['cot',1]]));ok('prefix and stroke without entry',eq(await stg('A/TPHAL/TKPWULS','analgous'),[['',0],['a',1],['atphal',2]]));
+ok('ending changes the spelling',(await stg('RUPB/-G/KAT','x')).some(x=>x[0]==='running'&&x[1]===2));ok('stage that writes the word is unclear',await stg('SRAEUR/KWREU','vary')===null);
+const lit2=()=>p.evaluate(()=>[...document.querySelectorAll('#kb .kb')].map(b=>b.querySelectorAll('.k.on').length?1:0).join(''));
+let w;for(const l of await p.evaluate(()=>[...document.querySelectorAll('[data-l]')].map(e=>e.dataset.l))){await p.evaluate(l=>pick(l),l);await p.waitForTimeout(70);
+  for(let i=0;i<40;i++){const z=await cur();if(!z.o||z.w.startsWith('Done'))break;const m=z.o.split('/').length===2&&await stg(z.o,z.w);if(m&&!z.w.toLowerCase().startsWith(m[1][0])){w={...z,t:m[1][0]};break}await p.fill('#typed',z.w)}
+  if(w)break;await p.click('#close')}
+console.log(w);ok('typed: first keyboard lit',await lit2()==='10');const miss=(await cur()).a;
+await p.type('#typed',w.t);await p.waitForTimeout(80);ok('typed: then the second',await lit2()==='01');
+await p.waitForTimeout(500);ok('unfinished outline is no miss',await p.evaluate(()=>document.querySelector('#typed').className)==='good');
+await p.fill('#typed',w.t+' zzz');await p.waitForTimeout(80);ok('stays after a wrong stroke',await lit2()==='01');
+await p.fill('#typed','');await p.waitForTimeout(80);ok('back to the first after undoing it',await lit2()==='10');
+await p.fill('#typed',w.t);await p.waitForTimeout(80);await p.fill('#typed',w.w);ok('word accepted',(await cur()).w!==w.w||(await cur()).p.split('/')[0]!==w.p.split('/')[0]);await p.click('#close')}
 // touch drills with the Uni: its strokes count, its text does not press keys
 await p.click('#uni');await p.waitForTimeout(200);await p.evaluate(()=>location.hash='touch');await p.waitForTimeout(100);
 const tch=()=>p.evaluate(()=>{const r=document.querySelector('#touch').shadowRoot,S=JSON.parse(localStorage.getItem('steno-practice-v1')),w=r.getElementById('word').textContent;return{n:S.touch?.dn||0,ok:S.touch?.dok||0,on:r.querySelectorAll('.key.on').length,st:JSON.parse(document.querySelector('#touchdata').textContent).V.flatMap(g=>g.w).find(x=>x[0]===w)[1]}});

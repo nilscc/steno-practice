@@ -59,6 +59,7 @@ The module also adds the udev rule that Chromium needs.
     python3 tools/drills.py path/to/lapwing-for-beginners path/to/lapwing-base.json data/lw.json
     python3 tools/briefs.py path/to/lapwing-base.json data/lw.json data/briefs.json
     python3 tools/words.py path/to/lapwing-base.json data/lw.json data/words.txt    # needs pip install wordfreq
+    python3 tools/parts.py path/to/lapwing-base.json data/lw.json data/briefs.json data/words.txt data/parts.txt
     python3 tools/touch.py path/to/lapwing-for-beginners path/to/lapwing-base.json data/lw.json data/touch.json
 
 ## Tests
