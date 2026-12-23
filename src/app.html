@@ -150,7 +150,8 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
 .hintnote{font-size:13px;color:#9a9aa6;margin-top:12px}
 .k.live{outline:3px solid #ffd35c;outline-offset:-2px}
 .k.extra{background:#7a1f16;color:#fff;border-color:#ff6b5e}
-.kbs.multi .kb.past{opacity:.35}
+.kbs.multi .kb.idle{opacity:.35}
+#stroke i{font-style:normal;opacity:.45}
 #uni,#upd{background:transparent;color:var(--bandink);border-color:#3a3a43}
 #uni.on{border-color:#4ad07a}
 #rawmsg{display:none;text-align:center;font-size:18px;min-height:58px;align-items:center;justify-content:center;border:2px solid #3a3a43;border-radius:12px;background:#0f0f12;padding:10px 16px}
@@ -483,15 +484,19 @@ function route(){
 }
 // ---------- keyboard ----------
 const btn=(c,r)=>r===4?(c<8?c+19:c+17):(c<=5?c-1:c-3)+(r===2?11:0);
-const kbHTML=(on,extra=[],past)=>`<div class="kb${past?' past':''}">${KB.map(([id,l,c,r,cls])=>`<div class="k ${cls||''} ${on.has(id)?'on':extra.includes(id)?'extra':''}" data-b="${btn(c,r)}" style="grid-column:${c};grid-row:${r}">${l}</div>`).join('')}</div>`;
+const kbHTML=(on,extra=[],idle)=>`<div class="kb${idle?' idle':''}">${KB.map(([id,l,c,r,cls])=>`<div class="k ${cls||''} ${on.has(id)?'on':extra.includes(id)?'extra':''}" data-b="${btn(c,r)}" style="grid-column:${c};grid-row:${r}">${l}</div>`).join('')}</div>`;
 function showStroke(st,force){
   const parts=(st||'').split('/').filter(Boolean);
   $('#kb').className='kbs'+(parts.length>1?' multi':'');
-  $('#kb').innerHTML=(parts.length?parts:['']).map((p,k)=>kbHTML(p?parse(p):new Set(),U.on&&R.tip&&k===R.tip.pos?R.tip.extra:[],U.on&&k<R.pos)).join('');
-  $('#stroke').textContent=st||'';
+  $('#kb').innerHTML=(parts.length?parts:['']).map((p,k)=>{
+    // With strokes from the Uni only the keyboard of the current stroke is lit. Typed text does not tell which stroke is next.
+    const idle=U.on&&parts.length>1&&k!==R.pos;
+    return kbHTML(p&&!idle?parse(p):new Set(),U.on&&!idle&&R.tip&&k===R.tip.pos?R.tip.extra:[],idle);
+  }).join('');
+  $('#stroke').innerHTML=parts.map((p,k)=>U.on&&parts.length>1&&k!==R.pos?`<i>${esc(p)}</i>`:esc(p)).join('/');showHeld();
   const mode=S.settings.hint;const vis=force||mode==='always';rawMsg();
   $('#kbwrap').classList.toggle('hidden-hint',!vis);
-  $('#hintnote').textContent=vis?'Press the highlighted keys together, then release. Words with several strokes show one keyboard per stroke. Misstroked? '+(U.on?'Just write it again, or undo with an asterisk first.':'An asterisk alone undoes it.'):(mode==='off'?'Hints are off. Change it in the hint menu.':'The hint shows after a miss.');
+  $('#hintnote').textContent=vis?'Press the highlighted keys together, then release. Words with several strokes show one keyboard per stroke'+(U.on?', and only the current one lights up':'')+'. Misstroked? '+(U.on?'Just write it again, or undo with an asterisk first.':'An asterisk alone undoes it.'):(mode==='off'?'Hints are off. Change it in the hint menu.':'The hint shows after a miss.');
 }
 let R={words:[],res:[],miss:new Set()};
 // ---------- raw strokes from the Uni (Javelin console over WebHID) ----------
@@ -635,9 +640,18 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{if(U.on&&e.detail){const b=e.target.closest('button,a');if(b)b.blur()}});
 document.addEventListener('change',e=>{if(U.on&&e.target.tagName==='SELECT')e.target.blur()});
 // Keys held right now. Only sent if the board's script allows it, and numbered as on a Uni v4.
+// They light up on one keyboard only: the current stroke's in a drill, otherwise the last stroke's in the sidebar.
+let held=new Set(),spent=false; // spent: these keys already made a stroke and are only being let go
 function onButtons(d){
   let by=[];try{by=[...atob(d||'')].map(c=>c.charCodeAt(0))}catch(e){}
-  document.querySelectorAll('.k[data-b]').forEach(k=>{const n=+k.dataset.b;k.classList.toggle('live',!!((by[n>>3]||0)>>(n&7)&1))});
+  const now=new Set();by.forEach((b,i)=>{for(let k=0;k<8;k++)if(b>>k&1)now.add(i*8+k)});
+  if(!now.size||[...now].some(k=>!held.has(k)))spent=false;
+  held=now;showHeld();
+}
+function showHeld(){
+  const at=$('#run').hidden?$('#rollkb'):document.querySelector('#kb .kb:not(.idle)');
+  document.querySelectorAll('.k.live').forEach(k=>k.classList.remove('live'));
+  if(at&&!spent)at.querySelectorAll('.k').forEach(k=>k.classList.toggle('live',held.has(+k.dataset.b)));
 }
 const rollLine=o=>{const on=parseRaw(o);return ORDER.map((k,i)=>on.has(k)?OL[i]:' ').join('')};
 const ROLL=[];
@@ -671,7 +685,7 @@ function onStroke(o,t,u){
   const undo=o==='*';
   if(undo&&u){let i=ROLL.length-1;while(i>=0&&(ROLL[i].undo||ROLL[i].g))i--;if(i>=0){ROLL[i].g=1;const row=$('#roll').children[i];if(row)row.classList.add('gone')}}
   addRoll(o,t,undo,0,gap);
-  $('#rollkb').innerHTML=kbHTML(parseRaw(o));$('#rollst').textContent=o;
+  spent=held.size>0;$('#rollkb').innerHTML=kbHTML(parseRaw(o));$('#rollst').textContent=o;
   if(CAP)capStroke(o);
   else if(!$('#run').hidden){if(R.words.length&&!R.done)judge(o,t,u)}
   else if(Touch.isOpen())Touch.stroke(o);
@@ -1168,14 +1182,14 @@ $('#typed').addEventListener('input',e=>{
   },450);
 });
 $('#typed').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();if(!R.done&&R.words.length){R.miss.add(R.i);if(!R.start)R.start=Date.now();advance(false)}}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&R.done&&!$('#run').hidden){closeRun();return}if(R.done&&!$('#run').hidden&&e.key==='Enter'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();newRound();$('#typed').focus()}});
-$('#skip').onclick=()=>{if(!R.done&&R.words.length){R.miss.add(R.i);if(!R.start)R.start=Date.now();advance(false)}$('#typed').focus()};
-$('#restart').onclick=()=>{newRound();$('#typed').focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&R.done&&!$('#run').hidden){closeRun();return}if(R.done&&!$('#run').hidden&&e.key==='Enter'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();newRound();toInput()}});
+$('#skip').onclick=()=>{if(!R.done&&R.words.length){R.miss.add(R.i);if(!R.start)R.start=Date.now();advance(false)}toInput()};
+$('#restart').onclick=()=>{newRound();toInput()};
 setInterval(()=>{if(R.start&&!R.done)meters()},500);
 function applySettings(){$('#hintmode').value=S.settings.hint;$('#len').value=String(S.settings.len);$('#order').value=S.settings.order}
-$('#hintmode').onchange=e=>{S.settings.hint=e.target.value;save();if(R.words.length&&!R.done)showStroke(R.st[R.i],R.shown);$('#typed').focus()};
-$('#len').onchange=e=>{S.settings.len=+e.target.value;save();newRound();$('#typed').focus()};
-$('#order').onchange=e=>{S.settings.order=e.target.value;save();newRound();$('#typed').focus()};
+$('#hintmode').onchange=e=>{S.settings.hint=e.target.value;save();if(R.words.length&&!R.done)showStroke(R.st[R.i],R.shown);toInput()};
+$('#len').onchange=e=>{S.settings.len=+e.target.value;save();newRound();toInput()};
+$('#order').onchange=e=>{S.settings.order=e.target.value;save();newRound();toInput()};
 // ---------- lessons ----------
 function stat(id){const ss=S.sessions.filter(s=>s.lesson===id||(id==='top'&&s.lesson==='topbr'));return {n:ss.length,best:ss.reduce((m,s)=>Math.max(m,s.wpm),0)}}
 function renderLessons(){
@@ -1192,7 +1206,10 @@ function renderLessons(){
 $('#lessons').onchange=e=>{const id=e.target.dataset.c;if(!id)return;if(e.target.checked)S.chapters[id]=Date.now();else delete S.chapters[id];save();renderChapters()};
 $('#lessons').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;pick(b.dataset.l)};
 function pick(id){S.settings.lesson=id;save();renderLessons();newRound();openRun()}
-function openRun(){$('#run').hidden=false;tapeUI();document.body.classList.add('running');setTimeout(()=>$('#typed').focus(),60)}
+// Back to writing. The text field is hidden while strokes come from the Uni and disabled without words, so then just let go of
+// the button: it would take the text the Uni types as key presses and, for Restart, start over and over.
+function toInput(){const t=$('#typed'),a=document.activeElement;t.focus();if(document.activeElement!==t&&a)a.blur()}
+function openRun(){$('#run').hidden=false;tapeUI();document.body.classList.add('running');setTimeout(()=>toInput(),60)}
 function closeRun(){$('#run').hidden=true;tapeUI();document.body.classList.remove('running');renderLessons();if(location.hash!=='#practice')location.hash='practice'}
 $('#close').onclick=closeRun;
 // ---------- chapters ----------

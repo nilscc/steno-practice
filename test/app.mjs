@@ -44,7 +44,24 @@ let y=await cur();console.log(y);ok('retry advances',y.p.startsWith('1/')&&y.a==
 await p.evaluate(w=>st('KPWHR',w),y.w);ok('other outline accepted',(await cur()).p.startsWith('2/'));
 for(let i=0;i<400;i++){const z=await cur();if(z.w.startsWith('Done'))break;for(const o of z.o.split('/'))await p.evaluate(o=>st(o,''),o)}
 console.log(await cur());await p.keyboard.type(' ');ok('space does not restart',(await cur()).w.startsWith('Done'));await p.keyboard.press('Enter');ok('enter restarts',(await cur()).p.startsWith('0/'));
+{const id=()=>p.evaluate(()=>document.activeElement.id);
+await p.focus('#restart');await p.keyboard.press('Enter');ok('restart by key lets go of the button',await id()!=='restart');
+let n=0;await p.exposeFunction('again',()=>n++);await p.evaluate(()=>document.querySelector('#restart').addEventListener('click',()=>again()));await p.keyboard.type(' cat ');await p.keyboard.press('Enter');ok('text from the uni does not restart',n===0);
+await p.focus('#skip');await p.keyboard.press('Enter');ok('skip too',await id()!=='skip')}
 await p.keyboard.press('Escape');await p.click('#close');
+// several strokes: only the keyboard of the current one is lit
+let two;for(const l of await p.evaluate(()=>[...document.querySelectorAll('[data-l]')].map(e=>e.dataset.l))){await p.evaluate(l=>pick(l),l);
+  for(let i=0;i<60;i++){const z=await cur();if(!z.o||z.w.startsWith('Done'))break;const q=z.o.split('/');if(q.length===2&&q[0]!==q[1]&&!z.o.includes('*')){two=q;break}for(const o of q)await p.evaluate(o=>st(o,''),o)}
+  if(two)break;await p.click('#close')}
+console.log(two);const lit=c=>p.evaluate(c=>[...document.querySelectorAll('#kb .kb')].map(b=>[...b.querySelectorAll('.k.'+c)].map(k=>k.textContent).join('')).join('|'),c);
+const btns=(...n)=>p.evaluate(n=>{const b=[0,0,0,0,0];for(const k of n)b[k>>3]|=1<<(k&7);DEV.out('EV e: b\nd: '+btoa(String.fromCharCode(...b))+'\n\n')},n);
+ok('hint shows the first stroke only',/^[^|]+\|$/.test(await lit('on'))&&(await cur()).o===two.join('/'));
+await btns(0,1);const l1=await lit('live');ok('pressed keys on the first keyboard only',l1.endsWith('|')&&l1.length===3&&await p.evaluate(()=>!document.querySelector('#side .live')));
+await p.evaluate(two=>st(two[0],'x'),two);ok('then the second stroke only',/^\|[^|]+$/.test(await lit('on')));
+await btns(0);ok('keys being let go do not light up',await lit('live')==='|');await btns(0,2);ok('new ones do, on the second keyboard',/^\|..$/.test(await lit('live')));await btns();
+await p.evaluate(()=>st('STKPW','zz'));const ex=await lit('extra');ok('wrong keys on the second keyboard',ex.startsWith('|')&&ex.length>1);
+await p.evaluate(()=>st('*','',1));ok('hint stays on the second stroke after an undo',(await lit('on')).startsWith('|'));
+await p.click('#close');
 // free writing, raw
 await p.click('nav a[data-v=write]');await p.waitForTimeout(150);await p.click('#ttoggle');ok('sidebar closes',!await p.isVisible('#roll')&&await p.evaluate(()=>JSON.parse(localStorage.getItem('steno-practice-v1')).settings.tapeClosed===true));await p.click('#ttoggle');await p.keyboard.type('hello');ok('uni text lands in free writing',await p.inputValue('#ftext')==='hello');
 await p.evaluate(()=>{st('TKPWO','go');st('SRERPB','govern',1);st('-PLT','government',1)});console.log((await T('#fhint')).replace(/\s+/g,' ').slice(0,140));
