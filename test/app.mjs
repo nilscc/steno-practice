@@ -142,13 +142,19 @@ const n=await c.newPage();await n.setViewportSize({width:390,height:800});await 
 ok('starts closed on a phone',!await n.isVisible('#sbody'));await n.click('#ttoggle');await n.reload();ok('remembers open',await n.isVisible('#sbody'));
 await n.evaluate(()=>location.hash='touch');await n.waitForTimeout(80);ok('hidden over touch drills on a phone',!await n.isVisible('#side'));
 await n.goto(PAGE+'#tape');await n.reload();ok('old tape address opens it',await n.isVisible('#sbody')&&await n.evaluate(()=>location.hash==='#practice'));
-// on a touch screen the tape is part of the page and never floats over it
+// on a touch screen the page scrolls above the tape, which stays at the bottom edge without position:fixed
 {const m=await b.newContext({viewport:{width:375,height:812},hasTouch:true,isMobile:true});await m.route(/^https?:/,x=>x.abort());const q=await m.newPage();await q.goto(PAGE+'#write');
-const top=()=>q.evaluate(()=>document.querySelector('#side').getBoundingClientRect().top+scrollY),end=()=>q.evaluate(()=>document.querySelector('#v-write').getBoundingClientRect().bottom+scrollY);
-const t0=await top();await q.evaluate(()=>scrollTo(0,150));ok('touch: tape scrolls with the page',t0>=await end()&&await top()===t0);
-await q.tap('#ttoggle');await q.waitForTimeout(100);ok('touch: opens in view',await q.isVisible('#sbody')&&await q.evaluate(()=>document.querySelector('#side').getBoundingClientRect().bottom<=innerHeight+1));
-if(process.env.SHOT)await q.screenshot({path:process.env.SHOT+'1.png'});
-await q.evaluate(()=>location.hash='practice');await q.waitForTimeout(80);await q.evaluate(()=>document.querySelector('[data-l=lw5-5-cvc]').click());await q.waitForTimeout(100);
-ok('touch: tape is inside the drill',await q.evaluate(()=>!!document.querySelector('#run #side'))&&await q.evaluate(()=>document.documentElement.scrollWidth<=375));if(process.env.SHOT)await q.screenshot({path:process.env.SHOT+'2.png'});
-await q.tap('#ttoggle');if(process.env.SHOT)await q.screenshot({path:process.env.SHOT+'3.png'});await q.evaluate(()=>document.querySelector('#close').click());ok('touch: and back',await q.evaluate(()=>document.querySelector('#side').parentNode===document.body))}
+const box=s=>q.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return{t:Math.round(r.top),b:Math.round(r.bottom)}},s),shot=async n=>{if(process.env.SHOT)await q.screenshot({path:process.env.SHOT+n+'.png'})};
+const low=async()=>{const a=await box('#side'),v=await q.evaluate(()=>innerHeight);return a.b===v&&a.t<v-40};
+ok('touch: tape in view without scrolling',await low()&&(await box('#page')).b===(await box('#side')).t&&await q.evaluate(()=>getComputedStyle(document.querySelector('#side')).position==='static'));await shot(1);
+await q.evaluate(()=>location.hash='practice');await q.waitForTimeout(80);await q.evaluate(()=>{document.querySelector('#page').scrollTop=600;scrollTo(0,300)});
+ok('touch: page scrolls, window and tape stay',await low()&&await q.evaluate(()=>document.querySelector('#page').scrollTop===600&&scrollY===0));
+await q.tap('#ttoggle');await q.waitForTimeout(80);ok('touch: opens in view',await q.isVisible('#sbody')&&await low()&&(await box('#page')).b>400);await shot(2);
+await q.evaluate(()=>document.querySelector('[data-l=lw5-5-cvc]').click());await q.waitForTimeout(100);
+ok('touch: tape below the drill',await low()&&(await box('#run')).b===(await box('#side')).t&&(await box('#run')).t===0&&await q.evaluate(()=>document.documentElement.scrollWidth<=375));await shot(3);
+await q.tap('#ttoggle');await shot(4);ok('touch: closed in the drill',await low());
+// on-screen keyboard: only a large difference in height counts
+const vv=h=>q.evaluate(h=>{Object.defineProperty(visualViewport,'height',{value:h,configurable:true});visualViewport.dispatchEvent(new Event('resize'))},h);
+await vv(480);ok('touch: tape above the keyboard',(await box('#side')).b===480);await shot(5);await vv(745);ok('touch: back at the edge after it',await low());
+await q.evaluate(()=>document.querySelector('#close').click());ok('touch: list where it was',await q.evaluate(()=>document.querySelector('#page').scrollTop===600))}
 await b.close();process.exit(failed?1:0);
