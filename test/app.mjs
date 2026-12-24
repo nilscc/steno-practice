@@ -142,6 +142,13 @@ const n=await c.newPage();await n.setViewportSize({width:390,height:800});await 
 ok('starts closed on a phone',!await n.isVisible('#sbody'));await n.click('#ttoggle');await n.reload();ok('remembers open',await n.isVisible('#sbody'));
 await n.evaluate(()=>location.hash='touch');await n.waitForTimeout(80);ok('hidden over touch drills on a phone',!await n.isVisible('#side'));
 await n.goto(PAGE+'#tape');await n.reload();ok('old tape address opens it',await n.isVisible('#sbody')&&await n.evaluate(()=>location.hash==='#practice'));
+// read chapters have a section of their own below the others
+{const secs=()=>n.evaluate(()=>[...document.querySelectorAll('#lessons .sech')].map(h=>h.textContent+':'+[...h.nextElementSibling.querySelectorAll('[data-c]')].map(c=>c.dataset.c.slice(5)).join())),parts=()=>n.evaluate(()=>[...document.querySelectorAll('#parts>.part')].map(e=>e.querySelector('h3').textContent+':'+[...e.querySelectorAll('[data-c]')].map(c=>c.dataset.c.slice(5)).join()));
+await n.evaluate(()=>location.hash='practice');await n.waitForTimeout(60);const s0=await secs(),p0=await parts();ok('no read section without read chapters',!s0.some(x=>x.startsWith('Already read:')));
+await n.click('#lessons [data-c="lw-ch6"]');await n.click('#lessons [data-c="lw-ch5"]');const s1=await secs();console.log(s0,s1);
+ok('read chapters come last, in book order',s1.at(-1)==='Already read:5,6'&&s1.at(-2).startsWith('Review')&&!s1.slice(0,-1).some(x=>/[:,][56](,|$)/.test(x)));ok('focus stays on the ticked chapter',await n.evaluate(()=>document.activeElement.dataset.c==='lw-ch5'));
+await n.evaluate(()=>location.hash='chapters');await n.waitForTimeout(60);const p1=await parts();console.log(p1);ok('chapters page too',/^Already read2\/\d+:5,6$/.test(p1.at(-1)));
+await n.click('#parts [data-c="lw-ch5"]');await n.click('#parts [data-c="lw-ch6"]');ok('unticking puts them back',JSON.stringify([await secs(),await parts()])===JSON.stringify([s0,p0]))}
 // on a touch screen the page scrolls above the tape, which stays at the bottom edge without position:fixed
 {const m=await b.newContext({viewport:{width:375,height:812},hasTouch:true,isMobile:true});await m.route(/^https?:/,x=>x.abort());const q=await m.newPage();await q.goto(PAGE+'#write');
 const box=s=>q.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return{t:Math.round(r.top),b:Math.round(r.bottom)}},s),shot=async n=>{if(process.env.SHOT)await q.screenshot({path:process.env.SHOT+n+'.png'})};

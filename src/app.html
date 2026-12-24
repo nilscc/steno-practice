@@ -1226,8 +1226,10 @@ $('#order').onchange=e=>{S.settings.order=e.target.value;save();newRound();toInp
 // ---------- lessons ----------
 function stat(id){const ss=S.sessions.filter(s=>s.lesson===id||(id==='top'&&s.lesson==='topbr'));return {n:ss.length,best:ss.reduce((m,s)=>Math.max(m,s.wpm),0)}}
 function renderLessons(){
-  const secs=[...new Set(TREE.map(p=>p.sec))];
-  $('#lessons').innerHTML=secs.map(sc=>`<h3 class="sech">${esc(sc)}</h3><div class="grid">`+TREE.filter(p=>p.sec===sc).map(p=>{
+  // Chapters ticked as read move out of their section into one of their own at the end
+  const read=p=>!!(p.url&&S.chapters['lw-ch'+p.n]),sec=p=>read(p)?'Already read':p.sec;
+  const secs=[...new Set([...TREE.filter(p=>!read(p)).map(sec),...TREE.filter(read).map(sec)])];
+  $('#lessons').innerHTML=secs.map(sc=>`<h3 class="sech">${esc(sc)}</h3><div class="grid">`+TREE.filter(p=>sec(p)===sc).map(p=>{
     const st=stat(p.id);
     const subs=p.subs;
     const total=POOL[p.id]?POOL[p.id]().length:'';
@@ -1236,7 +1238,7 @@ function renderLessons(){
       <button class="pri all" data-l="${p.id}">${POOL[p.id]?`Practise ${total} words`:'Practise all'}</button>
       <span class="meta">${st.n?`<b>${st.n}</b> rounds of all, best <b>${st.best}</b> WPM`:''}</span></div>`}).join('')+'</div>').join('');
 }
-$('#lessons').onchange=e=>{const id=e.target.dataset.c;if(!id)return;if(e.target.checked)S.chapters[id]=Date.now();else delete S.chapters[id];save();renderChapters()};
+$('#lessons').onchange=e=>{const id=e.target.dataset.c;if(!id)return;if(e.target.checked)S.chapters[id]=Date.now();else delete S.chapters[id];save();renderChapters();renderLessons();refocus('#lessons',id)};
 $('#lessons').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;pick(b.dataset.l)};
 function pick(id){S.settings.lesson=id;save();renderLessons();newRound();openRun()}
 // Back to writing. The text field is hidden while strokes come from the Uni and disabled without words, so then just let go of
@@ -1246,16 +1248,19 @@ function openRun(){$('#run').hidden=false;tapeUI();document.body.classList.add('
 function closeRun(){$('#run').hidden=true;tapeUI();document.body.classList.remove('running');renderLessons();if(location.hash!=='#practice')location.hash='practice'}
 $('#close').onclick=closeRun;
 // ---------- chapters ----------
-function partHTML(p,base){const d=p.c.filter(c=>S.chapters[c[0]]).length;return `<div class="part"><h3>${esc(p.t)}<span>${d}/${p.c.length}</span></h3>${p.c.map(([id,t,u,les])=>{const st=S.chapters[id];const dt=st?new Date(st).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
+// A ticked chapter moves to another section: keep the keyboard focus on it, but do not scroll after it
+const refocus=(box,id)=>{const e=$(box+` [data-c="${id}"]`);if(e)e.focus({preventScroll:true})};
+function partHTML(p,base,all=p){const d=all.c.filter(c=>S.chapters[c[0]]).length;return `<div class="part"><h3>${esc(p.t)}<span>${d}/${all.c.length}</span></h3>${p.c.map(([id,t,u,les])=>{const st=S.chapters[id];const dt=st?new Date(st).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
     return `<div class="ch ${st?'done':''}"><label><input type="checkbox" data-c="${id}" ${st?'checked':''}><span class="t">${esc(t)}</span>${dt?`<span class="d">${esc(dt)}</span>`:''}</label><a href="${base+u}" target="_blank" rel="noopener">Read</a>${les?`<button data-p="${les}">Practice</button>`:''}</div>`}).join('')}</div>`}
 function renderChapters(){
   const all=LWPARTS.flatMap(p=>p.c);const n=all.filter(c=>S.chapters[c[0]]).length;
   const pct=Math.round(100*n/all.length);
   $('#cpct').textContent=pct+'%';$('#cbar').style.width=pct+'%';$('#ccount').textContent=`${n} of ${all.length} chapters read`;
   const old=PARTS.flatMap(p=>p.c).filter(c=>S.chapters[c[0]]).length;
-  $('#parts').innerHTML=LWPARTS.map(p=>partHTML(p,'')).join('')+`<details class="old"><summary>Art of Chording (Plover theory)${old?`, ${old} pages ticked`:''}</summary>${PARTS.map(p=>partHTML(p,AOC)).join('')}</details>`;
+  const done=c=>!!S.chapters[c[0]],read={t:'Already read',c:all.filter(done)};
+  $('#parts').innerHTML=LWPARTS.map(p=>[p,{t:p.t,c:p.c.filter(c=>!done(c))}]).filter(([,u])=>u.c.length).map(([p,u])=>partHTML(u,'',p)).join('')+(n?partHTML(read,'',{c:all}):'')+`<details class="old"><summary>Art of Chording (Plover theory)${old?`, ${old} pages ticked`:''}</summary>${PARTS.map(p=>partHTML(p,AOC)).join('')}</details>`;
 }
-$('#parts').onchange=e=>{const id=e.target.dataset.c;if(!id)return;if(e.target.checked)S.chapters[id]=Date.now();else delete S.chapters[id];save();renderChapters();renderLessons()};
+$('#parts').onchange=e=>{const id=e.target.dataset.c;if(!id)return;if(e.target.checked)S.chapters[id]=Date.now();else delete S.chapters[id];save();renderChapters();renderLessons();refocus('#parts',id)};
 $('#parts').onclick=e=>{const b=e.target.closest('[data-p]');if(b)pick(b.dataset.p)};
 // ---------- progress ----------
 function renderProgress(){
