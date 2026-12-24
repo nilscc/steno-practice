@@ -59,7 +59,7 @@ body{padding-right:var(--sr);padding-bottom:var(--sb)}
 #tape:empty::before,#roll:empty::before{white-space:normal;color:#9a9aa6;font:14px/1.5 "Atkinson Hyperlegible",sans-serif}
 #tape:empty::before{content:"The outlines of your drill words show up here as you type them."}
 #roll:empty::before{content:"Write something on the Uni."}
-#sug{flex:none;max-height:50%;overflow:auto;padding:12px 14px;border-bottom:1px solid #2c2c33;font-size:14px}
+#sug{flex:0 1 auto;min-height:0;overflow:auto;padding:12px 14px;border-bottom:1px solid #2c2c33;font-size:14px}
 #sug h3{font-size:18px;overflow-wrap:anywhere}#sug p{margin:6px 0;color:#b9b9c3}
 .sugh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #sug .row2{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:transparent;border-color:transparent;padding:4px 8px;margin:0 -8px;width:calc(100% + 16px)}
@@ -69,6 +69,9 @@ body{padding-right:var(--sr);padding-bottom:var(--sb)}
 #sug .chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 #sug button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 #sug button:disabled{opacity:.5;cursor:default}
+/* Suggestions come first: the last stroke makes room for them, and the tape keeps a few lines */
+.sctl,#lastk{flex:none}#sug:not([hidden])~#lastk{display:none!important}
+#sug:not([hidden])~#roll,#sug:not([hidden])~#tape{flex:1 0 64px}
 #lastk{display:none;border-top:1px solid #2c2c33;padding:12px 14px}.raw #lastk{display:block}
 #lastk .kbhead{margin-bottom:8px}#lastk .stroke{font-size:20px}#lastk .k{font-size:12px;border-radius:4px}
 .tscroll{flex:1;overflow:auto;padding:8px 14px 16px;font:14px/1.5 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;white-space:pre}
@@ -83,6 +86,9 @@ body{padding-right:var(--sr);padding-bottom:var(--sb)}
 .sclosed #side .thead{writing-mode:horizontal-tb;justify-content:space-between;height:auto;padding:0 14px}
 .chev{transform:rotate(90deg)}.sclosed .chev{transform:rotate(-90deg)}
 .raw #lastk{display:none}
+/* docked there is width instead of height */
+#sug:not([hidden])~.rollhead{display:none}#sug:not([hidden])~#roll,#sug:not([hidden])~#tape{flex-basis:30px}
+#sug .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:0 28px}
 #touch:not([hidden])~#side{display:none}}
 /* Phones and tablets: the window itself never scrolls. The page scrolls in #page and the tape sits below it as an ordinary
    block, because iOS lets position:fixed bars drift up from the bottom edge. --vh: see fitShell() */
@@ -168,8 +174,9 @@ body.raw #typed{display:none}body.raw #rawmsg{display:flex}
 .rollhead{flex:none;padding:8px 14px;border-bottom:1px solid #2c2c33;color:#9a9aa6}
 .rollhead,#roll,#tape{font:13px/1.55 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;white-space:pre}
 #roll{flex:1;min-height:0;overflow:auto;padding:8px 14px 16px}
-#roll div{display:flex;gap:10px}
-.rk{flex:none}.rt{flex:1;overflow:hidden;text-overflow:ellipsis;font-family:"Atkinson Hyperlegible",sans-serif}
+#roll div{display:flex;flex-wrap:wrap;gap:0 10px}
+.rs{flex:0 0 100%;white-space:normal;overflow-wrap:anywhere;padding-left:12px;color:#ffd35c;font-family:"Atkinson Hyperlegible",sans-serif}.rs b{letter-spacing:.03em}
+.rk{flex:none}.rt{flex:1;white-space:normal;overflow-wrap:anywhere;font-family:"Atkinson Hyperlegible",sans-serif}
 .rg{flex:none;color:#9a9aa6;font-size:13px}
 #roll .undo,#roll .miss{color:#ff9a88}#roll .gone{color:#7d7d88}#roll .gone .rt{text-decoration:line-through}
 .ghf{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.ghf label{flex:1 1 240px;font-size:14px;color:var(--mute)}
@@ -716,7 +723,13 @@ try{const old=JSON.parse(sessionStorage.getItem(RK)||'[]');sessionStorage.remove
 $('#rclear').onclick=()=>{ROLL.length=0;$('#roll').textContent='';$('#rcount').textContent='0 strokes';U.last=0;$('#tape').textContent='';tapeUI()};
 $('#rcopy').onclick=async()=>{const s=ROLL.map(r=>rollLine(r.o)+'  '+(r.undo?'undo':r.t)).join('\n');try{await navigator.clipboard.writeText(s);$('#rcount').textContent='Copied '+ROLL.length+' strokes'}catch(e){$('#rcount').textContent='Copying was blocked'}};
 // What the drill made of the newest row on the tape
-function drillRow(txt,cls){const d=$('#roll').lastChild,t=d&&d.querySelector('.rt');if(!t)return;if(cls)d.classList.add(cls);t.textContent=t.title=txt}
+function drillRow(txt,cls,outline){
+  const el=$('#roll'),d=el.lastChild,t=d&&d.querySelector('.rt');if(!t)return;
+  const stick=el.scrollHeight-el.scrollTop-el.clientHeight<60;
+  if(cls)d.classList.add(cls);t.textContent=t.title=txt;
+  if(outline)d.insertAdjacentHTML('beforeend',`<span class="rs">Drill outline: <b>${esc(outline)}</b></span>`);
+  if(stick)el.scrollTop=el.scrollHeight;
+}
 const norm=s=>s.replace(/\s+/g,' ').trim();
 function judge(o,t,u){
   if(!R.start)R.start=Date.now();
@@ -737,7 +750,7 @@ function judge(o,t,u){
   const tt=norm(t);
   if(tt&&(tt===w||(w.length>1&&tt.toLowerCase()===w.toLowerCase()))){ // another outline for the same word
     if(u&&!R.undid)R.miss.delete(R.i); // its earlier strokes looked wrong only until the word was complete
-    drillRow(w+' (drill: '+R.st[R.i]+')');advance(true);return;
+    drillRow(w,'',R.st[R.i]);advance(true);return;
   }
   const want=parseRaw(exp[R.pos]||'');
   R.tip=R.bad={o,pos:R.pos,miss:[...want].filter(k=>!got.has(k)),extra:[...got].filter(k=>!want.has(k))};
@@ -1060,10 +1073,11 @@ function capStroke(o){
 function renderSug(){
   const el=$('#sug'),s=SUG,tape=$('#roll'),stick=tape.scrollHeight-tape.scrollTop-tape.clientHeight<60;tapeUI();if(!s){el.textContent='';return}
   const row=(w,o,label)=>`<button class="row2" data-w="${esc(w)}" data-o="${esc(o)}"><span>${esc(label)}</span><b>${esc(o)}</b></button>`;
+  const rows=x=>`<div class="rows">${x}</div>`;
   let h=`<div class="sugh"><h3>${s.k==='stuck'?'Looking for one of these?':esc(s.w)}</h3><button data-a="close" aria-label="Close suggestions">✕</button></div>`;
-  if(s.k==='stuck')h+=s.rows.map(x=>row(x.w,x.o,x.w)).join('');
+  if(s.k==='stuck')h+=rows(s.rows.map(x=>row(x.w,x.o,x.w)).join(''));
   else{
-    h+=s.rows.map(x=>x.o.map((o,i)=>row(x.w,o,i?'':x.w)).join('')).join('');
+    h+=rows(s.rows.map(x=>x.o.map((o,i)=>row(x.w,o,i?'':x.w)).join('')).join(''));
     if(!s.rows.length){
       h+='<p>No outline yet.</p>';
       if(s.free&&!U.on)h+='<p>Connect the Uni to save one for it.</p>';
@@ -1076,7 +1090,7 @@ function renderSug(){
     }
     if(s.msg)h+=`<p role="status">${esc(s.msg)}</p>`;
     const more=s.more.filter(x=>!s.rows.some(y=>y.w===x.w));
-    if(more.length)h+='<p>Longer words</p>'+more.map(x=>row(x.w,x.o,x.w)).join('');
+    if(more.length)h+='<p>Longer words</p>'+rows(more.map(x=>row(x.w,x.o,x.w)).join(''));
   }
   el.innerHTML=h;renderHint();if(stick)tape.scrollTop=1e9;
 }

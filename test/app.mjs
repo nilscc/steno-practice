@@ -42,6 +42,7 @@ await p.keyboard.type('zz ');ok('uni text ignored',(await cur()).p.startsWith('0
 for(const o of x.o.split('/'))await p.evaluate(o=>st(o,'x'),o);
 let y=await cur();console.log(y);ok('retry advances',y.p.startsWith('1/')&&y.a==='0%');
 await p.evaluate(w=>st('KPWHR',w),y.w);ok('other outline accepted',(await cur()).p.startsWith('2/'));
+ok('tape shows the outline of the drill in full',await p.evaluate(()=>{const e=document.querySelector('#roll div:last-child .rs'),r=e.getBoundingClientRect(),o=document.querySelector('#roll').getBoundingClientRect();return /^Drill outline: \S+$/.test(e.textContent)&&e.scrollWidth<=e.clientWidth&&r.bottom<=o.bottom&&r.right<=o.right}));
 for(let i=0;i<400;i++){const z=await cur();if(z.w.startsWith('Done'))break;for(const o of z.o.split('/'))await p.evaluate(o=>st(o,''),o)}
 console.log(await cur());await p.keyboard.type(' ');ok('space does not restart',(await cur()).w.startsWith('Done'));await p.keyboard.press('Enter');ok('enter restarts',(await cur()).p.startsWith('0/'));
 {const id=()=>p.evaluate(()=>document.activeElement.id);
