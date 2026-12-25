@@ -270,7 +270,7 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
       </select>
       <select id="order" aria-label="Word order">
         <option value="freq">Book order</option>
-        <option value="rand">Shuffled</option>
+        <option value="rand">Even shuffle</option>
       </select>
     </div>
   </div>
@@ -739,24 +739,46 @@ function segs(id){
   const L=findL(id)||findL(TREE[0].id);const list=L.s?[L.s]:L.p.subs.filter(x=>!x.test);
   return list.map(x=>({id:x.id,w:x.w,fixed:!!x.fixed}));
 }
+// S.turns[exercise][word]: n = regular turns so far, r = how often it still has to be written right after a miss.
+const AGAIN=2,AGAIN_SHARE=.3;
+const mix=l=>{for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
+// Random, but the words with the fewest turns come first, so all come up equally often.
+// Words missed lately take up to a third of the places until they are written right again.
+function evenly(id,pool,len){
+  const T=(S.turns||{})[id]||{},n=g=>T[g]?T[g].n:0,missed=g=>!!(T[g]&&T[g].r),left=len%pool.length;
+  const again=mix(pool.filter(missed)),rest=mix(pool.filter(g=>!missed(g))).sort((a,b)=>n(a)-n(b)),k=Math.ceil(left*AGAIN_SHARE);
+  const out=mix([...again.slice(0,k),...rest,...again.slice(k)].slice(0,left));
+  while(out.length<len){const l=mix(pool.slice());if(l.length>1&&l[0]===out.at(-1))l.push(l.shift());out.push(...l)}
+  return out;
+}
+function countTurn(id,g,pool,miss){
+  const all=S.turns||(S.turns={}),T=all[id]||(all[id]={}),t=T[g]||(T[g]={n:0,r:0});
+  if(!t.r)t.n++; // the extra repeats after a miss do not use up regular turns
+  else if(!miss&&t.r===1){ // back among the others, without turns to catch up on
+    const o=pool.filter(x=>x!==g&&!(T[x]&&T[x].r)).map(x=>T[x]?T[x].n:0);if(o.length)t.n=Math.max(t.n,Math.min(...o));
+  }
+  t.r=miss?AGAIN:Math.max(0,t.r-1);
+}
 function newRound(){
   if(!findL(S.settings.lesson))S.settings.lesson=TREE[0].id;
   const id=S.settings.lesson;const ss=segs(id);
   const pools=ss.filter(x=>!x.fixed).length;const n=+S.settings.len;
   const per=ss.length>1?Math.max(5,Math.round(n/pools)):n;
   $('#len').hidden=$('#order').hidden=!pools||!!POOL[id];
-  const groups=[],used=[];
+  const groups=[],used=[],from=[];
   for(const g of ss){
     if(g.fixed){groups.push(...g.w);continue}
-    let pool=g.w.slice();if(!pool.length)continue;
-    if(S.settings.order==='rand'||g.shuffle){for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}}
-    else{const off=((S.settings.off||{})[g.id]||0)%pool.length;pool=pool.slice(off).concat(pool.slice(0,off));used.push([g.id,per])}
-    const k=g.shuffle?Math.min(per,pool.length):per;let w=[];while(w.length<k)w=w.concat(pool.slice(0,k-w.length));
+    const pool=g.w;if(!pool.length)continue;
+    let w=[];
+    if(g.shuffle)w=mix(pool.slice()).slice(0,per);
+    else if(S.settings.order==='rand')w=evenly(g.id,pool,per);
+    else{const off=((S.settings.off||{})[g.id]||0)%pool.length;while(w.length<per)w.push(pool[(off+w.length)%pool.length]);used.push([g.id,per])}
+    if(!g.shuffle)w.forEach((_,k)=>from[groups.length+k]=g);
     groups.push(...w);
   }
   const words=[],st=[],grp=[];groups.forEach((g,gi)=>g.split(' ').forEach(t=>{words.push(word(t));st.push(strk(t));grp.push(gi)}));
   $('#tape').innerHTML='';clearTimeout(badT);lastBad='';
-  R={id,words,st,grp,groups,used,res:[],i:0,miss:new Set(),start:0,chars:0,done:false,shown:false,pos:0,bad:null,tip:null,undid:false};
+  R={id,words,st,grp,groups,used,from,res:[],i:0,miss:new Set(),start:0,chars:0,done:false,shown:false,pos:0,bad:null,tip:null,undid:false};
   $('#lname').textContent=findL(id).t;{const P=findL(id).p,a=$('#lread');a.hidden=!P.url;if(P.url){a.href=P.url;a.textContent='Read chapter '+P.n}}
   $('#lsub').textContent=words.length?`${words.length} strokes`:'';
   $('#typed').value='';$('#typed').className='';$('#typed').disabled=!words.length;
@@ -816,6 +838,7 @@ function followTyped(v){
 function advance(ok){clearTimeout(badT);clearTimeout(missT);clearTimeout(posT);lastBad='';R.badVal=null;R.pos=0;R.bad=R.tip=null;R.undid=false;
   const w=R.words[R.i];R.res=R.res||[];R.res[R.i]=ok&&!R.miss.has(R.i);
   const ws=S.words[w]||(S.words[w]={n:0,m:0});ws.n++;if(R.miss.has(R.i))ws.m++;if(R.st[R.i])ws.s=R.st[R.i];
+  {const k=R.grp[R.i],g=R.from[k];if(g)countTurn(g.id,R.groups[k],g.w,R.miss.has(R.i))}
   if(ok)R.chars+=w.length+1;
   if(!U.on)addTape(w,R.st[R.i],ok&&!R.miss.has(R.i));
   R.i++;R.shown=false;$('#typed').value='';$('#typed').className='';
@@ -861,7 +884,8 @@ $('#typed').addEventListener('input',e=>{
 $('#typed').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();if(!R.done&&R.words.length){R.miss.add(R.i);if(!R.start)R.start=Date.now();advance(false)}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&R.done&&!$('#run').hidden){closeRun();return}if(R.done&&!$('#run').hidden&&e.key==='Enter'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();newRound();toInput()}});
 $('#skip').onclick=()=>{if(!R.done&&R.words.length){R.miss.add(R.i);if(!R.start)R.start=Date.now();advance(false)}toInput()};
-$('#restart').onclick=()=>{newRound();toInput()};
+const keep=()=>{if(R.i&&!R.done)save()}; // words of a round that is left early count too
+$('#restart').onclick=()=>{keep();newRound();toInput()};
 setInterval(()=>{if(R.start&&!R.done)meters()},500);
 function applySettings(){$('#hintmode').value=S.settings.hint;$('#len').value=String(S.settings.len);$('#order').value=S.settings.order}
 $('#hintmode').onchange=e=>{S.settings.hint=e.target.value;save();if(R.words.length&&!R.done)showStroke(R.st[R.i],R.shown);toInput()};
@@ -890,7 +914,7 @@ function pick(id){S.settings.lesson=id;save();renderLessons();newRound();openRun
 // the button: it would take the text the Uni types as key presses and, for Restart, start over and over.
 function toInput(){const t=$('#typed'),a=document.activeElement;t.focus();if(document.activeElement!==t&&a)a.blur()}
 function openRun(){$('#run').hidden=false;tapeUI();document.body.classList.add('running');setTimeout(()=>toInput(),60)}
-function closeRun(){$('#run').hidden=true;tapeUI();document.body.classList.remove('running');renderLessons();if(location.hash!=='#practice')location.hash='practice'}
+function closeRun(){keep();$('#run').hidden=true;tapeUI();document.body.classList.remove('running');renderLessons();if(location.hash!=='#practice')location.hash='practice'}
 $('#close').onclick=closeRun;
 // ---------- chapters ----------
 // A ticked chapter moves to another section: keep the keyboard focus on it, but do not scroll after it
@@ -967,6 +991,7 @@ function merge(a,b,o){
   out.updated=Math.max(a.updated||0,b.updated||0);
   out.chapters=mergeKeys(a.chapters,b.chapters,o&&o.chapters,pick3);
   out.words=mergeKeys(a.words,b.words,o&&o.words,(x,y,z)=>({...y,...x,n:total(x,y,z,'n'),m:total(x,y,z,'m')}));
+  if(a.turns||b.turns)out.turns=mergeKeys(a.turns,b.turns,o&&o.turns,(p,q,s)=>mergeKeys(p,q,s,(x,y,z)=>({n:total(x,y,z||(o?{n:0}:null),'n'),r:pick3(x.r,y.r,z&&z.r)})));
   if(a.short||b.short)out.short=mergeKeys(a.short,b.short,o&&o.short,(x,y,z)=>{const r={...y,...x,n:total(x,y,z,'n'),v:total(x,y,z,'v')};if(x.x||y.x)r.x=1;return r});
   if(a.look||b.look)out.look=mergeKeys(a.look,b.look,o&&o.look,(x,y,z)=>({...(newer?{...y,...x}:{...x,...y}),n:total(x,y,z,'n')}));
   if(a.touch||b.touch){ // a chord or day the base does not have counts from zero, so answers from two devices add up
