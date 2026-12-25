@@ -93,6 +93,26 @@ const tch=()=>p.evaluate(()=>{const r=document.querySelector('#touch').shadowRoo
 await p.keyboard.down('c');ok('uni text presses no touch key',(await tch()).on===0);await p.keyboard.up('c');
 await p.evaluate(o=>st(o,'x'),(await tch()).st);let q=await tch();ok('whole word on the Uni answers a vowel drill',q.n===1&&q.ok===1);
 await p.evaluate(()=>st('*','',1));ok('undo is no answer',(await tch()).n===1);await p.click('#back');await p.waitForTimeout(80);
+// even shuffle: equal turns for all words, missed ones come back sooner but never fill a round
+{const e=await c.newPage();e.on('pageerror',x=>errs.push(String(x)));await e.goto(PAGE);await e.evaluate(()=>{localStorage.clear()});await e.reload();
+// The state is private to the page: set it with load(), read it from the browser storage, and play the rounds.
+await e.evaluate(()=>{window.state=()=>{save();return JSON.parse(localStorage.getItem('steno-practice-v1'))};
+  window.setup=x=>{const s=state();load(JSON.stringify({...s,turns:{},...x,settings:{...s.settings,off:{},lesson:'lw5-5-cvc',order:'rand',...x.settings}}))}});
+const sim=(rounds,len,bad)=>e.evaluate(([rounds,len,bad])=>{const w=findL('lw5-5-cvc').s.w.map(g=>g.split('\t')[0]),out=[];setup({settings:{len}});
+  for(let k=0;k<rounds;k++){newRound();const r=[];for(let i=0;i<len;i++){r.push(document.querySelector('#cur').textContent);if(bad==='all'||(k===0&&i<bad))document.querySelector('#skip').click();else advance(true)}out.push(r)}
+  const T=Object.fromEntries(Object.entries(state().turns['lw5-5-cvc']).map(([g,t])=>[g.split('\t')[0],t]));
+  return{out,n:w.length,turns:w.map(g=>T[g]||{n:0,r:0})}},[rounds,len,bad]);
+const spread=x=>Math.max(...x.turns.map(t=>t.n))-Math.min(...x.turns.map(t=>t.n));
+let a=await sim(40,20,0);ok('even shuffle: words differ by one turn at most',spread(a)<=1&&a.turns.reduce((s,t)=>s+t.n,0)===800);
+ok('no word twice in a round',a.out.every(r=>new Set(r).size===20));ok('all words before any repeats',new Set(a.out.slice(0,Math.floor(a.n/20)).flat()).size===Math.floor(a.n/20)*20);
+a=await sim(3,20,3);const bad=a.out[0].slice(0,3);ok('missed words come back in the next two rounds',bad.every(g=>a.out[1].includes(g)&&a.out[2].includes(g))&&a.turns.every(t=>!t.r));
+a=await sim(4,20,'all');ok('many misses still leave most of a round to other words',a.out.slice(1).every((r,k)=>{const old=new Set(a.out.slice(0,k+1).flat());return r.filter(g=>old.has(g)).length===6}));
+a=await sim(30,20,20);ok('missed words have nothing to catch up on',spread(a)<=1&&a.turns.every(t=>!t.r));
+ok('rounds longer than the exercise',await e.evaluate(()=>{setup({});const p=['a','b','c'],r=evenly('x',p,20),n=p.map(g=>r.filter(x=>x===g).length);return r.length===20&&Math.max(...n)-Math.min(...n)<=1&&r.every((g,i)=>g!==r[i-1])}));
+ok('book order unchanged',await e.evaluate(()=>{setup({settings:{order:'freq',len:20}});const r=[];for(let i=0;i<20;i++){r.push(document.querySelector('#cur').textContent);advance(true)}return r.join()===findL('lw5-5-cvc').s.w.slice(0,20).map(g=>g.split('\t')[0]).join()}));
+ok('turns from two devices add up',await e.evaluate(()=>{const f=(n,r,x)=>({chapters:{},words:{},sessions:[],settings:{},turns:{a:{cat:{n,r},...x}}});const m=merge(f(5,0,{dog:{n:1,r:2}}),f(4,2,{dog:{n:1,r:2}}),f(3,2)).turns.a;return m.cat.n===6&&m.cat.r===0&&m.dog.n===2&&m.dog.r===2}));
+await e.evaluate(()=>{setup({});pick('lw5-5-cvc')});await e.fill('#typed',await e.textContent('#cur'));await e.click('#close');await e.reload();
+ok('a round left early counts',await e.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('steno-practice-v1')).turns['lw5-5-cvc']).length===1));await e.close()}
 ok('no page errors',!errs.length);
 await p.setViewportSize({width:390,height:800});for(const h of ['chapters','progress','practice']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(80);ok('fits phone '+h,await p.evaluate(()=>document.documentElement.scrollWidth<=390))}
 const n=await c.newPage();await n.setViewportSize({width:390,height:800});await n.goto(PAGE);await n.evaluate(()=>localStorage.clear());await n.reload();

@@ -4,6 +4,10 @@
 
 Drills and a live paper tape for learning [Lapwing](https://lapwing.aerick.ca) steno theory. One static page, no account. Progress stays in the browser, can be exported and imported as JSON, and can be kept in a private GitHub repo.
 
+## Word order
+
+Drills go through their words in book order or as an even shuffle. The even shuffle is random, but the app counts the turns of every word in every exercise and takes the words with the fewest first, so all come up equally often. A missed word comes back in the next rounds until it was written right twice in a row. Such words take at most about a third of a round.
+
 ## Touch drills
 
 Single chords for the phone, on big on-screen keys and without a steno keyboard: left hand, vowels, right hand, and homophone conflicts. Tap or swipe the keys, or hold a chord and lift. The numbers are part of the progress and its sync. Progress copied from the earlier separate Steno drills app loads with **Load backup** on the Progress page.
