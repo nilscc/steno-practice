@@ -8,12 +8,7 @@ await c.addInitScript(()=>{ // simulated Uni speaking Javelin's console protocol
   class Dev extends EventTarget{constructor(){super();this.opened=false;this.collections=[{usagePage:0x4c4a,usage:1}];this.productName='The Uni (Javelin)';this.cmds=[];this.line=''}
     async open(){this.opened=true}async close(){this.opened=false}
     out(s){const d=enc.encode(s);for(let i=0;i<d.length;i+=64){const p=new Uint8Array(64);p.set(d.slice(i,i+64));const e=new Event('inputreport');e.data=new DataView(p.buffer);e.reportId=0;this.dispatchEvent(e)}}
-    async sendReport(id,p){if(id!==0||p.length!==63)throw Error('bad report');let t=dec.decode(p.filter(x=>x)),pre='';if(/^c\d\d /.test(t)){pre=t.slice(0,4);t=t.slice(4)}this.line+=t;if(this.line.endsWith('\n')){const l=this.line.slice(0,-1);this.line='';this.cmds.push(pre+l);this.out(pre+(/^(lookup|lookup_stroke|add_user_entry) /.test(l)?dict(l):l==='hello'?'c01 ID Hello\n\n':/^(enable_events (paper_tape|button_state)|disable_events paper_tape button_state)$/.test(l)?'OK\n\n':'ERR Invalid command\n\n'))}}}
-  const DICT=window.DICT={KAT:'cat',KUT:'cut','KAOU/PWER/TPHE/TES':'taken already'};
-  const dict=l=>{const [c,a,...x]=l.split(' '),w=x.join(' ');
-    if(c==='add_user_entry'){DICT[a]=w;return 'OK\n\n'}
-    if(c==='lookup_stroke')return DICT[a]?`{t: ${JSON.stringify(DICT[a])},d: user_dictionary,r: 1}\n\n`:a.startsWith('KAOU/PWER')?'t: "cue burr"\n\n':'[]\n\n';
-    const os=Object.keys(DICT).filter(o=>DICT[o]===a).map((o,i)=>`{o: ${o},d: ${i?0:'main.json'}}`);return (os.length===1?os[0]:'['+os+']')+'\n\n'};
+    async sendReport(id,p){if(id!==0||p.length!==63)throw Error('bad report');let t=dec.decode(p.filter(x=>x)),pre='';if(/^c\d\d /.test(t)){pre=t.slice(0,4);t=t.slice(4)}this.line+=t;if(this.line.endsWith('\n')){const l=this.line.slice(0,-1);this.line='';this.cmds.push(pre+l);this.out(pre+(l==='hello'?'c01 ID Hello\n\n':/^(enable_events (paper_tape|button_state)|disable_events paper_tape button_state)$/.test(l)?'OK\n\n':'ERR Invalid command\n\n'))}}}
   const dev=new Dev();window.DEV=dev;
   const hid=new EventTarget();hid.getDevices=async()=>[];hid.requestDevice=async()=>[dev];
   Object.defineProperty(navigator,'hid',{value:hid,configurable:true});
@@ -63,58 +58,19 @@ await btns(0);ok('keys being let go do not light up',await lit('live')==='|');aw
 await p.evaluate(()=>st('STKPW','zz'));const ex=await lit('extra');ok('wrong keys on the second keyboard',ex.startsWith('|')&&ex.length>1);
 await p.evaluate(()=>st('*','',1));ok('hint stays on the second stroke after an undo',(await lit('on')).startsWith('|'));
 await p.click('#close');
-// free writing, raw
-await p.click('nav a[data-v=write]');await p.waitForTimeout(150);await p.click('#ttoggle');ok('sidebar closes',!await p.isVisible('#roll')&&await p.evaluate(()=>JSON.parse(localStorage.getItem('steno-practice-v1')).settings.tapeClosed===true));await p.click('#ttoggle');await p.keyboard.type('hello');ok('uni text lands in free writing',await p.inputValue('#ftext')==='hello');
-await p.evaluate(()=>{st('TKPWO','go');st('SRERPB','govern',1);st('-PLT','government',1)});console.log((await T('#fhint')).replace(/\s+/g,' ').slice(0,140));
-await p.evaluate(()=>{st('TPH','in');st('-T','the')});console.log((await T('#fhint')).replace(/\s+/g,' ').slice(0,140));
-const cnt=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('steno-practice-v1')).short['in the'].n);const n0=await cnt();
-await p.evaluate(()=>st('*','',1));ok('hint stays after an undo',(await T('#fhint h3'))==='in the'&&(await T('#flist')).includes('in the'));
-await p.evaluate(()=>st('-T','the'));ok('rewriting counts once',await cnt()===n0&&(await T('#fhint h3'))==='in the');
-await p.evaluate(()=>{st('WAURT','water')});ok('no hint for short outline',(await T('#fhint h3'))==='in the');
-await p.evaluate(()=>{st('STAOP','stoop');st('-G','{^ing}')});console.log((await T('#fhint')).replace(/\s+/g,' ').slice(0,140));
-
-await p.click('[data-hide="stooping"]');ok('hide',!(await T('#flist')).includes('stooping'));
-ok('no hint for half a word',!(await T('#flist')).includes('governTK'));await p.click('#fdrill');console.log(await cur());await p.click('#close');
-// suggestions
-const W=ms=>p.waitForTimeout(ms),sug=async()=>(await p.isVisible('#sug'))?(await p.innerText('#sug')).replace(/\s+/g,' '):'';
-await p.click('nav a[data-v=write]');await W(100);ok('no note while connected',!await p.isVisible('#unote'));
-const ev=f=>p.evaluate(f),rows=()=>p.evaluate(()=>[...document.querySelectorAll('#sug .row2')].map(x=>x.dataset.w)),look=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('steno-practice-v1')).look||{});
-await ev(()=>{st('-FPLT','{.}');st('KAT','cat');st('*','',1)});let r1=await rows();console.log(r1);ok('suggests on the first undo',r1.length===6&&!r1.includes('cat'));
-await ev(()=>st('KAT','cat'));let r2=await rows();console.log(r2);ok('same word again brings others',r2.length>0&&!r2.some(w=>r1.includes(w)));
-await ev(()=>st('*','',1));ok('and its undo does not skip twice',(await rows()).join()===r2.join());
-await ev(()=>{st('KUT','cut');st('*','',1)});console.log(await rows());
-await ev(()=>st('KOT','cot'));ok('stays while the word may go on',(await rows()).length>0&&!(await look()).cot);
-await ev(()=>st('TKOG','dog'));ok('next word hides them',!await p.isVisible('#sug'));ok('accepted word is counted',(await look()).cot?.n===1&&(await look()).cot.o==='KOT');
-await ev(()=>{st('*','',1);st('*','',1)});ok('undoing it takes that back',!(await look()).cot&&await p.isVisible('#sug'));
-await ev(()=>{st('KOT','cot');st('TER','cotter',1);st('-T','the')});let lk=await look();ok('counts the whole word, not half of it',lk.cotter?.o==='KOT/TER'&&!lk.cot);
-await ev(()=>{st('-FPLT','{.}');st('KAT','cat');st('*','',1);st('KAT','cat');st('-T','the')});ok('rewriting the same word is no lookup',!(await look()).cat);
-await ev(()=>{st('-FPLT','{.}');st('*','',1)});ok('undone punctuation suggests nothing',!await p.isVisible('#sug'));
-await ev(()=>{st('-FPLT','{.}');st('TPHES','nes');st('SAEUR','sair');st('*','',1);st('*','',1)});let g=await sug();console.log(g);ok('longer attempt',g.includes('necessary'));
-await p.hover('#sug [data-w=necessary]');ok('hover shows it in the hint box',(await T('#fhint h3'))==='necessary');
-const spell=async w=>{for(const c of w){await p.evaluate(c=>st(c.toUpperCase()==='K'?'K*':'T*','{>}{&'+c+'}'),c);await W(15)}};
-await p.evaluate(()=>st('-FPLT','{.}'));await spell('cat');await W(100);g=await sug();console.log(g);ok('spelled word is looked up',g.startsWith('cat ✕ cat KAT'));
-for(let i=0;i<3;i++)await p.evaluate(()=>st('*','',1));ok('result stays while letters are undone',(await sug()).startsWith('cat ✕ cat KAT'));
-await ev(()=>{st('KAT','cat');st('-T','the')});ok('looked-up word is counted and hidden',(await look()).cat?.n===1&&!await p.isVisible('#sug'));
-await spell('cat');await W(100);await ev(()=>st('-FPLT','{.}'));ok('spelled word counts too',(await look()).cat?.n===2&&!await p.isVisible('#sug'));
-ok('lookups from two devices add up',await ev(()=>{const f=(n,x)=>({chapters:{},words:{},sessions:[],settings:{},look:{cat:{o:'KAT',n},...x}});const m=merge(f(5,{a:{o:'A',n:1}}),f(4,{b:{o:'PW',n:2}}),f(3)).look;return m.cat.n===6&&m.a.n===1&&m.b.n===2}));
-await p.click('#ldrill');ok('looked-up words drill',(await T('#lname')).startsWith('Looked-up'));await p.click('#close');await p.click('nav a[data-v=write]');await W(100);
-await p.evaluate(()=>st('-FPLT','{.}'));await spell('kubernetes');await W(1200);g=await sug();console.log(g);
-ok('offers free outlines only',g.includes('still free')&&!g.includes('KAOU/PWER/TPHE/TES'));
-await p.click('#sug [data-a=cap]');await p.evaluate(()=>st('KAT','cat'));await W(100);g=await sug();ok('taken outline cannot be saved',g.includes('KAT is taken by "cat"')&&await p.isDisabled('#sug [data-a=save]'));
-const ft=await p.inputValue('#ftext');await p.keyboard.type('x');ok('text is dropped while capturing',await p.inputValue('#ftext')===ft);
-await p.evaluate(()=>{st('*','',1);st('KAOUB','')});await W(100);ok('own outline is free',(await sug()).includes('KAOUB is free'));
-await p.click('#sug [data-a=save]');await W(150);g=await sug();console.log(g);ok('saved on the Uni',g.includes('Saved')&&await p.evaluate(()=>DICT.KAOUB==='kubernetes'&&DICT.KAT==='cat'));
-ok('text field has the focus again',await p.evaluate(()=>document.activeElement.id==='ftext'));
-await p.keyboard.type(' ');await W(1000);await p.keyboard.type('squirr');await W(400);g=await sug();console.log(g);ok('typed word is looked up',g.startsWith('squirr ')&&g.includes('squirrel'));
-// worth learning: hover and lock
-const h3=()=>T('#fhint h3');await p.evaluate(()=>{st('TPH','in');st('-T','the')});await p.evaluate(()=>{st('TKPWO','go');st('SRERPB','govern',1);st('-PLT','government',1)});const top=await h3();
-const other=await p.evaluate(t=>[...document.querySelectorAll('#flist tr[data-w]')].map(x=>x.dataset.w).find(w=>w!==t),top);
-await p.hover(`#flist tr[data-w="${other}"]`);ok('hover previews',await h3()===other);await p.hover('#ftext');ok('and goes back',await h3()===top);
-await p.click(`#flist tr[data-w="${other}"] td.s`);await p.hover('#ftext');ok('click locks',await h3()===other&&await p.locator('#flist tr.lock').count()===1);
-await p.evaluate(()=>{st('-FPLT','{.}');st('TPH','in');st('-T','the')});ok('a new hint ends the lock',await h3()==='in the'||other==='in the');
-await p.click('#udis');await p.waitForTimeout(100);ok('events off on disconnect',await p.evaluate(()=>DEV.cmds.at(-1)==='c01 disable_events paper_tape button_state'));await p.click('nav a[data-v=write]');
-await p.fill('#ftext','');await p.type('#ftext','The information about the water, as well as people. ');
-console.log((await T('#flist')).replace(/\s+/g,' '));
+// the sidebar on other pages, and words collected by the former Free writing page
+await p.click('nav a[data-v=practice]');await p.waitForTimeout(100);ok('no note while connected',!await p.isVisible('#unote'));
+await p.click('#ttoggle');ok('sidebar closes',!await p.isVisible('#roll')&&await p.evaluate(()=>JSON.parse(localStorage.getItem('steno-practice-v1')).settings.tapeClosed===true));await p.click('#ttoggle');
+ok('lookups from two devices add up',await p.evaluate(()=>{const f=(n,x)=>({chapters:{},words:{},sessions:[],settings:{},look:{cat:{o:'KAT',n},...x}});const m=merge(f(5,{a:{o:'A',n:1}}),f(4,{b:{o:'PW',n:2}}),f(3)).look;return m.cat.n===6&&m.a.n===1&&m.b.n===2}));
+ok('no empty review drills',await p.locator('[data-l=look],[data-l=short]').count()===0);
+{const o=await c.newPage(),K='steno-practice-v1',old={look:{cat:{o:'KAT',n:3},cotter:{o:'KOT/TER',n:1}},short:{'in the':{o:'TPH-T',n:2,v:2,u:'TPH/-T',b:1},stoop:{o:'STAOP',n:1,v:1,u:'',b:0,x:1}}};
+await o.goto(PAGE);await o.evaluate(([K,x])=>{const s=JSON.parse(localStorage.getItem(K));localStorage.setItem(K,JSON.stringify({...s,...x}));localStorage.setItem('steno-practice-free','my draft')},[K,old]);await o.goto(PAGE+'#write');await o.reload();
+ok('old free writing address shows the drills',await o.isVisible('#lessons')&&await o.locator('nav a').count()===4);
+for(const [l,t] of [['look','Looked-up'],['short','Shorter']]){await o.click(`[data-l=${l}]`);ok(l+' words can still be drilled',(await o.textContent('#lname')).startsWith(t)&&(await o.textContent('#mp'))===(l==='look'?'0/2':'0/1'));await o.click('#close')}
+await o.click('#lessons [data-c="lw-ch6"]');await o.click('#lessons [data-c="lw-ch6"]'); // saves
+ok('collected words stay in the progress',await o.evaluate(([K,x])=>{const s=JSON.parse(localStorage.getItem(K));return JSON.stringify([s.look,s.short])===JSON.stringify([x.look,x.short])&&localStorage.getItem('steno-practice-free')==='my draft'},[K,old]));
+await o.evaluate(K=>{const s=JSON.parse(localStorage.getItem(K));delete s.look;delete s.short;localStorage.setItem(K,JSON.stringify(s))},K);await o.close()}
+await p.click('#udis');await p.waitForTimeout(100);ok('events off on disconnect',await p.evaluate(()=>DEV.cmds.at(-1)==='c01 disable_events paper_tape button_state'));
 // typed drill still works
 await p.click('nav a[data-v=practice]');await p.click('[data-l=lw5-5-cvc]');const w=(await cur()).w;await p.type('#typed',w);ok('typed drill',(await cur()).p.startsWith('1/'));await p.click('#close');
 // typed text alone: the stroke is told from what an unfinished outline writes
@@ -138,7 +94,7 @@ await p.keyboard.down('c');ok('uni text presses no touch key',(await tch()).on==
 await p.evaluate(o=>st(o,'x'),(await tch()).st);let q=await tch();ok('whole word on the Uni answers a vowel drill',q.n===1&&q.ok===1);
 await p.evaluate(()=>st('*','',1));ok('undo is no answer',(await tch()).n===1);await p.click('#back');await p.waitForTimeout(80);
 ok('no page errors',!errs.length);
-await p.setViewportSize({width:390,height:800});for(const h of ['write','progress','practice']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(80);ok('fits phone '+h,await p.evaluate(()=>document.documentElement.scrollWidth<=390))}
+await p.setViewportSize({width:390,height:800});for(const h of ['chapters','progress','practice']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(80);ok('fits phone '+h,await p.evaluate(()=>document.documentElement.scrollWidth<=390))}
 const n=await c.newPage();await n.setViewportSize({width:390,height:800});await n.goto(PAGE);await n.evaluate(()=>localStorage.clear());await n.reload();
 ok('starts closed on a phone',!await n.isVisible('#sbody'));await n.click('#ttoggle');await n.reload();ok('remembers open',await n.isVisible('#sbody'));
 await n.evaluate(()=>location.hash='touch');await n.waitForTimeout(80);ok('hidden over touch drills on a phone',!await n.isVisible('#side'));
@@ -151,7 +107,7 @@ ok('read chapters come last, in book order',s1.at(-1)==='Already read:5,6'&&s1.a
 await n.evaluate(()=>location.hash='chapters');await n.waitForTimeout(60);const p1=await parts();console.log(p1);ok('chapters page too',/^Already read2\/\d+:5,6$/.test(p1.at(-1)));
 await n.click('#parts [data-c="lw-ch5"]');await n.click('#parts [data-c="lw-ch6"]');ok('unticking puts them back',JSON.stringify([await secs(),await parts()])===JSON.stringify([s0,p0]))}
 // on a touch screen the page scrolls above the tape, which stays at the bottom edge without position:fixed
-{const m=await b.newContext({viewport:{width:375,height:812},hasTouch:true,isMobile:true});await m.route(/^https?:/,x=>x.abort());const q=await m.newPage();await q.goto(PAGE+'#write');
+{const m=await b.newContext({viewport:{width:375,height:812},hasTouch:true,isMobile:true});await m.route(/^https?:/,x=>x.abort());const q=await m.newPage();await q.goto(PAGE+'#chapters');
 const box=s=>q.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return{t:Math.round(r.top),b:Math.round(r.bottom)}},s),shot=async n=>{if(process.env.SHOT)await q.screenshot({path:process.env.SHOT+n+'.png'})};
 const low=async()=>{const a=await box('#side'),v=await q.evaluate(()=>innerHeight);return a.b===v&&a.t<v-40};
 ok('touch: tape in view without scrolling',await low()&&(await box('#page')).b===(await box('#side')).t&&await q.evaluate(()=>getComputedStyle(document.querySelector('#side')).position==='static'));await shot(1);

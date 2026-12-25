@@ -2,7 +2,7 @@
 
 **Open the app: <https://nilscc.github.io/steno-practice/>**
 
-Drills, free writing and a live paper tape for learning [Lapwing](https://lapwing.aerick.ca) steno theory. One static page, no account. Progress stays in the browser, can be exported and imported as JSON, and can be kept in a private GitHub repo.
+Drills and a live paper tape for learning [Lapwing](https://lapwing.aerick.ca) steno theory. One static page, no account. Progress stays in the browser, can be exported and imported as JSON, and can be kept in a private GitHub repo.
 
 ## Touch drills
 
@@ -16,9 +16,9 @@ The app uses the best input it can get:
 2. **Local helper.** For Firefox and Zen. A small program reads the keyboard and passes its strokes to the page.
 3. **WebHID.** Chrome, Edge and Chromium read the keyboard directly. Press **Connect Uni**.
 
-With 2 and 3 the app sees every stroke, so it can show a real tape in a sidebar beside every page, name the wrong keys and compare your outlines with shorter ones. Both read the paper tape events of the [Javelin](https://github.com/jthlim/javelin-steno) firmware. The keyboard picture is The Uni v4.
+With 2 and 3 the app sees every stroke, so it can show a real tape in a sidebar beside every page, and name the wrong keys. Both read the paper tape events of the [Javelin](https://github.com/jthlim/javelin-steno) firmware. The keyboard picture is The Uni v4.
 
-In Free writing the sidebar suggests outlines on every undo, moves on to others when the same word comes out again, and looks up words you fingerspell or type. Words that needed a lookup are counted and can be drilled. A word without an outline can get a free one, saved in the user dictionary on the Uni.
+Hints while you write anywhere are the job of the separate [overlay](https://github.com/nilscc/steno).
 
 ## Progress in a GitHub repo
 
@@ -40,7 +40,7 @@ The hosted build is a PWA: it can be installed and works offline. Open copies lo
 
 Then open <http://localhost:8321>. To use the hosted page with it, name its address: `--allow-origin https://name.github.io`.
 
-The helper listens on this computer only and refuses every other site. It opens the keyboard only while the app is open, and stores nothing. The app can look up words and outlines through it and save a new outline to the keyboard's user dictionary, nothing else.
+The helper listens on this computer only and refuses every other site. It opens the keyboard only while the app is open, and stores nothing. The page cannot send commands to the keyboard through it.
 
 On NixOS, as a flake input:
 
@@ -57,10 +57,10 @@ The module also adds the udev rule that Chromium needs.
 `data/` is generated from the book and its dictionary:
 
     python3 tools/drills.py path/to/lapwing-for-beginners path/to/lapwing-base.json data/lw.json
-    python3 tools/briefs.py path/to/lapwing-base.json data/lw.json data/briefs.json
-    python3 tools/words.py path/to/lapwing-base.json data/lw.json data/words.txt    # needs pip install wordfreq
-    python3 tools/parts.py path/to/lapwing-base.json data/lw.json data/briefs.json data/words.txt data/parts.txt
+    python3 tools/parts.py path/to/lapwing-base.json data/parts.txt
     python3 tools/touch.py path/to/lapwing-for-beginners path/to/lapwing-base.json data/lw.json data/touch.json
+
+`tools/words.py` makes the word list of the overlay and is not used here.
 
 ## Tests
 
@@ -68,4 +68,4 @@ The module also adds the udev rule that Chromium needs.
 
 ## Licence
 
-GPL v3, see `LICENSE`. The drills, sentences and briefs come from [Lapwing for Beginners](https://github.com/aerickt/lapwing-for-beginners) by Aerick (GPL v3). The dictionary data comes from [plover-lapwing-aio](https://github.com/aerickt/plover-lapwing-aio) by Aerick (MIT, see `data/LICENSE-lapwing-dictionary.txt`). `data/words.txt` is sorted by word frequency from [wordfreq](https://github.com/rspeer/wordfreq) by Robyn Speer (data CC BY-SA 4.0).
+GPL v3, see `LICENSE`. The drills, sentences and briefs come from [Lapwing for Beginners](https://github.com/aerickt/lapwing-for-beginners) by Aerick (GPL v3). The dictionary data comes from [plover-lapwing-aio](https://github.com/aerickt/plover-lapwing-aio) by Aerick (MIT, see `data/LICENSE-lapwing-dictionary.txt`).

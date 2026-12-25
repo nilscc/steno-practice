@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Steno practice</title>
-<meta name="claude:search" content="A stenography practice app for Lapwing theory beginners using Plover. Pick a chapter drill, type the shown words and sentences with a steno keyboard, and see a steno key diagram hint, accuracy and words per minute. It also has a reading checklist for the Lapwing for Beginners chapters and a progress page with past rounds and most-missed words. In a local copy opened in Chrome it can also read raw strokes from a Javelin steno keyboard over USB and show them on a live paper tape. A free writing page suggests briefs and shorter outlines for the words written. Similar to Typey Type.">
+<meta name="claude:search" content="A stenography practice app for Lapwing theory beginners using Plover. Pick a chapter drill, type the shown words and sentences with a steno keyboard, and see a steno key diagram hint, accuracy and words per minute. It also has a reading checklist for the Lapwing for Beginners chapters and a progress page with past rounds and most-missed words. In a local copy opened in Chrome it can also read raw strokes from a Javelin steno keyboard over USB and show them on a live paper tape. Similar to Typey Type.">
 <!--PWA-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -59,19 +59,7 @@ body{padding-right:var(--sr);padding-bottom:var(--sb)}
 #tape:empty::before,#roll:empty::before{white-space:normal;color:#9a9aa6;font:14px/1.5 "Atkinson Hyperlegible",sans-serif}
 #tape:empty::before{content:"The outlines of your drill words show up here as you type them."}
 #roll:empty::before{content:"Write something on the Uni."}
-#sug{flex:0 1 auto;min-height:0;overflow:auto;padding:12px 14px;border-bottom:1px solid #2c2c33;font-size:14px}
-#sug h3{font-size:18px;overflow-wrap:anywhere}#sug p{margin:6px 0;color:#b9b9c3}
-.sugh{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#sug .row2{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:transparent;border-color:transparent;padding:4px 8px;margin:0 -8px;width:calc(100% + 16px)}
-#sug .row2:hover,#sug .row2:focus-visible,#sug .row2[aria-pressed=true]{background:#24242a;border-color:#3a3a43}
-#sug .row2 span{overflow-wrap:anywhere}#sug .row2 b{font-family:"Space Grotesk",sans-serif;letter-spacing:.03em;text-align:right;overflow-wrap:anywhere}
-#sug .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-#sug .chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-#sug button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-#sug button:disabled{opacity:.5;cursor:default}
-/* Suggestions come first: the last stroke makes room for them, and the tape keeps a few lines */
-.sctl,#lastk{flex:none}#sug:not([hidden])~#lastk{display:none!important}
-#sug:not([hidden])~#roll,#sug:not([hidden])~#tape{flex:1 0 64px}
+.sctl,#lastk{flex:none}
 #lastk{display:none;border-top:1px solid #2c2c33;padding:12px 14px}.raw #lastk{display:block}
 #lastk .kbhead{margin-bottom:8px}#lastk .stroke{font-size:20px}#lastk .k{font-size:12px;border-radius:4px}
 .tscroll{flex:1;overflow:auto;padding:8px 14px 16px;font:14px/1.5 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;white-space:pre}
@@ -86,9 +74,6 @@ body{padding-right:var(--sr);padding-bottom:var(--sb)}
 .sclosed #side .thead{writing-mode:horizontal-tb;justify-content:space-between;height:auto;padding:0 14px}
 .chev{transform:rotate(90deg)}.sclosed .chev{transform:rotate(-90deg)}
 .raw #lastk{display:none}
-/* docked there is width instead of height */
-#sug:not([hidden])~.rollhead{display:none}#sug:not([hidden])~#roll,#sug:not([hidden])~#tape{flex-basis:30px}
-#sug .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:0 28px}
 #touch:not([hidden])~#side{display:none}}
 /* Phones and tablets: the window itself never scrolls. The page scrolls in #page and the tape sits below it as an ordinary
    block, because iOS lets position:fixed bars drift up from the bottom edge. --vh: see fitShell() */
@@ -169,8 +154,6 @@ body{display:flex;flex-direction:column;height:var(--vh,100dvh);padding-bottom:0
 #rawmsg.bad{border-color:#ff6b5e;color:#ff9a88}
 body.raw #typed{display:none}body.raw #rawmsg{display:flex}
 #src{font-size:13px;color:#b9b9c3;align-self:center}
-.tapebox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:860px){.tapebox{grid-template-columns:minmax(0,1fr)}}
 .rollhead{flex:none;padding:8px 14px;border-bottom:1px solid #2c2c33;color:#9a9aa6}
 .rollhead,#roll,#tape{font:13px/1.55 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;white-space:pre}
 #roll{flex:1;min-height:0;overflow:auto;padding:8px 14px 16px}
@@ -181,14 +164,6 @@ body.raw #typed{display:none}body.raw #rawmsg{display:flex}
 #roll .undo,#roll .miss{color:#ff9a88}#roll .gone{color:#7d7d88}#roll .gone .rt{text-decoration:line-through}
 .ghf{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.ghf label{flex:1 1 240px;font-size:14px;color:var(--mute)}
 .ghf input{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.scroll{overflow-x:auto}
-#ftext{min-height:260px;font:18px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;padding:16px}
-#fhint{background:var(--band);color:var(--bandink);border-radius:16px;padding:18px}
-#fhint h3{font-size:24px}#fhint p{margin:6px 0 14px;overflow-wrap:anywhere}#fhint b{font-family:"Space Grotesk",sans-serif;letter-spacing:.03em}
-:is(#flist,#llist) tbody tr{cursor:pointer}:is(#flist,#llist) tbody tr:hover,:is(#flist,#llist) tr.lock{background:var(--soft)}:is(#flist,#llist) tr.lock td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
-:is(#flist,#llist) td .w{background:none;border:0;padding:0;text-align:left;font-size:16px}
-:is(#flist,#llist) td.s{overflow-wrap:anywhere}:is(#flist,#llist) button{min-height:36px;padding:0 10px;font-size:14px}
 /* lessons */
 .sec{padding:32px 0}
 .sec h2{font-size:28px;margin-bottom:6px}
@@ -263,7 +238,6 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
   <nav aria-label="Sections">
     <a href="#practice" data-v="practice">Practice</a>
     <a href="#touch" data-v="touch">Touch drills</a>
-    <a href="#write" data-v="write">Free writing</a>
     <a href="#chapters" data-v="chapters">Chapters</a>
     <a href="#progress" data-v="progress">Progress</a>
   </nav>
@@ -327,21 +301,6 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
   </div>
 </div>
 
-<section class="view" id="v-write"><div class="sec"><div class="wrap">
-  <h2>Free writing</h2>
-  <p class="sub" id="fnote"></p>
-  <div class="tapebox">
-    <div><textarea id="ftext" aria-label="Write freely" placeholder="Write anything" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
-    <div class="ctrl"><button id="fclear">Clear text</button></div></div>
-    <div id="fhint" role="status"></div>
-  </div>
-  <div class="clink" style="margin:30px 0 8px"><h3 style="font-size:20px">Worth learning, most strokes saved first</h3><button id="fdrill" class="pri" hidden>Drill these</button></div>
-  <div id="flist"></div>
-  <div class="clink" style="margin:30px 0 8px"><h3 style="font-size:20px">Looked up most often</h3><button id="ldrill" class="pri" hidden>Drill these</button></div>
-  <div id="llist"></div>
-</div></div></section>
-
-
 <section class="view" id="v-chapters"><div class="sec"><div class="wrap">
   <h2>Lapwing for Beginners</h2>
   <p class="sub">Tick a chapter once you've read it and done its practice. Links open the chapter.</p>
@@ -395,7 +354,6 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
   <div class="sbody" id="sbody">
     <div class="sctl"><p id="unote" role="status"></p>
       <div><button id="uconn">Connect Uni</button><button id="udis" hidden>Disconnect</button><button id="rcopy">Copy</button><button id="rclear">Clear</button><span id="rcount" role="status">0 strokes</span></div></div>
-    <section id="sug" aria-label="Suggestions" hidden></section>
     <div class="rollhead">#STKPWHRAO*EUFRPBLGTSDZ</div>
     <div id="roll" tabindex="0" aria-label="Strokes"></div>
     <div class="tscroll" id="tape" tabindex="0" aria-label="Outlines of the drill"></div>
@@ -406,10 +364,8 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
 __TOUCH_HTML__</template>
 
 <script id="data" type="application/json">__DATA__</script>
-<script id="words" type="text/plain">__WORDS__</script>
 <script id="partials" type="text/plain">__PARTS__</script>
 <script id="touchdata" type="application/json">__TOUCH_DATA__</script>
-<script id="briefs" type="application/json">__BRIEFS__</script>
 <script>
 {
 const D=JSON.parse(document.getElementById('data').textContent);
@@ -425,8 +381,8 @@ const PARTS=[
 const BR=w=>w.concat(w.slice().reverse());
 const TREE=[
  ...D.lw.map(c=>({id:c.id,sec:c.sec,t:c.t,n:c.n,url:'https://lapwing.aerick.ca/Chapter-'+String(c.n).padStart(2,'0')+'.html',subs:c.subs})),
- {id:'look',sec:'Review',t:'Looked-up words',d:'Words you had to look up in Free writing, most often first.',subs:[]},
- {id:'short',sec:'Review',t:'Shorter outlines',d:'Briefs and shorter outlines found in Free writing.',subs:[]},
+ {id:'look',sec:'Review',t:'Looked-up words',d:'Words you once had to look up, most often first.',subs:[]},
+ {id:'short',sec:'Review',t:'Shorter outlines',d:'Briefs and shorter outlines for words you wrote.',subs:[]},
  {id:'missed',sec:'Review',t:'Words you miss',d:'Your most-missed words so far, worst first.',subs:[]}
 ];
 function findL(id){
@@ -490,10 +446,10 @@ async function connect(){
 // ---------- routing ----------
 function route(){
   if(location.hash==='#tape'){openSide();history.replaceState(null,'','#practice')} // old address of the tape page
-  const v=(location.hash||'#practice').slice(1);const ok=['practice','touch','write','chapters','progress'].includes(v)?v:'practice';
+  const v=(location.hash||'#practice').slice(1);const ok=['practice','touch','chapters','progress'].includes(v)?v:'practice';
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+ok));
   document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(ok==='progress')renderProgress();if(ok==='chapters')renderChapters();if(ok==='write'){renderFree();$('#ftext').focus({preventScroll:true})}
+  if(ok==='progress')renderProgress();if(ok==='chapters')renderChapters();
   if(ok==='touch')Touch.open();else Touch.close();
   tapeUI();
 }
@@ -546,7 +502,6 @@ const hidState=()=>{
 function uniUI(note){
   document.body.classList.toggle('raw',U.on);
   const b=$('#uni');b.classList.toggle('on',U.on);b.textContent=U.on?'Uni connected':'Connect Uni';
-  $('#fnote').textContent=U.on?'Write anything with the Uni. Each outline you use is compared with the Lapwing dictionary, and shorter ones for the same word or phrase show up beside the text.':'Write anything. Words and phrases with a shorter outline in the Lapwing dictionary show up beside the text. Connect the Uni to compare with the strokes you really used.';
   $('#src').textContent=U.on?'Reading strokes from the Uni':'Reading typed text';
   const h=hidState(),chrome='Chrome, Edge or Chromium';
   $('#uconn').hidden=h==='blocked'||U.on||U.helper;$('#udis').hidden=!U.on||U.helper;
@@ -557,7 +512,7 @@ function uniUI(note){
     :h==='blocked'?'This hosted page cannot use USB devices, so drills read the typed text. For raw strokes, open the local copy of this app (steno-practice.html) in '+chrome+', or run the helper and open http://localhost:8321 in any browser. Export and Import on the Progress page bring your progress along.'
     :h==='none'?'This browser cannot read USB keyboards itself, so drills read the typed text. For raw strokes, start the helper on this computer and press Connect Uni, or use '+chrome+'.'
     :'Connect the Uni to read its strokes directly. Pick "The Uni (Javelin)" in the browser\'s list.');
-  $('#unote').hidden=!$('#unote').textContent;tapeUI();renderSug();
+  $('#unote').hidden=!$('#unote').textContent;tapeUI();
   if(R&&R.words&&R.words.length&&!R.done&&!$('#run').hidden)renderDrill();
 }
 function fields(s){
@@ -622,20 +577,6 @@ async function detach(){
 const quiet=()=>send1('disable_events paper_tape button_state').catch(()=>{});
 addEventListener('pagehide',()=>{if(U.dev&&U.on)quiet()});
 addEventListener('pageshow',e=>{if(e.persisted&&U.dev&&U.on)events().catch(()=>{})});
-// The three things the app asks of the Uni's dictionaries. The helper knows only these too.
-const ASK={word:w=>'lookup '+w,outline:o=>'lookup_stroke '+o,add:(o,w)=>'add_user_entry '+o+' '+w};
-const OLD_HELPER='The helper on this computer is too old for this. Update it and start it again.';
-let askN=0;const asks=new Map();
-function ask(q,a,b){
-  if(!U.on)return Promise.reject(new Error('The Uni is not connected.'));
-  if(!U.helper)return send(ASK[q](a,b));
-  if(!(U.v>=2))return Promise.reject(new Error(OLD_HELPER));
-  const id=++askN;
-  return new Promise((ok,no)=>{
-    const t=setTimeout(()=>{asks.delete(id);no(new Error('The Uni did not answer.'))},3000);
-    asks.set(id,x=>{clearTimeout(t);asks.delete(id);ok(x)});U.ws.send(JSON.stringify({id,q,a,b}));
-  });
-}
 async function connectUni(){
   if(U.helper){openSide();return}
   if(hidState()!=='ok'){openSide();if(hidState()==='none')startHelper(true);return}
@@ -648,7 +589,7 @@ $('#udis').onclick=async()=>{await sendQ.catch(()=>{});if(U.on)await quiet();awa
 // While strokes come in raw, drop the text the Uni types, so it cannot press buttons or scroll the page.
 document.addEventListener('keydown',e=>{
   if(!U.on||e.ctrlKey||e.metaKey||e.altKey)return;
-  const run=!$('#run').hidden;if(!run&&!Touch.isOpen()&&e.key.length>1&&e.key!=='Enter'&&e.key!=='Backspace'&&!CAP)return; // arrows and paging still scroll
+  const run=!$('#run').hidden;if(!run&&!Touch.isOpen()&&e.key.length>1&&e.key!=='Enter'&&e.key!=='Backspace')return; // arrows and paging still scroll
   if(e.key==='Tab'||e.key==='Escape'||(e.key==='Enter'&&run&&R.done))return;
   if(document.activeElement.matches('button,select,a,input,textarea'))return;
   e.preventDefault();e.stopPropagation();
@@ -672,7 +613,7 @@ function showHeld(){
 const rollLine=o=>{const on=parseRaw(o);return ORDER.map((k,i)=>on.has(k)?OL[i]:' ').join('')};
 const ROLL=[];
 // The sidebar opens as last left, or closed on a narrow screen. openSide() is for this visit only.
-const NARROW=matchMedia('(max-width:1100px)');var sideOpen=null,SUG=null,CAP=false; // SUG, CAP: see suggestions below
+const NARROW=matchMedia('(max-width:1100px)');let sideOpen=null;
 const HANDHELD=matchMedia('(max-width:1100px) and (pointer:coarse)');
 // On phones and tablets the page and the tape share the space above the on-screen keyboard. iOS shifts the window when the keyboard
 // opens and may leave it shifted or a little short afterwards, so put it back and only trust a large difference in height.
@@ -691,8 +632,6 @@ function tapeUI(){
   h.toggle('sclosed',c);$('#ttoggle').setAttribute('aria-expanded',String(!c));
   const was=h.contains('showroll'),roll=U.on||(ROLL.length>0&&$('#run').hidden);h.toggle('showroll',roll);
   if(roll&&!was)$('#roll').scrollTop=1e9;
-  if(CAP&&(location.hash!=='#write'||!U.on))capEnd();
-  $('#sug').hidden=!SUG||location.hash!=='#write'||!$('#run').hidden;
 }
 function openSide(){sideOpen=true;tapeUI()}
 NARROW.addEventListener('change',tapeUI);
@@ -712,10 +651,8 @@ function onStroke(o,t,u){
   if(undo&&u){let i=ROLL.length-1;while(i>=0&&(ROLL[i].undo||ROLL[i].g))i--;if(i>=0){ROLL[i].g=1;const row=$('#roll').children[i];if(row)row.classList.add('gone')}}
   addRoll(o,t,undo,0,gap);
   spent=held.size>0;$('#rollkb').innerHTML=kbHTML(parseRaw(o));$('#rollst').textContent=o;
-  if(CAP)capStroke(o);
-  else if(!$('#run').hidden){if(R.words.length&&!R.done)judge(o,t,u)}
+  if(!$('#run').hidden){if(R.words.length&&!R.done)judge(o,t,u)}
   else if(Touch.isOpen())Touch.stroke(o);
-  else if(location.hash==='#write'){const was=SEG.slice();freeStroke(o,t,u);watch(o,was)}
 }
 // Rows of the tape survive an update of the app (see updates below)
 const RK='steno-practice-roll';
@@ -787,322 +724,15 @@ function startHelper(asked){
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
     if(m.k==='ev')onBlock(m.b);
-    else if(m.k==='re'){const f=asks.get(m.id);if(f)f(m.b)}
-    else if(m.k==='uni'){if(m.on!==U.on)U.last=0;U.on=m.on;U.why=m.why;U.v=m.v||1;if(!m.on)onButtons('');uniUI()}
+    else if(m.k==='uni'){if(m.on!==U.on)U.last=0;U.on=m.on;U.why=m.why;if(!m.on)onButtons('');uniUI()}
   };
   ws.onclose=gone;
 }
 if(LOCAL)startHelper();else{startHid();try{if(hidState()==='none'&&localStorage.getItem(HK))startHelper()}catch(e){}}
-// ---------- free writing: shorter outlines for what was written ----------
-// BR: text -> [strokes in its longest outline, outline, ...]; "!" marks an outline from the book. Built by lapwing/briefs.py.
-let BRF=null;
-const brf=()=>BRF||(BRF=new Map(Object.entries(JSON.parse($('#briefs').textContent))));
-const find=w=>{const m=brf();if(m.has(w))return [w,m.get(w)];const l=w.toLowerCase();return m.has(l)?[l,m.get(l)]:null};
-const nst=o=>o.split('/').length;
-const short=()=>S.short||(S.short={});
-const shortWords=()=>Object.entries(short()).filter(([,x])=>!x.x).sort((a,b)=>b[1].v-a[1].v).slice(0,60).map(([w,x])=>w.replace(/ /g,'\u00a0')+'\t'+x.o);
-let SEG=[],HIST=[],lastHint=null,PEND=null,REDO=null; // PEND: the hint the last stroke gave, taken back if the word goes on. REDO: the same after an undo, so writing the word again counts once
-const lookRows=()=>Object.entries(S.look||{}).sort((a,b)=>b[1].n-a[1].n);
-const lookWords=()=>lookRows().slice(0,60).map(([w,x])=>w+'\t'+x.o);
-const sfx=t=>t.match(/^\{\^([a-z']+)\}$/i);
-const plainT=t=>/^[A-Za-z][A-Za-z' -]*$/.test(t);
-function joined(a,b){return [a+b,a.replace(/e$/,'')+b,a.replace(/y$/,'i')+b,a+a.slice(-1)+b]}
-// Turn the last translations into words: [{alts:[possible spellings], outline}], newest last. A word plus {^ing} is one word.
-function wordsFrom(seg){
-  const out=[];
-  for(const s of seg){
-    const m=sfx(s.t),p=out[out.length-1];
-    if(m&&p)out[out.length-1]={alts:p.alts.flatMap(a=>joined(a,m[1])),o:p.o+'/'+s.o};
-    else if(plainT(s.t))out.push({alts:[s.t],o:s.o});
-    else out.push(null);
-  }
-  return out;
-}
-const unhint=p=>{if(p.old)short()[p.w]={...p.old};else delete short()[p.w]};
-function freeStroke(o,t,u){
-  if(PEND&&o==='*')REDO=PEND; // an undo keeps the hint
-  else if(PEND&&u){unhint(PEND);if(lastHint&&lastHint.w===PEND.w)lastHint=PEND.prev;save();renderFree()}
-  PEND=null;
-  if(o==='*'){while(u-->0&&HIST.length)SEG=HIST.pop();return}
-  HIST.push(SEG.slice());if(HIST.length>200)HIST.shift();
-  if(REDO&&HIST.length>REDO.at)REDO=null;
-  const old=u?SEG.splice(-u):[];
-  SEG.push({t:t.trim(),o:old.map(s=>s.o).concat(o).join('/')});if(SEG.length>30)SEG.shift();
-  const ws=wordsFrom(SEG);
-  // longest phrase first, then the single word
-  for(let k=Math.min(5,ws.length);k>0;k--){
-    const g=ws.slice(-k);if(g.includes(null))continue;
-    const used=g.map(x=>x.o).join('/');
-    const tries=k===1?g[0].alts:[g.map(x=>x.alts[0]).join(' ')];
-    for(const w of tries){
-      const f=find(w);if(!f)continue;
-      const best=f[1].slice(1).filter(x=>nst(x)<nst(used));
-      if(best.length){const x=short()[f[0]];if(x&&x.x)return;
-        if(REDO&&REDO.w===f[0]){PEND=REDO;unhint(PEND)}else PEND={w:f[0],old:x&&{...x},prev:lastHint};
-        REDO=null;PEND.at=HIST.length;hint(f[0],best,used);return}
-    }
-  }
-}
-// Without the Uni there are no strokes, so look at the text and compare with the longest outline.
-let seen=0;
-function freeText(v){
-  if(v.length<seen)seen=v.length;
-  const m=v.match(/^[\s\S]*[\s.,;:?!]/);if(!m||m[0].length<=seen)return;
-  const fresh=v.slice(seen,m[0].length);let pos=seen;seen=m[0].length;
-  for(const tk of fresh.match(/\S+\s*|\s+/g)||[]){
-    pos+=tk.length;const w=tk.replace(/[^A-Za-z'-]+$/,'').replace(/^[^A-Za-z]+/,'');if(!w)continue;
-    const before=(v.slice(0,pos).split(/[.,;:?!\n]+(?=\s|$)/).filter(x=>x.trim()).pop()||'').trim().split(/\s+/);
-    let done=false;
-    for(let k=Math.min(5,before.length);k>0&&!done;k--){
-      const p=k===1?w:before.slice(-k).join(' '),f=find(p);
-      if(f){hint(f[0],f[1].slice(1),'');done=true}
-    }
-  }
-}
-function hint(w,best,used){
-  const L=short(),x=L[w];if(x&&x.x)return;
-  const o=best[0].replace('!','');const save1=(used?nst(used):find(w)[1][0])-nst(o);
-  L[w]={o,n:(x?x.n:0)+1,v:(x?x.v:0)+save1,u:used||(x&&x.u)||'',b:best[0].endsWith('!')?1:0};
-  const ks=Object.keys(L);if(ks.length>300){const d=ks.filter(k=>!L[k].x&&k!==w).sort((a,b)=>L[a].v-L[b].v)[0];if(d)delete L[d]}
-  lastHint={w,used,best};peek=null;save();renderFree();
-}
-let peek=null; // the entry under the pointer, shown instead of the last hint
-function renderHint(){
-  const h=peek||lastHint,el=$('#fhint');
-  document.querySelectorAll('#flist tr[data-w],#llist tr[data-w],#sug [data-w]').forEach(x=>{const on=!!(lastHint&&lastHint.lock&&lastHint.w===x.dataset.w&&lastHint.best[0]===x.dataset.o);x.classList.toggle('lock',on);if(x.tagName==='BUTTON')x.setAttribute('aria-pressed',on)});
-  if(h){
-    const all=h.best.map(b=>b.replace('!','')),o=all[0],f=find(h.w),longer=h.used&&nst(h.used)>nst(o);
-    el.innerHTML=`<h3>${esc(h.w)}</h3><p>${longer?`You wrote <b>${esc(h.used)}</b> (${nst(h.used)} strokes). `:h.plain||!f?'':`Up to ${f[1][0]} strokes in the dictionary. `}${longer||(f&&!h.plain)?'Shorter':'Outline'}: <b>${esc(all.join(' or '))}</b>${h.best[0].endsWith('!')?', from the book':''}</p>
-      <div class="kbs ${nst(o)>1?'multi':''}">${o.split('/').map(p=>kbHTML(parseRaw(p))).join('')}</div>`;
-  }else el.innerHTML='<h3>Hints show up here</h3><p>Write a word or phrase that has a shorter outline, for example "government" or "in the".</p>';
-}
-const pinOf=x=>{const w=x.dataset.w,o=x.dataset.o,e=short()[w],mine=!!x.closest('#flist');return {w,best:[o],used:mine&&e?e.u:'',plain:!mine,lock:true}};
-for(const id of ['#flist','#llist','#sug']){
-  const box=$(id);
-  box.addEventListener('mouseover',e=>{const x=e.target.closest('[data-w]');if(x){peek=pinOf(x);renderHint()}else if(peek){peek=null;renderHint()}});
-  box.addEventListener('mouseleave',()=>{if(peek){peek=null;renderHint()}});
-  box.addEventListener('mousedown',e=>{if(!e.target.closest('input'))e.preventDefault()}); // keep writing in the text field
-}
-const pin=x=>{lastHint=pinOf(x);peek=null;renderHint()};
-function renderFree(){
-  const rows=Object.entries(short()).filter(([,x])=>!x.x).sort((a,b)=>b[1].v-a[1].v);
-  $('#flist').innerHTML=rows.length?`<div class="scroll"><table><thead><tr><th>Text</th><th>You wrote</th><th>Shorter</th><th>Times</th><th><span class="vh">Hide</span></th></tr></thead><tbody>${rows.slice(0,40).map(([w,x])=>`<tr data-w="${esc(w)}" data-o="${esc(x.o+(x.b?'!':''))}"><td><button class="w">${esc(w)}</button></td><td class="s">${esc(x.u||'')}</td><td class="s">${esc(x.o)}</td><td>${x.n}</td><td><button data-hide="${esc(w)}" aria-label="Do not suggest ${esc(w)} again">Hide</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Nothing yet.</p>';
-  $('#fdrill').hidden=!rows.length;
-  const lr=lookRows();$('#ldrill').hidden=!lr.length;
-  $('#llist').innerHTML=lr.length?`<div class="scroll"><table><thead><tr><th>Text</th><th>Outline</th><th>Times</th><th><span class="vh">Remove</span></th></tr></thead><tbody>${lr.slice(0,20).map(([w,x])=>`<tr data-w="${esc(w)}" data-o="${esc(x.o)}"><td><button class="w">${esc(w)}</button></td><td class="s">${esc(x.o)}</td><td>${x.n}</td><td><button data-del="${esc(w)}" aria-label="Remove ${esc(w)}">Remove</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Words you needed the suggestions for show up here once you have written them.</p>';
-  renderHint();
-}
-$('#flist').onclick=e=>{const b=e.target.closest('[data-hide]');if(!b){const x=e.target.closest('tr[data-w]');if(x)pin(x);return}
-  peek=null;const x=short()[b.dataset.hide];if(x)x.x=1;if(lastHint&&lastHint.w===b.dataset.hide)lastHint=null;save();renderFree()};
-$('#fdrill').onclick=()=>pick('short');
-$('#llist').onclick=e=>{const b=e.target.closest('[data-del]');if(b){delete S.look[b.dataset.del];peek=null;LAST=null;save();renderFree();return}const x=e.target.closest('tr[data-w]');if(x)pin(x)};
-$('#ldrill').onclick=()=>pick('look');
-const FT='steno-practice-free'; // the draft stays in this browser only
-try{$('#ftext').value=localStorage.getItem(FT)||'';seen=$('#ftext').value.length}catch(e){}
-$('#ftext').addEventListener('input',e=>{const v=e.target.value;try{localStorage.setItem(FT,v)}catch(x){}if(!U.on)freeText(v);else seen=v.length;typedWord(e.target)});
-$('#fclear').onclick=()=>{$('#ftext').value='';try{localStorage.removeItem(FT)}catch(e){}seen=0;SEG=[];HIST=[];TRY=LAST=null;lastHint=null;SUG=null;tapeUI();renderFree();$('#ftext').focus()};
-// ---------- suggestions in the sidebar while writing freely ----------
-__SUGGEST_JS__
-// SUG: {k:'spell', w, rows, free, out, msg} for a word written letter by letter, {k:'stuck', rows} after failed attempts.
-// TRY: the attempts at one spot. at: strokes before it, prev: the last text before it, list: what was undone,
-// shown: suggestions on screen, skip: suggestions already passed over, seen: all words suggested so far.
-// LAST: the word accepted last, to take that back if it turns out to be half a word or is undone.
-let TRY=null,LAST=null,sugN=0,sugT=0,typT=0;
-const words=()=>{if(!Suggest.loaded())Suggest.load($('#words').textContent);return Suggest};
-const letter=t=>(t.match(/^(?:\{\^ \^\})?(?:\{>\})?\{&(\p{L}{1,2})\}$/u)||[])[1];
-function spelled(seg=SEG){let w='';for(let i=seg.length-1;i>=0;i--){const c=letter(seg[i].t);if(!c)break;w=c+w;if(seg[i].t.startsWith('{^ ^}'))break}return w}
-const lastOf=l=>l[l.length-1]||null;
-const newTry=()=>({at:HIST.length,prev:lastOf(SEG),list:[],shown:[],skip:new Set(),seen:new Set(),since:0,again:false});
-function watch(o,was){
-  if(LAST){
-    if(!SEG.includes(LAST.seg)){
-      if(LAST.w){if(LAST.old)S.look[LAST.w]=LAST.old;else delete S.look[LAST.w];save();renderFree()}
-      TRY=LAST.try;if(!SUG)SUG=LAST.sug;LAST=null;renderSug();
-    }else if(SEG.length>25&&SEG.indexOf(LAST.seg)<4)LAST=null; // about to drop out of SEG
-  }
-  if(o==='*')undone(was);else written(was);
-}
-function undone(was){
-  if(was.length===SEG.length&&lastOf(was)===lastOf(SEG))return;
-  const gone=was.length>SEG.length?was.slice(SEG.length):was.slice(-1),at=HIST.length;
-  if(gone.every(x=>letter(x.t))){ // spelled to look it up: the result stays while the letters are taken back
-    const seen=SUG&&SUG.k==='spell'?SUG.rows.map(x=>x.w.toLowerCase()):[];
-    TRY=newTry();for(const w of seen)TRY.seen.add(w);
-    return;
-  }
-  if(gone.every(x=>/^[{=]/.test(x.t)&&!sfx(x.t)))return; // punctuation and commands
-  const a={o:gone.map(x=>x.o).join('/'),t:gone.map(x=>x.t).join(' ')},l=TRY&&lastOf(TRY.list);
-  if(l&&!TRY.since){ // one more undo of the same attempt: a longer word, or back to an earlier one
-    if(!l.o.startsWith(a.o+'/')){l.o=a.o+'/'+l.o;l.t=a.t+' '+l.t;l.first=a.o}
-  }else if(TRY&&Math.abs(at-TRY.at)<3){ // all attempts start at the same stroke
-    if(at>TRY.at)a.o=[...SEG.map(x=>x.o).join('/').split('/').slice(TRY.at-at),a.o].join('/');
-    else if(at<TRY.at){const pre=a.o.split('/').slice(0,TRY.at-at).join('/');for(const x of TRY.list)x.o=pre+'/'+x.o}
-    if(!TRY.again&&TRY.list.some(x=>sameTry(x,a)))passOver();
-    if(!TRY.list.some(x=>sameTry(x,a)))TRY.list.push(a);
-  }else{TRY=newTry();TRY.list.push(a)}
-  if(at<=TRY.at){TRY.at=at;TRY.prev=lastOf(SEG)}
-  TRY.since=0;TRY.again=false;suggest();
-}
-const sameTry=(x,y)=>x.o===y.o||(!!x.t&&x.t===y.t);
-const passOver=()=>{for(const x of TRY.shown)TRY.skip.add(x.w)};
-function written(was){
-  const spelt=letter(lastOf(SEG)?lastOf(SEG).t:'')?'':spelled(was);
-  if(lastOf(SEG)&&letter(lastOf(SEG).t)){TRY=null;lookUp(spelled());return}
-  if(spelt.length>1){ // the spelled word is finished
-    const x=SUG&&SUG.k==='spell'&&SUG.w===spelt&&SUG.rows.find(x=>x.o.length);
-    accept(x?x.w:'',x?x.o[0]:'',lastOf(was));return;
-  }
-  if(!TRY){hideSug();return}
-  TRY.since++;
-  let from=TRY.prev?SEG.lastIndexOf(TRY.prev)+1:0;
-  if(TRY.prev&&!from){from=SEG.length-1;TRY.prev=SEG[from-1]||null} // the stroke changed the text before the spot too
-  const after=SEG.slice(from),units=wordsFrom(after),k=units.findIndex(x=>x);
-  if(k<0){if(units.length>6){TRY=null;hideSug()}return}
-  const unit=units[k],t=unit.alts.find(w=>words().exact(w).length)||unit.alts[0];
-  if(units.length>k+1){ // the next word has begun, so this one was right
-    const same=TRY.list.some(x=>x.t===t),need=TRY.seen.has(t.toLowerCase())||TRY.list.length>1;
-    accept(!same&&need?t:'',unit.o,after.find((x,i)=>i>=k));return;
-  }
-  if(!TRY.again&&TRY.list.some(x=>sameTry(x,{o:unit.o,t}))){TRY.again=true;passOver();suggest()} // the same word again: offer others
-}
-function accept(w,o,seg){
-  LAST={seg,w,old:w&&S.look&&S.look[w]?{...S.look[w]}:null,try:TRY,sug:SUG};TRY=null;
-  if(w)countLook(w,o);
-  hideSug();
-}
-function countLook(w,o){
-  const L=S.look||(S.look={});L[w]={o,n:(L[w]?L[w].n:0)+1};
-  const ks=Object.keys(L);if(ks.length>300)delete L[ks.filter(k=>k!==w).sort((a,b)=>L[a].n-L[b].n)[0]];
-  save();renderFree();
-}
-// Gone with the next word, unless an outline is being chosen for a new one
-function hideSug(){
-  if(!SUG||SUG.out||SUG.busy||CAP)return;
-  sugN++;clearTimeout(sugT);SUG=null;peek=null;renderSug();renderHint();
-}
-function suggest(){
-  sugN++;clearTimeout(sugT);
-  let l=words().near(TRY.list,6,TRY.skip);
-  if(!l.length&&TRY.skip.size){TRY.skip.clear();l=words().near(TRY.list,6)} // all seen, start over
-  TRY.shown=l;for(const x of l)TRY.seen.add(x.l);
-  SUG=l.length?{k:'stuck',rows:l.map(x=>({w:x.w,o:x.out}))}:null;peek=null;renderSug();renderHint();
-}
-// A word typed on a normal keyboard counts as spelled. With the Uni connected, text that comes with a stroke is not typing.
-function typedWord(el){
-  clearTimeout(typT);
-  typT=setTimeout(()=>{
-    if(U.on&&Date.now()-(U.at||0)<900)return;
-    const m=el.value.slice(0,el.selectionStart).match(/[\p{L}][\p{L}'’-]*$/u);if(m)lookUp(m[0]);
-  },300);
-}
-const unq=x=>{if(x[0]==='"'){try{return JSON.parse(x)}catch(e){return x.slice(1,-1)}}return x};
-const FIELD='("(?:[^"\\\\]|\\\\.)*"|[^,}\\]]*)';
-const outlinesIn=b=>[...b.matchAll(new RegExp('\\{o: '+FIELD,'g'))].map(m=>unq(m[1]));
-// What an outline writes now: {taken:text} if it is an entry, {now:text} if its strokes already write something together, {} if it is free
-async function check(o){
-  const b=(await ask('outline',o)).trim();
-  if(/^ERR/.test(b))throw new Error(b);
-  let m=b.match(new RegExp('^\\[?\\{t: '+FIELD));if(m)return {taken:unq(m[1])};
-  m=b.match(/^t: (.*)$/s);return m?{now:unq(m[1]).trim()}:{};
-}
-async function lookUp(w){
-  if(w.length<2||w.length>40)return;
-  if(SUG&&SUG.k==='spell'&&SUG.w===w)return;
-  if(CAP)capEnd();
-  const n=++sugN,X=words(),known=X.exact(w);clearTimeout(sugT);
-  const rows=known.map(x=>({w:x.w,o:x.o}));
-  const s={k:'spell',w,rows,more:w.length>2?X.starting(w,3).map(x=>({w:x.w,o:x.o[0]})):[],free:null,out:'',msg:''};
-  SUG=s;renderSug();
-  if(U.on){ // the Uni also knows its own user dictionary
-    try{
-      for(const v of new Set([w,...known.map(x=>x.w)])){
-        const os=outlinesIn(await ask('word',v));if(n!==sugN)return;
-        let row=rows.find(x=>x.w===v);if(!os.length)continue;
-        if(!row)rows.push(row={w:v,o:[]});
-        row.o=[...row.o.filter(o=>os.includes(o)),...os.filter(o=>!row.o.includes(o)).sort((a,b)=>a.length-b.length)].slice(0,4);
-      }
-    }catch(e){if(n!==sugN)return;s.msg=e.message}
-    renderSug();
-  }
-  if(!rows.length)sugT=setTimeout(()=>offer(s,n),700); // wait until the word seems complete
-}
-async function offer(s,n){
-  const {full,short}=words().invent(s.w),free=[],busy=[];
-  if(U.on&&!s.msg){
-    try{
-      for(const [list,max] of [[full,2],[short,3]]){
-        let k=0;
-        for(const o of list.slice(0,12)){
-          if(k===max)break;
-          const c=await check(o);if(n!==sugN)return;
-          if(c.taken!==undefined)continue;
-          if(c.now)busy.push(o);else{free.push(o);k++}
-        }
-      }
-    }catch(e){if(n!==sugN)return;s.msg=e.message}
-    s.free=[...free,...busy].slice(0,5);
-  }else s.free=[];
-  renderSug();
-}
-async function choose(o){
-  const s=SUG;s.out=o;s.state=null;s.msg='';renderSug();if(!o)return;
-  try{const c=await check(o);if(SUG!==s||s.out!==o)return;s.state=c}catch(e){if(SUG!==s||s.out!==o)return;s.msg=e.message}
-  renderSug();
-}
-async function saveOutline(){
-  const s=SUG,o=s.out;if(CAP)capEnd();s.busy=true;renderSug();
-  try{
-    const c=await check(o); // never replace an entry, also not one made a moment ago
-    if(c.taken!==undefined){s.state=c}
-    else{
-      const a=(await ask('add',o,s.w)).trim();if(a!=='OK')throw new Error(/Invalid command/.test(a)?'This Uni has no user dictionary.':a.replace(/^ERR /,''));
-      const d=await check(o);if(d.taken!==s.w)throw new Error('The Uni took the entry but does not use it. Is its user dictionary switched on?');
-      s.rows=[{w:s.w,o:[o]}];s.out='';countLook(s.w,o);s.free=null;s.msg='Saved in the user dictionary on the Uni.';
-    }
-  }catch(e){s.msg='Not saved: '+e.message}
-  s.busy=false;renderSug();
-}
-// Writing the outline on the Uni: strokes go here instead of the text until it is done
-function capStart(){CAP=true;$('#ftext').blur();choose('')}
-function capEnd(){CAP=false;if(location.hash==='#write'&&$('#run').hidden)$('#ftext').focus({preventScroll:true});renderSug()}
-function capStroke(o){
-  const l=SUG.out?SUG.out.split('/'):[];
-  if(o==='*')l.pop();else if(l.length<8)l.push(o);
-  choose(l.join('/'));
-}
-function renderSug(){
-  const el=$('#sug'),s=SUG,tape=$('#roll'),stick=tape.scrollHeight-tape.scrollTop-tape.clientHeight<60;tapeUI();if(!s){el.textContent='';return}
-  const row=(w,o,label)=>`<button class="row2" data-w="${esc(w)}" data-o="${esc(o)}"><span>${esc(label)}</span><b>${esc(o)}</b></button>`;
-  const rows=x=>`<div class="rows">${x}</div>`;
-  let h=`<div class="sugh"><h3>${s.k==='stuck'?'Looking for one of these?':esc(s.w)}</h3><button data-a="close" aria-label="Close suggestions">✕</button></div>`;
-  if(s.k==='stuck')h+=rows(s.rows.map(x=>row(x.w,x.o,x.w)).join(''));
-  else{
-    h+=rows(s.rows.map(x=>x.o.map((o,i)=>row(x.w,o,i?'':x.w)).join('')).join(''));
-    if(!s.rows.length){
-      h+='<p>No outline yet.</p>';
-      if(s.free&&!U.on)h+='<p>Connect the Uni to save one for it.</p>';
-      else if(s.free&&!(U.helper&&!(U.v>=2))){
-        const taken=s.state&&s.state.taken!==undefined;
-        h+=(s.free.length?'<p>These are still free:</p>':'')+`<div class="chips">${s.free.map(o=>`<button data-out="${esc(o)}" aria-pressed="${!CAP&&o===s.out}">${esc(o)}</button>`).join('')}<button data-a="cap" aria-pressed="${CAP}">${CAP?'Write it now, * undoes':'Write my own'}</button></div>`;
-        if(s.out)h+=`<p role="status"><b>${esc(s.out)}</b> ${!s.state?'':taken?`is taken by "${esc(s.state.taken)}".`:s.state.now?`is free, but these strokes in a row now write "${esc(s.state.now)}".`:'is free.'}</p><button class="pri" data-a="save" ${!s.state||taken||s.busy?'disabled':''}>Save to the Uni</button>`;
-        if(CAP)h+=' <button data-a="uncap">Cancel</button>';
-      }
-    }
-    if(s.msg)h+=`<p role="status">${esc(s.msg)}</p>`;
-    const more=s.more.filter(x=>!s.rows.some(y=>y.w===x.w));
-    if(more.length)h+='<p>Longer words</p>'+rows(more.map(x=>row(x.w,x.o,x.w)).join(''));
-  }
-  el.innerHTML=h;renderHint();if(stick)tape.scrollTop=1e9;
-}
-$('#sug').onclick=e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.w)pin(b);
-  else if(b.dataset.out){if(CAP)capEnd();choose(b.dataset.out)}
-  else if(b.dataset.a==='cap'){if(!CAP)capStart()}
-  else if(b.dataset.a==='uncap'){SUG.out='';capEnd()}
-  else if(b.dataset.a==='save')saveOutline();
-  else if(b.dataset.a==='close'){sugN++;clearTimeout(sugT);SUG=null;peek=null;if(CAP)capEnd();else renderSug();renderHint()}
-};
+// ---------- collected words ----------
+// Collected by the Free writing page, which is gone. They stay in the progress and can still be drilled.
+const shortWords=()=>Object.entries(S.short||{}).filter(([,x])=>!x.x).sort((a,b)=>b[1].v-a[1].v).slice(0,60).map(([w,x])=>w.replace(/ /g,'\u00a0')+'\t'+x.o);
+const lookWords=()=>Object.entries(S.look||{}).sort((a,b)=>b[1].n-a[1].n).slice(0,60).map(([w,x])=>w+'\t'+x.o);
 // ---------- drill ----------
 function segs(id){
   if(POOL[id])return [{id,w:POOL[id](),shuffle:true}];
@@ -1134,7 +764,7 @@ function newRound(){
 }
 function renderDrill(){
   const st=$('#drill');
-  if(!R.words.length){$('#line').innerHTML='';$('#cur').textContent=R.id==='short'?'No shorter outlines yet':R.id==='look'?'No looked-up words yet':'No missed words yet';showStroke('');$('#lsub').textContent=R.id==='short'||R.id==='look'?'Write in Free writing first, then they collect here.':'Finish a few rounds first, then misses collect here.';meters();return}
+  if(!R.words.length){$('#line').innerHTML='';$('#cur').textContent=R.id==='short'?'No shorter outlines yet':R.id==='look'?'No looked-up words yet':'No missed words yet';showStroke('');$('#lsub').textContent=R.id==='missed'?'Finish a few rounds first, then misses collect here.':'';meters();return}
   const cls=i=>i<R.i?(R.res[i]?'done':'miss'):(i===R.i?'cur':'');
   const join=ids=>ids.map(i=>`${/^[.?:,!]$/.test(R.words[i])?'':' '}<span class="${cls(i)}">${esc(R.words[i])}</span>`).join('').trim();
   const fin=R.i>=R.words.length;
@@ -1242,8 +872,9 @@ function stat(id){const ss=S.sessions.filter(s=>s.lesson===id||(id==='top'&&s.le
 function renderLessons(){
   // Chapters ticked as read move out of their section into one of their own at the end
   const read=p=>!!(p.url&&S.chapters['lw-ch'+p.n]),sec=p=>read(p)?'Already read':p.sec;
-  const secs=[...new Set([...TREE.filter(p=>!read(p)).map(sec),...TREE.filter(read).map(sec)])];
-  $('#lessons').innerHTML=secs.map(sc=>`<h3 class="sech">${esc(sc)}</h3><div class="grid">`+TREE.filter(p=>sec(p)===sc).map(p=>{
+  const list=TREE.filter(p=>!(p.id==='look'||p.id==='short')||POOL[p.id]().length); // nothing new is collected for these two
+  const secs=[...new Set([...list.filter(p=>!read(p)).map(sec),...list.filter(read).map(sec)])];
+  $('#lessons').innerHTML=secs.map(sc=>`<h3 class="sech">${esc(sc)}</h3><div class="grid">`+list.filter(p=>sec(p)===sc).map(p=>{
     const st=stat(p.id);
     const subs=p.subs;
     const total=POOL[p.id]?POOL[p.id]().length:'';
@@ -1381,9 +1012,9 @@ async function ghRun(){
     // S may have moved on while GitHub answered
     const now=canon(S)===canon(mine)?m:merge(copy(S),m,mine);
     const changed=canon(now)!==canon(S);
-    S=Object.assign(blank(),copy(now));S.settings=Object.assign(blank().settings,S.settings);PEND=REDO=null;
+    S=Object.assign(blank(),copy(now));S.settings=Object.assign(blank().settings,S.settings);
     try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(GB,JSON.stringify(m))}catch(e){}
-    if(changed){applySettings();renderAll();renderFree()}else Touch.refresh();
+    if(changed){applySettings();renderAll()}else Touch.refresh();
     return;
   }
 }
@@ -1424,7 +1055,7 @@ document.addEventListener('visibilitychange',()=>{if(!G)return;if(document.hidde
 addEventListener('online',()=>ghSync());
 // ---------- updates (hosted build only) ----------
 const VERSION='__VERSION__';let next='',lastKey=0,busy=false;
-const idle=()=>$('#run').hidden&&!Touch.isOpen()&&!$('#paste').value&&!$('#ghtoken').value&&!ghBusy&&!CAP&&!(SUG&&SUG.out)&&Date.now()-lastKey>20000&&Date.now()-(U.at||0)>20000;
+const idle=()=>$('#run').hidden&&!Touch.isOpen()&&!$('#paste').value&&!$('#ghtoken').value&&!ghBusy&&Date.now()-lastKey>20000&&Date.now()-(U.at||0)>20000;
 async function reloadTo(){
   if(busy)return;busy=true;
   try{ // the new page may reach this server a little later than version.json

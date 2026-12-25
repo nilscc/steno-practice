@@ -1,7 +1,7 @@
 {
   "name": "Steno practice",
   "short_name": "Steno",
-  "description": "Lapwing drills, free writing and a live paper tape for steno keyboards.",
+  "description": "Lapwing drills and a live paper tape for steno keyboards.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

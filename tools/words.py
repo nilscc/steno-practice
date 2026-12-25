@@ -1,7 +1,7 @@
-"""Word list for the suggestions in Free writing: single words with their best outlines, most common word first.
+"""Word list of the overlay (github.com/nilscc/steno), not used by this app: single words with their best outlines, most common word first.
 
     pip install wordfreq
-    python3 tools/words.py path/to/lapwing-base.json data/lw.json data/words.txt
+    python3 tools/words.py path/to/lapwing-base.json data/lw.json words.txt
 
 One line per word: word, tab, up to 3 outlines separated by spaces."""
 import json,re,sys

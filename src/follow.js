@@ -1,11 +1,10 @@
 // ---------- following typed text stroke by stroke ----------
 // Without the Uni connected, the text after each stroke of a longer outline still shows how far it got: KOT/TER first writes
-// "cot". The word list of the suggestions (data/words.txt) knows most of these, data/parts.txt has the rest. A stroke without an entry comes out as the stroke itself.
+// "cot". data/parts.txt has the entries for that. A stroke without an entry comes out as the stroke itself.
 let PARTMAP=null;
 function partsMap(){
   if(PARTMAP)return PARTMAP;
   PARTMAP=new Map($('#partials').textContent.split('\n').map(l=>l.split('\t')));
-  for(const l of $('#words').textContent.split('\n')){const [w,os]=l.split('\t');if(os)for(const o of os.split(' '))PARTMAP.set(o,w)}
   return PARTMAP;
 }
 // Spellings an ending can lead to: run+ing, make+ing, happy+ly. All are accepted, as only the stroke matters here.
