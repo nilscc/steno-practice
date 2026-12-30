@@ -57,6 +57,16 @@ await p.evaluate(two=>st(two[0],'x'),two);ok('then the second stroke only',/^\|[
 await btns(0);ok('keys being let go do not light up',await lit('live')==='|');await btns(0,2);ok('new ones do, on the second keyboard',/^\|..$/.test(await lit('live')));await btns();
 await p.evaluate(()=>st('STKPW','zz'));const ex=await lit('extra');ok('wrong keys on the second keyboard',ex.startsWith('|')&&ex.length>1);
 await p.evaluate(()=>st('*','',1));ok('hint stays on the second stroke after an undo',(await lit('on')).startsWith('|'));
+// hints after a miss: only for the missed stroke, not the next one
+{const seen=()=>p.evaluate(()=>!document.querySelector('#kbwrap').classList.contains('hidden-hint')),veil=()=>p.evaluate(()=>[...document.querySelectorAll('#stroke .veil')].map(e=>e.textContent).join());
+const find=async()=>{for(let i=0;i<200;i++){const z=await cur(),q=z.o.split('/');if(q.length===2&&q[0]!==q[1]&&!z.o.includes('*'))return q;for(const o of q)await p.evaluate(o=>st(o,''),o)}};
+await p.evaluate(()=>document.querySelector('#restart').click());await p.selectOption('#hintmode','miss');const q=await find();
+ok('no hint before a miss',!await seen());
+await p.evaluate(()=>st('STKPW','zz'));ok('a miss shows its stroke, the next stays hidden',await seen()&&await veil()===q[1]&&/^[^|]+\|$/.test(await lit('on')));
+await p.evaluate(o=>st(o,'x'),q[0]);ok('the next stroke gets no hint',!await seen());
+await p.evaluate(()=>st('*','',1));ok('back on the missed stroke the hint is back',await seen()&&await veil()===q[1]);
+await p.evaluate(o=>st(o,'x'),q[0]);await p.evaluate(()=>st('STKPW','zz'));ok('until it is missed too',await seen()&&await veil()===''&&/^\|[^|]+$/.test(await lit('on')));
+await p.evaluate(o=>st(o,'x'),q[1]);ok('the next word starts hidden',!await seen());await p.selectOption('#hintmode','always')}
 await p.click('#close');
 // the sidebar on other pages, and words collected by the former Free writing page
 await p.click('nav a[data-v=practice]');await p.waitForTimeout(100);ok('no note while connected',!await p.isVisible('#unote'));
@@ -73,6 +83,11 @@ await o.evaluate(K=>{const s=JSON.parse(localStorage.getItem(K));delete s.look;d
 await p.click('#udis');await p.waitForTimeout(100);ok('events off on disconnect',await p.evaluate(()=>DEV.cmds.at(-1)==='c01 disable_events paper_tape button_state'));
 // typed drill still works
 await p.click('nav a[data-v=practice]');await p.click('[data-l=lw5-5-cvc]');const w=(await cur()).w;await p.type('#typed',w);ok('typed drill',(await cur()).p.startsWith('1/'));await p.click('#close');
+{const o=await c.newPage(),K='steno-practice-v1';await o.goto(PAGE);await o.evaluate(K=>{const s=JSON.parse(localStorage.getItem(K));s.look={cotter:{o:'KOT/TER',n:1}};s.settings.hint='miss';localStorage.setItem(K,JSON.stringify(s))},K);await o.reload();await o.click('[data-l=look]');
+const seen=()=>o.evaluate(()=>!document.querySelector('#kbwrap').classList.contains('hidden-hint'));
+await o.fill('#typed','zzz');await o.waitForTimeout(600);ok('typed miss shows its stroke only',await seen()&&await o.textContent('#stroke .veil')==='TER');
+await o.fill('#typed','cot');await o.waitForTimeout(150);ok('typed: the next stroke gets no hint',!await seen());
+await o.fill('#typed','cotzz');await o.waitForTimeout(600);ok('typed: until it is missed too',await seen()&&await o.locator('#stroke .veil').count()===0);await o.close()}
 // typed text alone: the stroke is told from what an unfinished outline writes
 {const eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y),stg=(o,w)=>p.evaluate(([o,w])=>{const m=stages(o,w);return m&&[...m]},[o,w]);
 ok('first stroke',eq(await stg('KOT/TER','cotter'),[['',0],['cot',1]]));ok('prefix and stroke without entry',eq(await stg('A/TPHAL/TKPWULS','analgous'),[['',0],['a',1],['atphal',2]]));
