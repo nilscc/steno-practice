@@ -10,6 +10,7 @@ const T=s=>p.textContent(s),state=()=>p.evaluate(K=>JSON.parse(localStorage.getI
 const set=x=>p.evaluate(x=>load(JSON.stringify({v:1,chapters:{},sessions:[],words:{},settings:{},...x})),x);
 const write=async(n,ms=1000)=>{for(let i=0;i<n;i++){await p.clock.fastForward(ms);await p.fill('#typed',await p.evaluate(()=>(document.querySelector('#cur .cur')||document.querySelector('#cur')).textContent))}};
 const done=async()=>(await T('#cur')).startsWith('Done');
+await c.addInitScript(K=>{window.state0=()=>JSON.parse(localStorage.getItem(K))},LS);await p.reload();
 // only read chapters
 ok('nothing to start without a read chapter',await p.isDisabled('#dgo')&&await p.isVisible('#dread'));
 await p.click('#lessons [data-c="lw-ch5"]');await p.click('#lessons [data-c="lw-ch6"]');
@@ -49,10 +50,24 @@ await set({chapters:{'lw-ch5':1},turns:{'lw5-briefs':{'did\tTK':{n:1,r:2}}}});ok
 await p.selectOption('#dtarget','lw5-sent');await p.click('#dgo');for(let i=0;i<80&&!await done();i++)await write(1);
 ok('sentences have one turn each',await done()&&Object.values((await state()).turns['lw5-sent']).every(t=>t.n===1&&!t.r));await p.click('#close');
 await p.click('nav a[data-v=progress]');await p.waitForSelector('#v-progress.on');ok('named on the progress page',(await T('#hist')).includes('Daily: Lapwing setup and basics: Sentences')&&(await T('#figs')).includes('longest streak'));
+// summary of the mistakes
+await set({chapters:{'lw-ch5':1,'lw-ch6':1},goal:{k:'words',n:40,at:1}});await p.click('nav a[data-v=practice]');await p.waitForSelector('#v-practice.on');
+const skip=async n=>{for(let i=0;i<n;i++)await p.click('#skip')},rec=()=>p.evaluate(()=>{const r=recap();return{c:r.chs.map(c=>[c.p.n,c.m,c.n]),l:r.look.map(x=>x.id)}});
+await p.selectOption('#dtarget','lw6-6-fqm');await p.click('#dgo');await skip(5);await write(15);ok('no summary before the goal',await done()&&!await p.isVisible('#rrecap')&&await p.isVisible('#kbwrap'));await p.click('#close');ok('nor on the page',!await p.isVisible('#drecap'));
+await p.selectOption('#dtarget','lw5-5-cvc');await p.click('#dgo');await skip(1);await write(19);await p.keyboard.press('Enter');await write(20);
+ok('summary once the goal is reached',await done()&&await p.isVisible('#rrecap')&&!await p.isVisible('#kbwrap')&&(await T('#rrecap')).includes('6. Left hand consonants continued'));await shot('recap');
+let e=await rec();ok('mistakes per chapter, worst first '+JSON.stringify(e),JSON.stringify(e)==='{"c":[[6,5,20],[5,1,40]],"l":["lw6-6-fqm"]}');
+await p.click('#rrecap [data-r]');ok('practise from the summary',(await T('#lname')).endsWith('FQM words')&&!await p.isVisible('#rrecap')&&await p.isVisible('#kbwrap'));await p.click('#close');
+ok('stays on the page for the day',await p.isVisible('#drecap')&&(await T('#drecap')).includes('FQM words'));await p.locator('#daily').screenshot({path:(process.env.SHOT||'/tmp/')+'drecap.png'});
+await p.click('[data-l=lw6-test]');const tw=await T('#cur');await skip(1);await p.click('#close');ok('a test word counts for its section',await p.evaluate(w=>{const L=findL('lw6'),b=state0().days,d=Object.values(b).at(-1).by,h=L.p.subs.find(x=>!x.test&&x.w.some(g=>g.split('\t')[0]===w));return !d['lw6-test']&&Object.keys(d[h.id].w).some(g=>g.split('\t')[0]===w)},tw));
+{const old=await p.evaluate(()=>state0().days);await at('2026-04-02T12:00:00+02:00');ok('gone the next day',!await p.isVisible('#drecap'));await at('2026-04-09T12:00:00+02:00');await p.click('[data-l=lw5-5-cvc]');await write(1);await p.click('#close');
+const d=await p.evaluate(()=>state0().days);ok('old details are dropped, the day stays',old['2026-04-01'].by&&!d['2026-04-01'].by&&d['2026-04-01'].w===old['2026-04-01'].w&&d['2026-04-09'].by)}
 // two devices
 const m=(x,y,o)=>p.evaluate(([x,y,o])=>{const f=(d,u,g)=>d&&{updated:u,chapters:{},words:{},sessions:[],settings:{},goal:g,days:d};const r=merge(f(x,2,{k:'min',n:5,at:1}),f(y,1,{k:'min',n:9,at:3}),f(o,0));return{d:r.days,g:r.goal.n}},[x,y,o]);
 const k='2026-03-30';let q=await m({[k]:D(6)},{[k]:D(5)},{});ok('two devices reach the goal together',q.d[k].w===11&&q.g===9);
 q=await m({[k]:D(8)},{[k]:D(6)},{[k]:D(5)});ok('shared words count once',q.d[k].w===9);q=await m({[k]:D(8)},{[k]:D(6)},null);ok('first sync does not double',q.d[k].w===8);
 q=await m({[k]:D(4,50)},{[k]:D(10,10)},{});ok('a reached goal stays reached',q.d[k].n===10);
+{const B=(m,w)=>({[k]:{...D(5),by:{a:{n:10,m,w}}}});q=await m(B(3,{x:3}),B(2,{x:1,y:1}),B(1,{x:1}));ok('mistakes of two devices add up',JSON.stringify(q.d[k].by.a)==='{"n":10,"m":4,"w":{"x":3,"y":1}}');
+q=await m({[k]:D(5)},B(1,{x:1}),B(1,{x:1}));ok('dropped details stay dropped',!q.d[k].by);q=await m({[k]:D(5)},B(1,{x:1}),{});ok('details of one device are kept',q.d[k].by.a.m===1)}
 await p.setViewportSize({width:390,height:800});await p.click('nav a[data-v=practice]');await p.waitForSelector('#v-practice.on');ok('fits a phone',await p.evaluate(()=>document.documentElement.scrollWidth<=390));await shot('phone');
 ok('no page errors '+errs,!errs.length);await b.close();process.exit(failed?1:0);

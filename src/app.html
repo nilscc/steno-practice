@@ -207,6 +207,16 @@ body.raw #typed{display:none}body.raw #rawmsg{display:flex}
 .dset label{display:contents}
 .daily button:disabled{opacity:.5;cursor:default}
 #dnote,#dread{margin:8px 0 0;font-size:14px;color:var(--mute)}#dnote:empty{display:none}
+#drecap{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px}
+#rrecap{display:none;padding-bottom:8px}
+.recap #rrecap{display:block}#run.recap :is(#line,#typed,#rawmsg,#kbwrap){display:none}
+#run.recap .big{font-size:clamp(28px,5vw,40px);margin:24px 0 10px}#rrecap>p:first-child{text-align:center}
+.recaps{font-size:15px;--rm:var(--mute);--rl:var(--line)}#rrecap{--rm:#b9b9c3;--rl:#3a3a43}#rrecap a{color:#ff9a88}
+.recaps h3{font-size:18px;margin:18px 0 8px}#drecap h3:first-child{margin-top:0}.recaps p{margin:8px 0;color:var(--rm)}
+.rc{padding:8px 0}.rch{display:flex;justify-content:space-between;gap:12px}.rch span:last-child{flex:none;color:var(--rm)}
+.rcb{height:8px;border-radius:4px;background:var(--rl);overflow:hidden;margin:4px 0 6px}.rcb i{display:block;height:100%;background:var(--acc)}
+.rcw{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:var(--rm)}.rcw b{font-family:"Space Grotesk",sans-serif;letter-spacing:.03em}
+.rl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 0;border-top:1px solid var(--rl)}.rl>span{flex:1 1 220px}.rl small{display:block;font-size:13px;color:var(--rm)}
 /* chapters */
 .prog{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:8px 0 22px}
 .prog .pbar{flex:1 1 260px;height:14px;background:var(--soft);border-radius:7px;overflow:hidden;border:1px solid var(--line)}
@@ -278,6 +288,7 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
       <p id="dnote" role="status"></p>
       <p id="dread">Daily practice uses the chapters you have read. Tick one as read below first.</p>
     </div>
+    <div class="recaps" id="drecap" hidden></div>
   </div>
   <h2>Drills</h2>
   <p class="sub">Drills from Lapwing for Beginners, with the book's own word lists and Lapwing strokes. Start one part, or practise the whole chapter. The chapter test is its own part.</p>
@@ -312,6 +323,7 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
     <input id="typed" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the word">
     <div id="rawmsg" role="status"></div>
     <div class="bar"><i id="pbar"></i></div>
+    <div class="recaps" id="rrecap"></div>
     <div class="kbwrap" id="kbwrap">
       <div class="kbhead"><span class="stroke" id="stroke">-T</span><small>Lapwing outline · Uni v4 layout</small></div>
       <div class="kbs" id="kb"></div>
@@ -798,21 +810,21 @@ function newRound(){
   const pools=ss.filter(x=>!x.fixed).length;const n=+S.settings.len;
   const per=ss.length>1?Math.max(5,Math.round(n/pools)):n;
   $('#len').hidden=$('#order').hidden=!pools||!!POOL[id];if(daily)$('#len').hidden=false;
-  const groups=[],used=[],from=[];
+  const groups=[],used=[],from=[],src=[];hideRecap();
   for(const g of ss){
-    if(g.fixed){groups.push(...g.w);continue}
+    if(g.fixed){g.w.forEach(w=>{src[groups.length]=g.id;groups.push(w)});continue}
     const pool=g.w;if(!pool.length)continue;
     let w=[];
     if(g.shuffle)w=mix(pool.slice()).slice(0,per);
     else if(S.settings.order==='rand')w=evenly(g.id,pool,per);
     else{const off=((S.settings.off||{})[g.id]||0)%pool.length;while(w.length<per)w.push(pool[(off+w.length)%pool.length]);used.push([g.id,per])}
-    if(!g.shuffle)w.forEach((_,k)=>from[groups.length+k]=g);
+    if(!g.shuffle)w.forEach((_,k)=>{from[groups.length+k]=g;src[groups.length+k]=g.id});
     groups.push(...w);
   }
-  if(daily)for(const [g,w] of dailyRound(dailySubs(id.slice(6)),n)){from[groups.length]=g;groups.push(w)}
+  if(daily)for(const [g,w] of dailyRound(dailySubs(id.slice(6)),n)){from[groups.length]=g;src[groups.length]=g.id;groups.push(w)}
   const words=[],st=[],grp=[];groups.forEach((g,gi)=>g.split(' ').forEach(t=>{words.push(word(t));st.push(strk(t));grp.push(gi)}));
   $('#tape').innerHTML='';clearTimeout(badT);lastBad='';
-  R={id,words,st,grp,groups,used,from,at:Date.now(),res:[],i:0,miss:new Set(),start:0,chars:0,done:false,shown:false,pos:0,bad:null,tip:null,undid:false};
+  R={id,words,st,grp,groups,used,from,src,at:Date.now(),res:[],i:0,miss:new Set(),start:0,chars:0,done:false,shown:false,pos:0,bad:null,tip:null,undid:false};
   $('#lname').textContent=findL(id).t;{const P=findL(id).p,a=$('#lread');a.hidden=!P.url;if(P.url){a.href=P.url;a.textContent='Read chapter '+P.n}}
   $('#lsub').textContent=words.length?`${words.length} strokes`:'';
   $('#typed').value='';$('#typed').className='';$('#typed').disabled=!words.length;
@@ -875,7 +887,7 @@ function advance(ok){clearTimeout(badT);clearTimeout(missT);clearTimeout(posT);l
   const ws=S.words[w]||(S.words[w]={n:0,m:0});ws.n++;if(R.miss.has(R.i))ws.m++;if(R.st[R.i])ws.s=R.st[R.i];
   {const k=R.grp[R.i],g=R.from[k]; // a sentence has its turn with its last word, and is missed if any word was
     if(g&&R.grp[R.i+1]!==k){let miss=false;for(let i=R.i;i>=0&&R.grp[i]===k;i--)miss=miss||R.miss.has(i);countTurn(g.id,R.groups[k],g.w,miss)}}
-  {const now=Date.now();countDay(ok?1:0,now-R.at);R.at=now}
+  {const now=Date.now();countDay(ok?1:0,now-R.at);R.at=now;const id=R.src[R.grp[R.i]];if(id)countMiss(id,w+'\t'+R.st[R.i],R.miss.has(R.i))}
   if(ok)R.chars+=w.length+1;
   if(!U.on)addTape(w,R.st[R.i],ok&&!R.miss.has(R.i));
   R.i++;R.shown=false;$('#typed').value='';$('#typed').className='';
@@ -889,7 +901,7 @@ function finish(){
   save();ghSoon(1000);
   $('#cur').textContent=`Done: ${m.wpm} WPM, ${m.acc}%`;showStroke('');$('#typed').disabled=true;
   $('#hintnote').textContent=goalNote()+' Press Restart or Enter for the next round.';
-  R.done=true;rawMsg();if(!U.on)$('#restart').focus();renderLessons();
+  R.done=true;showRecap();rawMsg();if(!U.on)$('#restart').focus();renderLessons();
 }
 let missT=null;
 $('#typed').addEventListener('input',e=>{
@@ -1033,7 +1045,9 @@ function merge(a,b,o){
   if(a.turns||b.turns)out.turns=mergeKeys(a.turns,b.turns,o&&o.turns,(p,q,s)=>mergeKeys(p,q,s,(x,y,z)=>({n:total(x,y,z||(o?{n:0}:null),'n'),r:pick3(x.r,y.r,z&&z.r)})));
   if(a.goal&&b.goal)out.goal=(a.goal.at||0)>=(b.goal.at||0)?a.goal:b.goal;
   if(a.days||b.days)out.days=mergeKeys(a.days,b.days,o&&o.days,(x,y,z)=>{ // a goal reached on either device, or by both together, stays reached
-    z=z||(o?{}:null);const t={w:total(x,y,z,'w'),ms:total(x,y,z,'ms')},all=(newer?[x,y]:[y,x]).map(g=>({...t,k:g.k,n:g.n}));return all.find(met)||all[0]});
+    z=z||(o?{}:null);const t={w:total(x,y,z,'w'),ms:total(x,y,z,'ms')},all=(newer?[x,y]:[y,x]).map(g=>({...t,k:g.k,n:g.n}));const d=all.find(met)||all[0];
+    const sum=(p,q,r)=>total({v:p},{v:q},o?{v:r||0}:null,'v'),by=mergeKeys({by:x.by},{by:y.by},z&&{by:z.by},(p,q,r)=>mergeKeys(p,q,r,(e,f,g)=>({n:sum(e.n,f.n,g&&g.n),m:sum(e.m,f.m,g&&g.m),w:mergeKeys(e.w,f.w,g&&g.w,sum)}))).by;
+    return by?{...d,by}:d});
   if(a.short||b.short)out.short=mergeKeys(a.short,b.short,o&&o.short,(x,y,z)=>{const r={...y,...x,n:total(x,y,z,'n'),v:total(x,y,z,'v')};if(x.x||y.x)r.x=1;return r});
   if(a.look||b.look)out.look=mergeKeys(a.look,b.look,o&&o.look,(x,y,z)=>({...(newer?{...y,...x}:{...x,...y}),n:total(x,y,z,'n')}));
   if(a.touch||b.touch){ // a chord or day the base does not have counts from zero, so answers from two devices add up
