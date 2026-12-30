@@ -8,6 +8,12 @@ Drills and a live paper tape for learning [Lapwing](https://lapwing.aerick.ca) s
 
 Drills go through their words in book order or as an even shuffle. The even shuffle is random, but the app counts the turns of every word in every exercise and takes the words with the fewest first, so all come up equally often. A missed word comes back in the next rounds until it was written right twice in a row. Such words take at most about a third of a round.
 
+## Daily practice
+
+Set a daily goal in minutes or words on the Practice page (10 minutes at first). **Start** gives rounds from what you pick: everything read so far, only the briefs, or one chapter or section. Only chapters ticked as read are used. The sections take turns, and words missed lately come first.
+
+Words of all other drills count towards the goal too, except the touch drills. A pause counts for 30 seconds at most, and a skipped word does not count as a word. Each day keeps the goal it had, so a new goal does not change the streak. With progress in a GitHub repo, practice from several devices adds up.
+
 ## Touch drills
 
 Single chords for the phone, on big on-screen keys and without a steno keyboard: left hand, vowels, right hand, and homophone conflicts. Tap or swipe the keys, or hold a chord and lift. The numbers are part of the progress and its sync. Progress copied from the earlier separate Steno drills app loads with **Load backup** on the Progress page.
@@ -68,7 +74,7 @@ The module also adds the udev rule that Chromium needs.
 
 ## Tests
 
-    npm i playwright && python3 build.py && node test/app.mjs && node test/touch.mjs && node test/helper.mjs && node test/update.mjs && node test/github.mjs
+    npm i playwright && python3 build.py && node test/app.mjs && node test/daily.mjs && node test/touch.mjs && node test/helper.mjs && node test/update.mjs && node test/github.mjs
 
 ## Licence
 

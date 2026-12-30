@@ -1,0 +1,58 @@
+// Daily goal, streaks and daily rounds. Needs: npm i playwright, python3 build.py
+import * as pw from 'playwright';
+const PAGE=new URL('../dist/index.html',import.meta.url).href,LS='steno-practice-v1';let failed=0;
+const ok=(n,v)=>{if(!v)failed++;console.log(v?'ok  ':'FAIL',n)};
+const b=await pw.chromium.launch(),c=await b.newContext({viewport:{width:1280,height:900},timezoneId:'Europe/Berlin',locale:'en-GB'});
+await c.route(/^https?:/,x=>x.abort());
+const p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(String(e)));
+await p.clock.install({time:new Date('2026-03-27T18:00:00+01:00')});await p.goto(PAGE);
+const T=s=>p.textContent(s),state=()=>p.evaluate(K=>JSON.parse(localStorage.getItem(K)),LS),shot=async n=>{if(process.env.SHOT){await p.evaluate(()=>{scrollTo(0,0)});await p.screenshot({path:process.env.SHOT+n+'.png'})}};
+const set=x=>p.evaluate(x=>load(JSON.stringify({v:1,chapters:{},sessions:[],words:{},settings:{},...x})),x);
+const write=async(n,ms=1000)=>{for(let i=0;i<n;i++){await p.clock.fastForward(ms);await p.fill('#typed',await p.evaluate(()=>(document.querySelector('#cur .cur')||document.querySelector('#cur')).textContent))}};
+const done=async()=>(await T('#cur')).startsWith('Done');
+// only read chapters
+ok('nothing to start without a read chapter',await p.isDisabled('#dgo')&&await p.isVisible('#dread'));
+await p.click('#lessons [data-c="lw-ch5"]');await p.click('#lessons [data-c="lw-ch6"]');
+const opts=()=>p.evaluate(()=>[...document.querySelectorAll('#dtarget option')].map(o=>o.value));
+const o=await opts();ok('targets come from read chapters only',o[0]==='all'&&o[1]==='briefs'&&o.includes('lw5')&&o.includes('lw6-6-fqm')&&o.slice(2).every(x=>/^lw[56](-|$)/.test(x))&&!await p.isDisabled('#dgo'));
+ok('starts with 10 minutes',(await T('#dtoday'))==='0 of 10 min today');
+const from=t=>p.evaluate(t=>{const s=dailySubs(t),r=dailyRound(s,20);return{n:r.reduce((a,[,w])=>a+w.split(' ').length,0),ids:[...new Set(r.map(([g])=>g.id))],dup:r.length-new Set(r.map(([,w])=>w)).size}},t);
+let r=await from('all');ok('all: mixes the sections of read chapters, no tests, no repeats',r.n>=20&&r.n<30&&!r.dup&&r.ids.length>=8&&r.ids.every(x=>/^lw[56]-/.test(x)&&!x.endsWith('test')));
+r=await from('briefs');ok('briefs only',r.n===20&&r.ids.sort().join()==='lw5-briefs,lw6-briefs');
+r=await from('lw6');ok('one chapter',r.ids.every(x=>x.startsWith('lw6-')));r=await from('lw6-6-fqm');ok('one section',r.ids.join()==='lw6-6-fqm'&&r.n===20);
+ok('unread chapter gives nothing',(await p.evaluate(()=>dailySubs('lw7').length))===0);
+// a goal in words
+await p.selectOption('#dkind','words');ok('words start at 100',(await p.inputValue('#dgoal'))==='100');
+await p.fill('#dgoal','30');await p.press('#dgoal','Enter');ok('goal is kept',(await T('#dtoday'))==='0 of 30 words today'&&(await state()).goal.n===30);
+await p.fill('#dgoal','0');await p.press('#dgoal','Enter');ok('an empty goal is refused',(await p.inputValue('#dgoal'))==='30');
+await p.selectOption('#dtarget','briefs');await shot('page');await p.click('#dgo');
+ok('daily round',(await T('#lname'))==='Daily: briefs'&&(await T('#mp'))==='0/20'&&await p.isVisible('#len')&&!await p.isVisible('#order'));
+await write(20);ok('goal shown after a round',await done()&&(await T('#hintnote')).startsWith('20 of 30 words today.'));await shot('run');
+await p.keyboard.press('Enter');await write(9);await p.click('#skip');ok('a skipped word does not count',(await T('#md'))==='29'&&(await state()).days['2026-03-27'].w===20);
+await p.click('#close');ok('not reached yet',(await T('#dstreak'))==='0'&&(await T('#dgo'))==='Continue');
+await p.reload();ok('survives a reload',(await T('#dtoday'))==='29 of 30 words today'&&(await p.inputValue('#dtarget'))==='briefs');
+await p.click('[data-l=lw5-5-cvc]');await write(1);await p.click('#close');ok('other drills count too',(await T('#dstreak'))==='1'&&(await T('#dtoday')).endsWith('goal reached'));
+await p.fill('#dgoal','50');await p.press('#dgoal','Enter');ok('a higher goal leaves the reached day alone',(await T('#dstreak'))==='1'&&(await T('#dnote')).includes('tomorrow'));
+// the next days, over the change to summer time on 29 March
+const at=async t=>{await p.clock.setSystemTime(new Date(t));await p.reload()};
+await at('2026-03-28T00:30:00+01:00');ok('streak stands the day after, with the new goal',(await T('#dstreak'))==='1'&&(await T('#dtoday'))==='0 of 50 words today');
+const D=(w,n=10)=>({w,ms:0,k:'words',n});
+await set({chapters:{'lw-ch5':1},goal:{k:'words',n:10,at:1},days:{'2026-03-20':D(10),'2026-03-21':D(10),'2026-03-22':D(10),'2026-03-23':D(10),'2026-03-24':D(10),'2026-03-26':D(3),'2026-03-27':D(12),'2026-03-28':D(10),'2026-03-29':D(10),'2026-03-30':D(10)}});
+await at('2026-03-31T00:10:00+02:00');const st=()=>p.evaluate(()=>streaks());let s=await st();ok('streak over summer time '+JSON.stringify(s),s.now===4&&s.best===5);await shot('week');
+await at('2026-04-01T12:00:00+02:00');s=await st();ok('a missed day ends it',s.now===0&&s.best===5);
+// minutes: pauses are capped
+await set({chapters:{'lw-ch5':1},goal:{k:'min',n:1,at:1}});await p.selectOption('#dtarget','lw5-briefs');await p.click('#dgo');
+await write(1,600000);const ms=(await state(),await p.evaluate(()=>{save();return JSON.parse(localStorage.getItem('steno-practice-v1')).days['2026-04-01'].ms}));ok('a long pause counts 30 s at most',ms===30000);
+await write(6,6000);await p.click('#close');ok('goal in minutes',(await T('#dtoday')).startsWith('1 of 1 min today, goal'));
+// missed words return, sentences count as one turn
+await set({chapters:{'lw-ch5':1},turns:{'lw5-briefs':{'did\tTK':{n:1,r:2}}}});ok('a missed word is in the next round of all',await p.evaluate(()=>[1,2,3,4,5].every(()=>dailyRound(dailySubs('all'),20).some(([,w])=>w==='did\tTK'))));
+await p.selectOption('#dtarget','lw5-sent');await p.click('#dgo');for(let i=0;i<80&&!await done();i++)await write(1);
+ok('sentences have one turn each',await done()&&Object.values((await state()).turns['lw5-sent']).every(t=>t.n===1&&!t.r));await p.click('#close');
+await p.click('nav a[data-v=progress]');await p.waitForSelector('#v-progress.on');ok('named on the progress page',(await T('#hist')).includes('Daily: Lapwing setup and basics: Sentences')&&(await T('#figs')).includes('longest streak'));
+// two devices
+const m=(x,y,o)=>p.evaluate(([x,y,o])=>{const f=(d,u,g)=>d&&{updated:u,chapters:{},words:{},sessions:[],settings:{},goal:g,days:d};const r=merge(f(x,2,{k:'min',n:5,at:1}),f(y,1,{k:'min',n:9,at:3}),f(o,0));return{d:r.days,g:r.goal.n}},[x,y,o]);
+const k='2026-03-30';let q=await m({[k]:D(6)},{[k]:D(5)},{});ok('two devices reach the goal together',q.d[k].w===11&&q.g===9);
+q=await m({[k]:D(8)},{[k]:D(6)},{[k]:D(5)});ok('shared words count once',q.d[k].w===9);q=await m({[k]:D(8)},{[k]:D(6)},null);ok('first sync does not double',q.d[k].w===8);
+q=await m({[k]:D(4,50)},{[k]:D(10,10)},{});ok('a reached goal stays reached',q.d[k].n===10);
+await p.setViewportSize({width:390,height:800});await p.click('nav a[data-v=practice]');await p.waitForSelector('#v-practice.on');ok('fits a phone',await p.evaluate(()=>document.documentElement.scrollWidth<=390));await shot('phone');
+ok('no page errors '+errs,!errs.length);await b.close();process.exit(failed?1:0);
