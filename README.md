@@ -10,7 +10,7 @@ Drills go through their words in book order or as an even shuffle. The even shuf
 
 ## Daily practice
 
-Set a daily goal in minutes or words on the Practice page (10 minutes at first). **Start** gives rounds from what you pick: everything read so far, only the briefs, or one chapter or section. Only chapters ticked as read are used. The sections take turns, and words missed lately come first.
+Set a daily goal in minutes or words on the Practice page (10 minutes at first). **Start** gives rounds from what you pick: everything read so far, only the briefs, or one chapter or section. Only chapters ticked as read are used. The sections take turns, and words missed lately come first. Sections with mistakes come up more often, up to three times as often as normal. Each practice day without a mistake makes a section rarer, down to a fifth of normal but never out. A section that was not practised for 14 days is back to normal.
 
 Words of all other drills count towards the goal too, except the touch drills. A pause counts for 30 seconds at most, and a skipped word does not count as a word. Each day keeps the goal it had, so a new goal does not change the streak. With progress in a GitHub repo, practice from several devices adds up.
 

@@ -24,8 +24,8 @@ const dayText=d=>`${d.k==='min'?Math.floor(amount(d,'min')):d.w} of ${d.n} ${GOA
 const daysText=n=>n+(n===1?' day':' days');
 function goalNote(){const d=dayNow();return met(d)?`Daily goal reached, streak ${daysText(streaks().now)}.`:`${dayText(d)} today.`}
 // ---------- mistakes of the day ----------
-// S.days[day].by[section] = {n: words, m: missed, w: {word: times missed}}, kept for the last WEEK days only.
-const WEEK=7;
+// S.days[day].by[section] = {n: words, m: missed, w: {word: times missed}}, kept for the last KEEP days only.
+const WEEK=7,KEEP=14;
 // A word of a chapter test belongs to the section that teaches it
 function homeOf(id,w){
   const L=findL(id);if(!L||!L.s)return null; // review drills
@@ -33,7 +33,7 @@ function homeOf(id,w){
 }
 function countMiss(id,w,miss){
   const all=S.days,t=isoDay(),d=all[t],h=homeOf(id,w);if(!h)return;
-  if(!d.by){d.by={};for(const k in all)if(k<=isoDay(WEEK))delete all[k].by}
+  if(!d.by){d.by={};for(const k in all)if(k<=isoDay(KEEP))delete all[k].by}
   const e=d.by[h]||(d.by[h]={n:0,m:0,w:{}});e.n++;if(miss){e.m++;e.w[w]=(e.w[w]||0)+1}
 }
 // One day is little to judge a section by, so the advice looks at the week: 3 misses and a fifth of the words, with one of them today.
@@ -81,7 +81,16 @@ function dailyL(id){
   const t=id.slice(6),L=t==='all'?{t:'all read chapters',p:{}}:t==='briefs'?{t:'briefs',p:{}}:findL(t);
   return L&&{...L,t:'Daily: '+L.t};
 }
-// The sections take turns, so a long word list does not crowd out the briefs. Within a section the words with the fewest turns come first.
+// How often a section gets a turn in a mixed round. 1 is normal, also for a section without practice in the last KEEP days, so
+// an easy one that was not drawn for that long is back to normal. Mistakes raise it up to 3, and every practice day since the last
+// mistake takes a third off. It never drops below EASY, so easy sections are still tested now and then.
+const EASY=.2;
+function weight(id){
+  let n=0,m=0,clean=0;
+  for(let i=0;i<KEEP;i++){const e=((S.days||{})[isoDay(i)]||{}).by?.[id];if(!e||!e.n)continue;if(!m&&!e.m)clean++;n+=e.n;m+=e.m}
+  return Math.max(EASY,(1+Math.min(2,6*m/(n+5)))*(2/3)**clean);
+}
+// The sections take turns by weight, so a long word list does not crowd out the briefs. Within a section the words with the fewest turns come first.
 // Words missed lately, from any of the sections, take up to a third of the round.
 function dailyRound(subs,len){
   const T=id=>(S.turns||{})[id]||{},seen=new Set(),out=[];let n=0;
@@ -89,8 +98,11 @@ function dailyRound(subs,len){
   const again=mix(subs.flatMap(g=>g.w.filter(w=>(T(g.id)[w]||{}).r).map(w=>[g,w])));
   for(const [g,w] of again){if(n>=len*AGAIN_SHARE)break;add(g,w)}
   const late=new Set(again.map(([,w])=>w)),num=(g,w)=>(T(g.id)[w]||{n:0}).n;
-  const qs=mix(subs.map(g=>[g,mix(g.w.filter(w=>!late.has(w))).sort((a,b)=>num(g,a)-num(g,b))]));
-  for(let more=true;more&&n<len;){more=false;for(const [g,q] of qs){if(n>=len)break;while(q.length)if(add(g,q.shift())){more=true;break}}}
+  const qs=subs.map(g=>{const step=1/weight(g.id);return {g,step,at:Math.random()*step,q:mix(g.w.filter(w=>!late.has(w))).sort((a,b)=>num(g,a)-num(g,b))}});
+  while(n<len){
+    const x=qs.filter(x=>x.q.length).sort((a,b)=>a.at-b.at)[0];if(!x)break;
+    while(x.q.length)if(add(x.g,x.q.shift())){x.at+=x.step;break}
+  }
   for(const [g,w] of again){if(n>=len)break;add(g,w)}
   return mix(out);
 }

@@ -60,8 +60,15 @@ let e=await rec();ok('mistakes per chapter, worst first '+JSON.stringify(e),JSON
 await p.click('#rrecap [data-r]');ok('practise from the summary',(await T('#lname')).endsWith('FQM words')&&!await p.isVisible('#rrecap')&&await p.isVisible('#kbwrap'));await p.click('#close');
 ok('stays on the page for the day',await p.isVisible('#drecap')&&(await T('#drecap')).includes('FQM words'));await p.locator('#daily').screenshot({path:(process.env.SHOT||'/tmp/')+'drecap.png'});
 await p.click('[data-l=lw6-test]');const tw=await T('#cur');await skip(1);await p.click('#close');ok('a test word counts for its section',await p.evaluate(w=>{const L=findL('lw6'),b=state0().days,d=Object.values(b).at(-1).by,h=L.p.subs.find(x=>!x.test&&x.w.some(g=>g.split('\t')[0]===w));return !d['lw6-test']&&Object.keys(d[h.id].w).some(g=>g.split('\t')[0]===w)},tw));
-{const old=await p.evaluate(()=>state0().days);await at('2026-04-02T12:00:00+02:00');ok('gone the next day',!await p.isVisible('#drecap'));await at('2026-04-09T12:00:00+02:00');await p.click('[data-l=lw5-5-cvc]');await write(1);await p.click('#close');
-const d=await p.evaluate(()=>state0().days);ok('old details are dropped, the day stays',old['2026-04-01'].by&&!d['2026-04-01'].by&&d['2026-04-01'].w===old['2026-04-01'].w&&d['2026-04-09'].by)}
+{const old=await p.evaluate(()=>state0().days);await at('2026-04-02T12:00:00+02:00');ok('gone the next day',!await p.isVisible('#drecap'));await at('2026-04-16T12:00:00+02:00');await p.click('[data-l=lw5-5-cvc]');await write(1);await p.click('#close');
+const d=await p.evaluate(()=>state0().days);ok('old details are dropped, the day stays',old['2026-04-01'].by&&!d['2026-04-01'].by&&d['2026-04-01'].w===old['2026-04-01'].w&&d['2026-04-16'].by)}
+// sections with mistakes come up more often than those without
+{const E=(n,m)=>({n,m,w:{}}),day=by=>({w:10,ms:0,k:'words',n:10,by}),easy='lw5-5-dbl',hard='lw6-6-gny',was='lw6-6-fqm';
+await set({chapters:{'lw-ch5':1,'lw-ch6':1},days:{'2026-04-10':day({[easy]:E(10,0),[hard]:E(10,4),[was]:E(10,3)}),'2026-04-12':day({[easy]:E(10,0),[hard]:E(10,3),[was]:E(10,0)}),'2026-04-15':day({[easy]:E(10,0),[was]:E(10,0)}),'2026-04-01':day({'lw6-6-zvj':E(10,9)})}});
+const w=await p.evaluate(a=>a.map(weight),[easy,was,'lw5-5-cvc','lw6-6-zvj',hard]);ok('weights '+w.map(x=>x.toFixed(2)),w[0]<.31&&w[0]>=.2&&w[1]>w[0]&&w[1]<w[4]&&w[2]===1&&w[3]===1&&w[4]>2);
+const f=await p.evaluate(()=>{const c={};for(let i=0;i<500;i++)for(const [g] of dailyRound(dailySubs('all'),20))c[g.id]=(c[g.id]||0)+1;return c}),mid=f['lw5-5-cvc'];
+ok(`easy sections are rarer but not gone, hard ones more frequent: ${f[easy]}, ${mid}, ${f[hard]}`,f[easy]>50&&f[easy]<mid*.45&&f[hard]>mid*1.5);
+await set({chapters:{'lw-ch5':1},days:Object.fromEntries([3,4,5,6,7,8,9,10,11,12,13,14,15].map(d=>['2026-04-'+String(d).padStart(2,'0'),day({[easy]:E(10,0)})]))});ok('never below a fifth',await p.evaluate(e=>weight(e),easy)===.2)}
 // two devices
 const m=(x,y,o)=>p.evaluate(([x,y,o])=>{const f=(d,u,g)=>d&&{updated:u,chapters:{},words:{},sessions:[],settings:{},goal:g,days:d};const r=merge(f(x,2,{k:'min',n:5,at:1}),f(y,1,{k:'min',n:9,at:3}),f(o,0));return{d:r.days,g:r.goal.n}},[x,y,o]);
 const k='2026-03-30';let q=await m({[k]:D(6)},{[k]:D(5)},{});ok('two devices reach the goal together',q.d[k].w===11&&q.g===9);
