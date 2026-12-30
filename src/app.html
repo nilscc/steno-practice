@@ -188,6 +188,25 @@ body.raw #typed{display:none}body.raw #rawmsg{display:flex}
 .card .all{margin-top:auto}
 .subs{margin-bottom:12px}
 .card .meta:empty{display:none}
+/* daily goal */
+.daily{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 36px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:36px}
+@media(max-width:700px){.daily{grid-template-columns:minmax(0,1fr)}}
+.dstreak{font-size:14px;color:var(--mute)}
+.dstreak b{font-family:"Space Grotesk",sans-serif;font-size:44px;line-height:1;color:var(--ink);margin-right:8px}
+.dstreak small{display:block;font-size:13px;min-height:1.5em}
+.dweek{display:flex;gap:8px;font-size:12px;color:var(--mute);text-align:center}
+.dweek i{display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0 auto 3px;border-radius:50%;border:2px solid var(--line);font-style:normal;font-weight:700;font-size:15px}
+.dweek .some i{border-color:var(--acc)}.dweek .met i{background:var(--acc);border-color:var(--acc);color:#fff}
+.dweek .now{color:var(--ink);font-weight:700}
+.dmain .pbar{height:14px;background:var(--soft);border-radius:7px;overflow:hidden;border:1px solid var(--line);margin:8px 0 16px}
+.dmain .pbar i{display:block;height:100%;background:var(--acc)}
+.dtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
+.dset{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.daily select,.daily input{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:44px;padding:0 10px;font-size:16px}
+#dgoal{width:88px}#dtarget{flex:1 1 220px;max-width:100%}
+.dset label{display:contents}
+.daily button:disabled{opacity:.5;cursor:default}
+#dnote,#dread{margin:8px 0 0;font-size:14px;color:var(--mute)}#dnote:empty{display:none}
 /* chapters */
 .prog{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:8px 0 22px}
 .prog .pbar{flex:1 1 260px;height:14px;background:var(--soft);border-radius:7px;overflow:hidden;border:1px solid var(--line)}
@@ -248,6 +267,18 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
 
 <main>
 <section class="view" id="v-practice"><div class="sec"><div class="wrap">
+  <h2 style="margin-bottom:14px">Daily practice</h2>
+  <div class="daily" id="daily">
+    <div><div class="dstreak"><b id="dstreak">0</b>day streak<small id="dbest"></small></div><div class="dweek" id="dweek"></div></div>
+    <div class="dmain">
+      <div class="dtop"><b id="dtoday" role="status"></b>
+        <div class="dset"><label for="dgoal">Daily goal</label><input id="dgoal" type="number" min="1" step="1" inputmode="numeric"><select id="dkind" aria-label="Goal in"><option value="min">minutes</option><option value="words">words</option></select></div></div>
+      <div class="pbar"><i id="dbar"></i></div>
+      <div class="dset"><label for="dtarget">Practise</label><select id="dtarget"></select><button class="pri" id="dgo">Start</button></div>
+      <p id="dnote" role="status"></p>
+      <p id="dread">Daily practice uses the chapters you have read. Tick one as read below first.</p>
+    </div>
+  </div>
   <h2>Drills</h2>
   <p class="sub">Drills from Lapwing for Beginners, with the book's own word lists and Lapwing strokes. Start one part, or practise the whole chapter. The chapter test is its own part.</p>
   <div id="lessons"></div>
@@ -291,6 +322,7 @@ textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--l
         <div><b id="mw">0</b>WPM</div>
         <div><b id="ma">100%</b>accuracy</div>
         <div><b id="mp">0/0</b>words</div>
+        <div><b id="md">0</b><span id="mdu">today</span></div>
       </div>
       <div class="ctrl">
         <button id="skip" title="Skip this word (Esc)">Skip word</button>
@@ -386,6 +418,7 @@ const TREE=[
  {id:'missed',sec:'Review',t:'Words you miss',d:'Your most-missed words so far, worst first.',subs:[]}
 ];
 function findL(id){
+  if(String(id).startsWith('daily:'))return dailyL(id);
   for(const p of TREE){if(p.id===id)return {t:p.t,p};const s=p.subs.find(x=>x.id===id);if(s)return {t:p.t+': '+s.t,p,s}}
   return null;
 }
@@ -761,10 +794,10 @@ function countTurn(id,g,pool,miss){
 }
 function newRound(){
   if(!findL(S.settings.lesson))S.settings.lesson=TREE[0].id;
-  const id=S.settings.lesson;const ss=segs(id);
+  const id=S.settings.lesson,daily=id.startsWith('daily:');const ss=daily?[]:segs(id);
   const pools=ss.filter(x=>!x.fixed).length;const n=+S.settings.len;
   const per=ss.length>1?Math.max(5,Math.round(n/pools)):n;
-  $('#len').hidden=$('#order').hidden=!pools||!!POOL[id];
+  $('#len').hidden=$('#order').hidden=!pools||!!POOL[id];if(daily)$('#len').hidden=false;
   const groups=[],used=[],from=[];
   for(const g of ss){
     if(g.fixed){groups.push(...g.w);continue}
@@ -776,9 +809,10 @@ function newRound(){
     if(!g.shuffle)w.forEach((_,k)=>from[groups.length+k]=g);
     groups.push(...w);
   }
+  if(daily)for(const [g,w] of dailyRound(dailySubs(id.slice(6)),n)){from[groups.length]=g;groups.push(w)}
   const words=[],st=[],grp=[];groups.forEach((g,gi)=>g.split(' ').forEach(t=>{words.push(word(t));st.push(strk(t));grp.push(gi)}));
   $('#tape').innerHTML='';clearTimeout(badT);lastBad='';
-  R={id,words,st,grp,groups,used,from,res:[],i:0,miss:new Set(),start:0,chars:0,done:false,shown:false,pos:0,bad:null,tip:null,undid:false};
+  R={id,words,st,grp,groups,used,from,at:Date.now(),res:[],i:0,miss:new Set(),start:0,chars:0,done:false,shown:false,pos:0,bad:null,tip:null,undid:false};
   $('#lname').textContent=findL(id).t;{const P=findL(id).p,a=$('#lread');a.hidden=!P.url;if(P.url){a.href=P.url;a.textContent='Read chapter '+P.n}}
   $('#lsub').textContent=words.length?`${words.length} strokes`:'';
   $('#typed').value='';$('#typed').className='';$('#typed').disabled=!words.length;
@@ -786,7 +820,7 @@ function newRound(){
 }
 function renderDrill(){
   const st=$('#drill');
-  if(!R.words.length){$('#line').innerHTML='';$('#cur').textContent=R.id==='short'?'No shorter outlines yet':R.id==='look'?'No looked-up words yet':'No missed words yet';showStroke('');$('#lsub').textContent=R.id==='missed'?'Finish a few rounds first, then misses collect here.':'';meters();return}
+  if(!R.words.length){$('#line').innerHTML='';$('#cur').textContent=R.id==='short'?'No shorter outlines yet':R.id==='look'?'No looked-up words yet':R.id.startsWith('daily:')?'No read chapter to practise':'No missed words yet';showStroke('');$('#lsub').textContent=R.id==='missed'?'Finish a few rounds first, then misses collect here.':'';meters();return}
   const cls=i=>i<R.i?(R.res[i]?'done':'miss'):(i===R.i?'cur':'');
   const join=ids=>ids.map(i=>`${/^[.?:,!]$/.test(R.words[i])?'':' '}<span class="${cls(i)}">${esc(R.words[i])}</span>`).join('').trim();
   const fin=R.i>=R.words.length;
@@ -809,6 +843,7 @@ function meters(){
   const wpm=mins>0.02?Math.round(R.chars/5/mins):0;
   const acc=done?Math.round(100*(done-R.miss.size)/done):100;
   $('#mw').textContent=wpm;$('#ma').textContent=acc+'%';$('#mp').textContent=`${done}/${R.words.length}`;
+  {const d=dayNow();$('#md').textContent=d.k==='min'?Math.floor(amount(d,'min')):d.w;$('#mdu').textContent=`of ${d.n} ${GOALS[d.k].unit} today`}
   $('#pbar').style.width=(R.words.length?100*done/R.words.length:0)+'%';
   return {wpm,acc};
 }
@@ -838,7 +873,9 @@ function followTyped(v){
 function advance(ok){clearTimeout(badT);clearTimeout(missT);clearTimeout(posT);lastBad='';R.badVal=null;R.pos=0;R.bad=R.tip=null;R.undid=false;
   const w=R.words[R.i];R.res=R.res||[];R.res[R.i]=ok&&!R.miss.has(R.i);
   const ws=S.words[w]||(S.words[w]={n:0,m:0});ws.n++;if(R.miss.has(R.i))ws.m++;if(R.st[R.i])ws.s=R.st[R.i];
-  {const k=R.grp[R.i],g=R.from[k];if(g)countTurn(g.id,R.groups[k],g.w,R.miss.has(R.i))}
+  {const k=R.grp[R.i],g=R.from[k]; // a sentence has its turn with its last word, and is missed if any word was
+    if(g&&R.grp[R.i+1]!==k){let miss=false;for(let i=R.i;i>=0&&R.grp[i]===k;i--)miss=miss||R.miss.has(i);countTurn(g.id,R.groups[k],g.w,miss)}}
+  {const now=Date.now();countDay(ok?1:0,now-R.at);R.at=now}
   if(ok)R.chars+=w.length+1;
   if(!U.on)addTape(w,R.st[R.i],ok&&!R.miss.has(R.i));
   R.i++;R.shown=false;$('#typed').value='';$('#typed').className='';
@@ -851,7 +888,7 @@ function finish(){
   if(S.sessions.length>300)S.sessions=S.sessions.slice(-300);
   save();ghSoon(1000);
   $('#cur').textContent=`Done: ${m.wpm} WPM, ${m.acc}%`;showStroke('');$('#typed').disabled=true;
-  $('#hintnote').textContent='Press Restart or Enter for the next round.';
+  $('#hintnote').textContent=goalNote()+' Press Restart or Enter for the next round.';
   R.done=true;rawMsg();if(!U.on)$('#restart').focus();renderLessons();
 }
 let missT=null;
@@ -884,8 +921,9 @@ $('#typed').addEventListener('input',e=>{
 $('#typed').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();if(!R.done&&R.words.length){R.miss.add(R.i);if(!R.start)R.start=Date.now();advance(false)}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&R.done&&!$('#run').hidden){closeRun();return}if(R.done&&!$('#run').hidden&&e.key==='Enter'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();newRound();toInput()}});
 $('#skip').onclick=()=>{if(!R.done&&R.words.length){R.miss.add(R.i);if(!R.start)R.start=Date.now();advance(false)}toInput()};
-const keep=()=>{if(R.i&&!R.done)save()}; // words of a round that is left early count too
+const keep=()=>{if(R.i&&!R.done){save();ghSoon(1000)}}; // words of a round that is left early count too
 $('#restart').onclick=()=>{keep();newRound();toInput()};
+addEventListener('pagehide',keep);
 setInterval(()=>{if(R.start&&!R.done)meters()},500);
 function applySettings(){$('#hintmode').value=S.settings.hint;$('#len').value=String(S.settings.len);$('#order').value=S.settings.order}
 $('#hintmode').onchange=e=>{S.settings.hint=e.target.value;save();if(R.words.length&&!R.done)showStroke(R.st[R.i],R.shown);toInput()};
@@ -894,8 +932,9 @@ $('#order').onchange=e=>{S.settings.order=e.target.value;save();newRound();toInp
 // ---------- lessons ----------
 function stat(id){const ss=S.sessions.filter(s=>s.lesson===id||(id==='top'&&s.lesson==='topbr'));return {n:ss.length,best:ss.reduce((m,s)=>Math.max(m,s.wpm),0)}}
 function renderLessons(){
+  renderDaily();
   // Chapters ticked as read move out of their section into one of their own at the end
-  const read=p=>!!(p.url&&S.chapters['lw-ch'+p.n]),sec=p=>read(p)?'Already read':p.sec;
+  const read=isRead,sec=p=>read(p)?'Already read':p.sec;
   const list=TREE.filter(p=>!(p.id==='look'||p.id==='short')||POOL[p.id]().length); // nothing new is collected for these two
   const secs=[...new Set([...list.filter(p=>!read(p)).map(sec),...list.filter(read).map(sec)])];
   $('#lessons').innerHTML=secs.map(sc=>`<h3 class="sech">${esc(sc)}</h3><div class="grid">`+list.filter(p=>sec(p)===sc).map(p=>{
@@ -931,7 +970,7 @@ function renderChapters(){
 }
 $('#parts').onchange=e=>{const id=e.target.dataset.c;if(!id)return;if(e.target.checked)S.chapters[id]=Date.now();else delete S.chapters[id];save();renderChapters();renderLessons();refocus('#parts',id)};
 $('#parts').onclick=e=>{const b=e.target.closest('[data-p]');if(b)pick(b.dataset.p)};
-// ---------- progress ----------
+__DAILY_JS__// ---------- progress ----------
 function renderProgress(){
   const ss=S.sessions;const all=LWPARTS.flatMap(p=>p.c);
   const words=ss.reduce((a,s)=>a+s.words,0);
@@ -939,7 +978,7 @@ function renderProgress(){
   const acc=last.length?Math.round(last.reduce((a,s)=>a+s.acc,0)/last.length):0;
   const best=ss.reduce((m,s)=>Math.max(m,s.wpm),0);
   const days=new Set(ss.map(s=>new Date(s.id).toDateString())).size;
-  $('#figs').innerHTML=[[ss.length,'rounds finished'],[words,'words written'],[avg,'WPM, last 10 rounds'],[acc+'%','accuracy, last 10'],[best,'best WPM'],[days,'days practised'],[all.filter(c=>S.chapters[c[0]]).length+'/'+all.length,'chapters read'],...(Touch.answers()?[[Touch.answers(),'touch drill answers']]:[])].map(([b,t])=>`<div><b>${esc(b)}</b>${esc(t)}</div>`).join('');
+  $('#figs').innerHTML=[[ss.length,'rounds finished'],[words,'words written'],[avg,'WPM, last 10 rounds'],[acc+'%','accuracy, last 10'],[best,'best WPM'],[days,'days practised'],[streaks().now,'day streak'],[streaks().best,'longest streak'],[all.filter(c=>S.chapters[c[0]]).length+'/'+all.length,'chapters read'],...(Touch.answers()?[[Touch.answers(),'touch drill answers']]:[])].map(([b,t])=>`<div><b>${esc(b)}</b>${esc(t)}</div>`).join('');
   const h=ss.slice(-15).reverse();const mx=Math.max(10,...h.map(s=>s.wpm));
   $('#hist').innerHTML=h.length?h.map(s=>{const L=findL(s.lesson);const d=new Date(s.id);return `<div class="row"><span class="l" title="${esc(L?L.t:s.lesson)}">${esc(d.toLocaleDateString(undefined,{month:'short',day:'numeric'}))} · ${esc(L?L.t:'Earlier drill (Plover theory)')}</span><span class="rb"><i style="width:${100*s.wpm/mx}%"></i></span><span class="n">${s.wpm} · ${s.acc}%</span></div>`}).join(''):'<p class="empty">Finish a round and it shows here.</p>';
   const ms=Object.entries(S.words).filter(([,s])=>s.m>0&&s.s).sort((a,b)=>b[1].m-a[1].m).slice(0,12);
@@ -992,6 +1031,9 @@ function merge(a,b,o){
   out.chapters=mergeKeys(a.chapters,b.chapters,o&&o.chapters,pick3);
   out.words=mergeKeys(a.words,b.words,o&&o.words,(x,y,z)=>({...y,...x,n:total(x,y,z,'n'),m:total(x,y,z,'m')}));
   if(a.turns||b.turns)out.turns=mergeKeys(a.turns,b.turns,o&&o.turns,(p,q,s)=>mergeKeys(p,q,s,(x,y,z)=>({n:total(x,y,z||(o?{n:0}:null),'n'),r:pick3(x.r,y.r,z&&z.r)})));
+  if(a.goal&&b.goal)out.goal=(a.goal.at||0)>=(b.goal.at||0)?a.goal:b.goal;
+  if(a.days||b.days)out.days=mergeKeys(a.days,b.days,o&&o.days,(x,y,z)=>{ // a goal reached on either device, or by both together, stays reached
+    z=z||(o?{}:null);const t={w:total(x,y,z,'w'),ms:total(x,y,z,'ms')},all=(newer?[x,y]:[y,x]).map(g=>({...t,k:g.k,n:g.n}));return all.find(met)||all[0]});
   if(a.short||b.short)out.short=mergeKeys(a.short,b.short,o&&o.short,(x,y,z)=>{const r={...y,...x,n:total(x,y,z,'n'),v:total(x,y,z,'v')};if(x.x||y.x)r.x=1;return r});
   if(a.look||b.look)out.look=mergeKeys(a.look,b.look,o&&o.look,(x,y,z)=>({...(newer?{...y,...x}:{...x,...y}),n:total(x,y,z,'n')}));
   if(a.touch||b.touch){ // a chord or day the base does not have counts from zero, so answers from two devices add up
