@@ -143,6 +143,7 @@ body{display:flex;flex-direction:column;height:var(--vh,100dvh);padding-bottom:0
 .kbs.multi .kb{gap:2px}
 .hidden-hint .kb .k.on{background:#24242a;color:#8d8d98;border-color:#33333b}
 .hidden-hint .stroke{filter:blur(9px)}
+.stroke .veil{filter:blur(9px)}
 .hintnote{font-size:13px;color:#9a9aa6;margin-top:12px}
 .k.live{outline:3px solid #ffd35c;outline-offset:-2px}
 .k.extra{background:#7a1f16;color:#fff;border-color:#ff6b5e}
@@ -510,8 +511,9 @@ function showStroke(st,force){
     const idle=known&&k!==R.pos;
     return kbHTML(p&&!idle?parse(p):new Set(),U.on&&!idle&&R.tip&&k===R.tip.pos?R.tip.extra:[],idle);
   }).join('');
-  $('#stroke').innerHTML=parts.map((p,k)=>known&&k!==R.pos?`<i>${esc(p)}</i>`:esc(p)).join('/');showHeld();
-  const mode=S.settings.hint;const vis=force||mode==='always';rawMsg();
+  const mode=S.settings.hint;const vis=force||mode==='always';
+  $('#stroke').innerHTML=parts.map((p,k)=>known&&k!==R.pos?`<i${mode==='miss'&&vis&&k>R.pos?' class="veil"':''}>${esc(p)}</i>`:esc(p)).join('/');showHeld();
+  rawMsg();
   $('#kbwrap').classList.toggle('hidden-hint',!vis);
   $('#hintnote').textContent=vis?'Press the highlighted keys together, then release. Words with several strokes show one keyboard per stroke'+(known?', and only the current one lights up':'')+'. Misstroked? '+(U.on?'Just write it again, or undo with an asterisk first.':'An asterisk alone undoes it.'):(mode==='off'?'Hints are off. Change it in the hint menu.':'The hint shows after a miss.');
 }
@@ -736,7 +738,7 @@ function judge(o,t,u){
   }
   const want=parseRaw(exp[R.pos]||'');
   R.tip=R.bad={o,pos:R.pos,miss:[...want].filter(k=>!got.has(k)),extra:[...got].filter(k=>!want.has(k))};
-  R.miss.add(R.i);if(S.settings.hint==='miss')R.shown=true;
+  R.miss.add(R.i);if(S.settings.hint==='miss')R.shown.add(R.pos); // only this stroke, the next one stays hidden until it is missed too
   drillRow(t||'no translation','miss');renderDrill();
 }
 function rawMsg(){
@@ -824,7 +826,7 @@ function newRound(){
   if(daily)for(const [g,w] of dailyRound(dailySubs(id.slice(6)),n)){from[groups.length]=g;src[groups.length]=g.id;groups.push(w)}
   const words=[],st=[],grp=[];groups.forEach((g,gi)=>g.split(' ').forEach(t=>{words.push(word(t));st.push(strk(t));grp.push(gi)}));
   $('#tape').innerHTML='';clearTimeout(badT);lastBad='';
-  R={id,words,st,grp,groups,used,from,src,at:Date.now(),res:[],i:0,miss:new Set(),start:0,chars:0,done:false,shown:false,pos:0,bad:null,tip:null,undid:false};
+  R={id,words,st,grp,groups,used,from,src,at:Date.now(),res:[],i:0,miss:new Set(),start:0,chars:0,done:false,shown:new Set(),pos:0,bad:null,tip:null,undid:false};
   $('#lname').textContent=findL(id).t;{const P=findL(id).p,a=$('#lread');a.hidden=!P.url;if(P.url){a.href=P.url;a.textContent='Read chapter '+P.n}}
   $('#lsub').textContent=words.length?`${words.length} strokes`:'';
   $('#typed').value='';$('#typed').className='';$('#typed').disabled=!words.length;
@@ -847,7 +849,7 @@ function renderDrill(){
   }
   const n=up.length;
   $('#line').innerHTML=fin?'':up.reverse().map((t,k)=>`<div style="opacity:${(0.25+0.75*(k+1)/n).toFixed(2)}">${esc(t)}</div>`).join('');
-  if(!fin)showStroke(R.st[R.i],R.shown);
+  if(!fin)showStroke(R.st[R.i],R.shown.has(R.pos));
   meters();
 }
 function meters(){
@@ -879,7 +881,7 @@ let posT=null;
 // The engine rewrites text letter by letter, so wait until it rests. Text that fits no stage leaves the stroke as it was.
 function followTyped(v){
   clearTimeout(posT);const m=!U.on&&stageMap(),n=m?m.get(v):undefined;
-  if(n!==undefined&&n!==R.pos){const i=R.i;posT=setTimeout(()=>{if(R.i===i&&!R.done&&!U.on){R.pos=n;showStroke(R.st[i],R.shown)}},40)}
+  if(n!==undefined&&n!==R.pos){const i=R.i;posT=setTimeout(()=>{if(R.i===i&&!R.done&&!U.on){R.pos=n;showStroke(R.st[i],R.shown.has(R.pos))}},40)}
   return n>0;
 }
 function advance(ok){clearTimeout(badT);clearTimeout(missT);clearTimeout(posT);lastBad='';R.badVal=null;R.pos=0;R.bad=R.tip=null;R.undid=false;
@@ -890,7 +892,7 @@ function advance(ok){clearTimeout(badT);clearTimeout(missT);clearTimeout(posT);l
   {const now=Date.now();countDay(ok?1:0,now-R.at);R.at=now;const id=R.src[R.grp[R.i]];if(id)countMiss(id,w+'\t'+R.st[R.i],R.miss.has(R.i))}
   if(ok)R.chars+=w.length+1;
   if(!U.on)addTape(w,R.st[R.i],ok&&!R.miss.has(R.i));
-  R.i++;R.shown=false;$('#typed').value='';$('#typed').className='';
+  R.i++;R.shown=new Set();$('#typed').value='';$('#typed').className='';
   if(R.i>=R.words.length)finish();else renderDrill();
 }
 function finish(){
@@ -926,7 +928,7 @@ $('#typed').addEventListener('input',e=>{
     if(R.i!==idx||el.value!==snap)return;
     el.className='bad';logIn(snap.trim(),'bad');
     R.miss.add(R.i);
-    if(S.settings.hint==='miss'){R.shown=true;showStroke(R.st[R.i],true)}
+    if(S.settings.hint==='miss'){R.shown.add(R.pos);showStroke(R.st[R.i],true)}
     meters();
   },450);
 });
@@ -938,7 +940,7 @@ $('#restart').onclick=()=>{keep();newRound();toInput()};
 addEventListener('pagehide',keep);
 setInterval(()=>{if(R.start&&!R.done)meters()},500);
 function applySettings(){$('#hintmode').value=S.settings.hint;$('#len').value=String(S.settings.len);$('#order').value=S.settings.order}
-$('#hintmode').onchange=e=>{S.settings.hint=e.target.value;save();if(R.words.length&&!R.done)showStroke(R.st[R.i],R.shown);toInput()};
+$('#hintmode').onchange=e=>{S.settings.hint=e.target.value;save();if(R.words.length&&!R.done)showStroke(R.st[R.i],R.shown.has(R.pos));toInput()};
 $('#len').onchange=e=>{S.settings.len=+e.target.value;save();newRound();toInput()};
 $('#order').onchange=e=>{S.settings.order=e.target.value;save();newRound();toInput()};
 // ---------- lessons ----------
