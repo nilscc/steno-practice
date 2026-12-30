@@ -23,6 +23,47 @@ function streaks(){
 const dayText=d=>`${d.k==='min'?Math.floor(amount(d,'min')):d.w} of ${d.n} ${GOALS[d.k].unit}`;
 const daysText=n=>n+(n===1?' day':' days');
 function goalNote(){const d=dayNow();return met(d)?`Daily goal reached, streak ${daysText(streaks().now)}.`:`${dayText(d)} today.`}
+// ---------- mistakes of the day ----------
+// S.days[day].by[section] = {n: words, m: missed, w: {word: times missed}}, kept for the last WEEK days only.
+const WEEK=7;
+// A word of a chapter test belongs to the section that teaches it
+function homeOf(id,w){
+  const L=findL(id);if(!L||!L.s)return null; // review drills
+  return L.s.test?(L.p.subs.find(x=>!x.test&&x.w.includes(w))||L.s).id:id;
+}
+function countMiss(id,w,miss){
+  const all=S.days,t=isoDay(),d=all[t],h=homeOf(id,w);if(!h)return;
+  if(!d.by){d.by={};for(const k in all)if(k<=isoDay(WEEK))delete all[k].by}
+  const e=d.by[h]||(d.by[h]={n:0,m:0,w:{}});e.n++;if(miss){e.m++;e.w[w]=(e.w[w]||0)+1}
+}
+// One day is little to judge a section by, so the advice looks at the week: 3 misses and a fifth of the words, with one of them today.
+const AGAIN_M=3,AGAIN_RATE=.2;
+function recap(){
+  const D=S.days||{},by=(D[isoDay()]||{}).by||{},chs=[],look=[];
+  for(const [id,e] of Object.entries(by)){
+    const L=findL(id);if(!L)continue;
+    let c=chs.find(x=>x.p===L.p);if(!c)chs.push(c={p:L.p,n:0,m:0,w:{}});
+    c.n+=e.n;c.m+=e.m;for(const w in e.w)c.w[w]=(c.w[w]||0)+e.w[w];
+    let n=0,m=0;for(let i=0;i<WEEK;i++){const x=((D[isoDay(i)]||{}).by||{})[id];if(x){n+=x.n;m+=x.m}}
+    if(e.m&&m>=AGAIN_M&&m/n>=AGAIN_RATE)look.push({id,L,n,m});
+  }
+  chs.sort((a,b)=>b.m/b.n-a.m/a.n||b.m-a.m||a.p.n-b.p.n);look.sort((a,b)=>b.m/b.n-a.m/a.n);
+  return {chs,look};
+}
+function recapHTML(){
+  const {chs,look}=recap(),bad=chs.filter(c=>c.m),fine=chs.filter(c=>!c.m).sort((a,b)=>a.p.n-b.p.n);if(!chs.length)return '';
+  const top=c=>Object.entries(c.w).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([w,k])=>`<span>${esc(word(w))} <b>${esc(strk(w))}</b>${k>1?' ×'+k:''}</span>`).join('');
+  return `<h3>Mistakes today</h3>${bad.map(c=>`<div class="rc"><div class="rch"><span>${c.p.n}. ${esc(c.p.t)}</span><span>${c.m} of ${c.n} words</span></div><div class="rcb"><i style="width:${100*c.m/c.n}%"></i></div><div class="rcw">${top(c)}</div></div>`).join('')||'<p>None. Every word was right.</p>'}
+    ${bad.length&&fine.length?`<p>No mistakes in chapter ${fine.map(c=>c.p.n).join(', ')}.</p>`:''}
+    ${bad.length?`<h3>Worth another look</h3>${look.slice(0,4).map(x=>`<div class="rl"><span>${x.L.p.n}. ${esc(x.L.s.t)}<small>${x.m} of ${x.n} words missed in the last ${WEEK} days</small></span><a href="${x.L.p.url}" target="_blank" rel="noopener">Read chapter ${x.L.p.n}</a><button data-r="${x.id}">Practise</button></div>`).join('')||'<p>Nothing stands out. No section had many mistakes this week.</p>'}`:''}`;
+}
+// In the drill once a round ends with the goal reached, and on the Practice page for the rest of the day
+function showRecap(){
+  const h=met(dayNow())&&recapHTML();$('#run').classList.toggle('recap',!!h);
+  $('#rrecap').innerHTML=h?`<p>${esc(goalNote())} Press Restart or Enter to go on.</p>`+h:'';
+}
+const hideRecap=()=>{$('#run').classList.remove('recap');$('#rrecap').textContent=''};
+for(const q of ['#rrecap','#drecap'])$(q).onclick=e=>{const b=e.target.closest('[data-r]');if(b)pick(b.dataset.r)};
 // ---------- daily practice ----------
 // Rounds made only from chapters ticked as read. What to practise is kept per device in S.settings.daily: 'all', 'briefs', or the id of
 // a chapter or section. The rounds are saved as lesson 'daily:<that>'.
@@ -69,6 +110,7 @@ function renderDaily(){
   $('#dtarget').value=t;$('#dtarget').disabled=$('#dgo').disabled=!ps.length;
   $('#dgo').textContent=done?'Practise more':d.w||d.ms?'Continue':'Start';
   $('#dread').hidden=!!ps.length;
+  {const h=done?recapHTML():'';$('#drecap').innerHTML=h;$('#drecap').hidden=!h}
 }
 function setGoal(k,n){
   n=Math.round(+n);S.goal={k,n:n>0?Math.min(n,GOALS[k].max):goal().k===k?goal().n:GOALS[k].n,at:Date.now()};

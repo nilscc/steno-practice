@@ -14,6 +14,8 @@ Set a daily goal in minutes or words on the Practice page (10 minutes at first).
 
 Words of all other drills count towards the goal too, except the touch drills. A pause counts for 30 seconds at most, and a skipped word does not count as a word. Each day keeps the goal it had, so a new goal does not change the streak. With progress in a GitHub repo, practice from several devices adds up.
 
+Once the goal is reached, a summary lists the mistakes of the day per chapter with the missed words. It names a section as worth another look if at least 3 words and a fifth of all its words were missed within 7 days, one of them today. Review drills are not part of it.
+
 ## Touch drills
 
 Single chords for the phone, on big on-screen keys and without a steno keyboard: left hand, vowels, right hand, and homophone conflicts. Tap or swipe the keys, or hold a chord and lift. The numbers are part of the progress and its sync. Progress copied from the earlier separate Steno drills app loads with **Load backup** on the Progress page.
