@@ -7,7 +7,7 @@ const goal=()=>{const g=S.goal,ok=g&&GOALS[g.k]&&g.n>0;return ok?{k:g.k,n:+g.n}:
 const amount=(d,k)=>k==='min'?(d.ms||0)/60000:d.w||0;
 const met=d=>!!(d&&d.n>0&&amount(d,d.k)>=d.n);
 const dayNow=()=>{const d=(S.days||{})[isoDay()]||{w:0,ms:0};return met(d)?d:{...d,...goal()}};
-// Every word of every drill counts. A pause counts as PAUSE at most, a skipped word only with its time.
+// Every word of every drill counts, and every answer in the touch drills. A pause counts as PAUSE at most, a skipped word only with its time.
 function countDay(words,ms){
   const all=S.days||(S.days={}),t=isoDay(),d=all[t]||(all[t]={w:0,ms:0});
   if(!met(d))Object.assign(d,goal());
