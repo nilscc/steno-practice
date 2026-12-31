@@ -32,8 +32,11 @@ await p.evaluate(()=>st('*','',1));
 await p.click('nav a[data-v=practice]');await p.click('[data-l=lw12-sent]');
 const cur=()=>p.evaluate(()=>({w:document.querySelector('#cur .cur')?.textContent||document.querySelector('#cur').textContent,o:document.querySelector('#stroke').textContent,m:document.querySelector('#rawmsg').textContent,p:document.querySelector('#mp').textContent,a:document.querySelector('#ma').textContent}));
 let x=await cur();console.log(x);
-{const ss=JSON.parse(readFileSync(new URL('../data/lw.json',import.meta.url))).flatMap(c=>c.subs).filter(s=>/-sent$/.test(s.id)).flatMap(s=>s.w);
-  ok('"it is" and "is it" are one stroke in sentences',ss.some(g=>/it\u00a0is\tT-S/.test(g))&&ss.some(g=>/is\u00a0it\tST( |$)/.test(g))&&!ss.some(g=>/(^| )(it\tT is\t|is\tS it\t)/i.test(g)))}
+{const known=new Set(),split=[];let joined=0;
+  for(const c of JSON.parse(readFileSync(new URL('../data/lw.json',import.meta.url)))){const w=(k)=>c.subs.filter(s=>s.id.endsWith(k)).flatMap(s=>s.w);
+    for(const g of w('-briefs'))known.add(g.split('\t')[0].toLowerCase());
+    for(const g of w('-sent')){const t=g.split(' ').map(x=>x.split('\t')[0].toLowerCase());t.forEach((x,i)=>{if(x.includes('\u00a0'))joined++;else if(known.has(x+'\u00a0'+t[i+1]))split.push(x+' '+t[i+1])})}}
+  console.log(split);ok('taught phrases are one stroke in sentences',joined>10&&!split.length)}
 await p.evaluate(()=>st('STKPW','zz'));console.log(await cur());
 {const m=(await cur()).m;await p.evaluate(()=>st('*','',1));ok('drill hint stays after an undo',m.startsWith('You wrote STKPW')&&(await cur()).m===m&&await p.locator('#kb .k.extra').count()>0)}
 await p.keyboard.type('zz ');ok('uni text ignored',(await cur()).p.startsWith('0/'));
