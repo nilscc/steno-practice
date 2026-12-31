@@ -56,6 +56,15 @@ def clean(t):
     t=re.sub(r'^(dbl|fqm|gny|zvj|Dbl|Fqm|Gny|Zvj)\b',lambda m:m.group(1).upper(),t)
     return t[0].upper()+t[1:]
 def tok(w,s): return w.replace(' ',NB)+'\t'+s
+# The book's answers write these word by word, although chapter 6 teaches them as one stroke, before its sentences.
+PHRASES={('it','is'):'T-S',('is','it'):'ST'}
+def phrases(ts,ans):
+    out=[];i=0
+    while i<len(ts):
+        s=PHRASES.get(tuple(t.lower() for t in ts[i:i+2]))
+        out.append((' '.join(ts[i:i+2]),s) if s else (ts[i],ans[i]))
+        i+=2 if s else 1
+    return out
 seen=set();chs=[];miss=[]
 for c in P:
     n=c['n'];subs=[]
@@ -77,7 +86,7 @@ for c in P:
             if len(ans)!=len(toks):
                 ans=[lk.get(t.lower()) or punct.get(t) or rev.get(t) or rev.get(t.lower()) for t in toks]
             if None in ans: miss.append((n,sn,toks,ans));continue
-            ss.append(' '.join(tok(t,a) for t,a in zip(toks,ans)))
+            ss.append(' '.join(tok(t,a) for t,a in phrases(toks,ans)))
         subs.append({'id':f'lw{n}-sent','t':'Sentences','w':ss,'fixed':1})
     if allbr:
         subs.append({'id':f'lw{n}-briefs','t':'Briefs','w':[tok(w,s) for w,s in allbr]*2,'fixed':1})
