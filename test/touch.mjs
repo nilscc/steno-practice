@@ -12,7 +12,7 @@ const swipe=async(...pts)=>{await T('touchStart',pts[0]);for(let i=1;i<pts.lengt
 const text=s=>p.locator('#touch '+s).textContent();
 // The answer to the word on screen, looked up in the drill data by word and shown consonants
 const answer=()=>p.evaluate(()=>{const r=document.querySelector('#touch').shadowRoot,D=JSON.parse(document.querySelector('#touchdata').textContent),w=r.getElementById('word').textContent,bank=r.querySelector('#banks [aria-pressed=true]').dataset.b;for(const g of D[bank])for(const x of g.w)if(x[0]===w)return g.c});
-await p.click('nav a[data-v=touch]');
+await p.click('nav a[data-v=touch]');await p.waitForFunction(()=>!document.querySelector('#touch').hidden); // opens a moment after the click
 ok('opens full screen',await p.evaluate(()=>{const r=document.querySelector('#touch').getBoundingClientRect();return r.top===0&&r.width===innerWidth&&r.height===innerHeight}));
 ok('fits the phone',await p.evaluate(()=>{const r=document.querySelector('#touch').shadowRoot;return document.documentElement.scrollWidth<=innerWidth&&r.getElementById('pad').getBoundingClientRect().bottom<=innerHeight}));
 // tap mode
@@ -25,6 +25,7 @@ ok('right answer moves on at once',await text('#word')!==w1&&(await S()).touch.d
 await p.click('#word');ok('last answer shows',(await text('#last')).includes(w1));await p.click('#title');ok('tap outside closes it',!await p.isVisible('#last'));
 const a2=await answer(),wrong=a2==='A'?'O':'A';await swipe(await mid(wrong));await p.click('#go');ok('wrong answer explains',(await text('#fb')).startsWith('Not '));
 await W(300);for(const k of a2)await swipe(await mid(k));await p.click('#go');let s=await S();ok('a miss counts once',s.touch.dn===2&&s.touch.dok===1);
+{const d=Object.values((await S()).days)[0];ok('answers count for the daily goal, a corrected one too',d.w===2&&d.ms>0&&d.ms<60000)}
 // hold and lift
 await p.click('#menu');await p.click('[data-i=chord]');await p.click('#sheet #close');ok('no Check in lift mode',!await p.isVisible('#go'));
 const a3=await answer(),pts=[];for(const k of a3)pts.push(await mid(k));await T('touchStart',...pts);ok('all fingers light up',await lit()===a3);await T('touchEnd');await W(200);ok('lifting sends the chord',(await S()).touch.dok===2);
@@ -48,4 +49,10 @@ const d=await (await b.newContext({viewport:{width:1280,height:800}})).newPage()
 await d.keyboard.down('c');ok('desktop keys work',await d.evaluate(()=>[...document.querySelector('#touch').shadowRoot.querySelectorAll('.key.on')].map(k=>k.dataset.k).join())==='A');await d.keyboard.up('c');
 await d.click('#back');await d.waitForFunction(()=>document.querySelector('#touch').hidden);await d.keyboard.press('c');ok('quiet when closed',(await d.evaluate(()=>JSON.parse(localStorage.getItem('steno-practice-v1')||'{}').touch?.dn||0))<=1);
 ok('no page errors',!errs.length);if(errs.length)console.log(errs);
+// daily goal: reached with touch drills alone, a long pause counts 30 s
+{const q=await c.newPage();q.on('pageerror',e=>errs.push(String(e)));await q.clock.install({time:new Date('2026-12-30T12:00:00')});await q.goto(PAGE);
+await q.evaluate(()=>load(JSON.stringify({v:1,chapters:{},sessions:[],words:{},settings:{touch:{mode:'rev'}},goal:{k:'min',n:1,at:1}})));await q.evaluate(()=>location.hash='touch');await q.waitForSelector('#touch #choices button');
+const go=async ms=>{await q.clock.fastForward(ms);const n=await q.evaluate(()=>save()||JSON.parse(localStorage.getItem('steno-practice-v1')).days?.['2026-12-30']?.w||0);for(let i=0;i<4;i++){await q.locator('#touch #choices button:not([disabled])').first().click();if(await q.evaluate(()=>save()||JSON.parse(localStorage.getItem('steno-practice-v1')).days?.['2026-12-30']?.w||0)>n)break}},goal=()=>q.locator('#touch #goal').textContent();
+await go(600000);const g1=await goal();await go(31000);ok('goal in the touch drills '+g1,/^5\d%$/.test(g1)&&await goal()==='✓');
+await q.click('#touch #back');await q.waitForFunction(()=>document.querySelector('#touch').hidden);ok('streak on the page',await q.textContent('#dstreak')==='1'&&(await q.textContent('#dtoday')).endsWith('goal reached')&&!await q.isVisible('#drecap'));await q.close()}
 await b.close();process.exit(failed?1:0);

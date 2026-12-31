@@ -112,13 +112,17 @@ function record(ok){
   if(t.day!==today()){t.day=today();t.dn=t.dok=0}
   s.n++;t.dn++;if(ok){s.ok++;t.dok++}save();
 }
-function paint(){$('streak').textContent=streak;const d=day();$('acc').textContent=d.dn?Math.round(100*d.dok/d.dn)+'%':'–'}
+// Every finished answer is a word for the daily goal, also one written after a miss, like in the other drills
+let at=0;
+function finished(){const now=Date.now();countDay(1,now-at);at=now;if(missed)save();else{record(true);streak++}}
+function paint(){const g=dayNow();$('goal').textContent=met(g)?'✓':Math.floor(100*amount(g,g.k)/g.n)+'%';$('goal').parentNode.title=dayText(g)+' today';
+  $('streak').textContent=streak;const d=day();$('acc').textContent=d.dn?Math.round(100*d.dok/d.dn)+'%':'–'}
 function judge(given){
   hideLast();if(locked)return;given=canon(given);if(!given)return;
   const want=canon(cur.ans),dc=disp(cfg().bank,cur.ans);
   if(given===want){
     const w=why();
-    if(!missed){record(true);streak++}
+    finished();
     locked=true;$('fb').className='ok';
     $('fb').innerHTML='<span class="chord">'+esc(dc)+'</span>'+(cfg().bank==='C'?'':' · '+esc(cur.g.s))+(M()==='word'?' · '+esc(cur.st):'')+(missed?'':w);
     if(cfg().bank==='C')$('skel').innerHTML=skel(cur.st,true)+' <span style="color:var(--mute)">vs "'+esc(cur.o)+'" '+esc(cur.ost)+'</span>';
@@ -187,7 +191,7 @@ kz.addEventListener('contextmenu',e=>e.preventDefault());
 $('go').onclick=()=>judge([...pressed].join(''));
 $('clr').onclick=clear;
 $('choices').onclick=e=>{const b=e.target.closest('button');if(!b||locked)return;const c=b.dataset.c;
-  if(c===cur.c){b.classList.add('ok');if(!missed){record(true);streak++}locked=true;paint();$('fb').className='ok';$('fb').textContent=cur.g.s+(cur.g.e?', as in '+cur.g.e:'');prev={word:esc(disp(cfg().bank,cur.c)),html:esc($('fb').textContent),why:'',skel:''};flash();next()}
+  if(c===cur.c){b.classList.add('ok');finished();locked=true;paint();$('fb').className='ok';$('fb').textContent=cur.g.s+(cur.g.e?', as in '+cur.g.e:'');prev={word:esc(disp(cfg().bank,cur.c)),html:esc($('fb').textContent),why:'',skel:''};flash();next()}
   else{b.classList.add('bad');b.disabled=true;if(!missed){record(false);streak=0;missed=true;paint()}try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}};
 // keyboard (Plover QWERTY)
 const down=new Set(),kb=new Set();
@@ -219,7 +223,7 @@ function sheet(){const b=cfg().bank,P=presets(b);
     return '<div class="bar"><b>'+esc(disp(b,g.c))+'</b><span><i style="width:'+p+'%;background:'+(p>=85?'var(--ok)':p>=60?'#e8a33a':'var(--bad)')+'"></i></span><em>'+(s.n?p+'% of '+s.n:'not yet')+'</em></div>'}).join('');
 }
 $('menu').onclick=()=>{sheet();$('sheet').hidden=false;$('close').focus()};
-const closeSheet=()=>{$('sheet').hidden=true;syncUI();next()};
+const closeSheet=()=>{$('sheet').hidden=true;syncUI();at=Date.now();next()};
 $('close').onclick=closeSheet;
 $('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
 $('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg().sets[cfg().bank]=[...presets(cfg().bank)[b.dataset.p][1]];save();sheet()};
@@ -230,10 +234,10 @@ let armed=false;
 $('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tap again to reset all';return}armed=false;if(S.touch)S.touch={stats:{},day:'',dn:0,dok:0};save();$('reset').textContent='Reset stats';sheet();paint()};
 $('back').onclick=()=>{location.hash='practice'};
 let shown='';
-const draw=()=>{shown=cfg().bank+M();drawKeys();syncUI();next()};
+const draw=()=>{at=Date.now();shown=cfg().bank+M();drawKeys();syncUI();next()};
 return{
   open(){if(!host.hidden)return;host.hidden=false;document.body.classList.add('running');prev=null;draw()},
-  close(){if(host.hidden)return;host.hidden=true;document.body.classList.remove('running');hideLast();$('sheet').hidden=true;ptrs.clear();clearTimeout(sendT);acc=new Set();down.clear();kb.clear();if(ghTimer)ghSoon(1000)},
+  close(){if(host.hidden)return;host.hidden=true;document.body.classList.remove('running');hideLast();$('sheet').hidden=true;ptrs.clear();clearTimeout(sendT);acc=new Set();down.clear();kb.clear();if(ghTimer)ghSoon(1000);renderDaily()},
   isOpen:()=>!host.hidden,
   // S was replaced by a sync: keep the word on screen unless another drill is selected now
   refresh(){if(host.hidden)return;if(shown!==cfg().bank+M())draw();else paint()},
