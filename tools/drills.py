@@ -56,8 +56,12 @@ def clean(t):
     t=re.sub(r'^(dbl|fqm|gny|zvj|Dbl|Fqm|Gny|Zvj)\b',lambda m:m.group(1).upper(),t)
     return t[0].upper()+t[1:]
 def tok(w,s): return w.replace(' ',NB)+'\t'+s
-# The book's answers write these word by word, although chapter 6 teaches them as one stroke, before its sentences.
-PHRASES={('it','is'):'T-S',('is','it'):'ST'}
+# The book's answers write most phrases word by word. Use the one-stroke phrases from the briefs of this and earlier chapters instead.
+PHRASES={}
+def learn(briefs):
+    for w,s in briefs:
+        k=tuple(w.lower().split())
+        if len(k)==2: PHRASES.setdefault(k,s)
 def phrases(ts,ans):
     out=[];i=0
     while i<len(ts):
@@ -72,6 +76,7 @@ for c in P:
     for d in c['drills']:
         for w,s in d['rows']: lk.setdefault(w.lower(),s)
     allbr=c['br']+c.get('ex',[])
+    learn(allbr)
     for w,s in c['br']: lk[w.lower()]=s
     for d in c['drills']:
         if d['f'] in seen: continue
