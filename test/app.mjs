@@ -1,5 +1,6 @@
 // The app in Chromium with a simulated Uni on navigator.hid. Needs: npm i playwright, python3 build.py
 import * as pw from 'playwright';
+import {readFileSync} from 'node:fs';
 const PAGE=new URL('../dist/index.html',import.meta.url).href;let failed=0;
 const b=await pw.chromium.launch();const c=await b.newContext({viewport:{width:1280,height:900}});
 await c.route(/^https?:/,x=>x.abort());
@@ -31,6 +32,8 @@ await p.evaluate(()=>st('*','',1));
 await p.click('nav a[data-v=practice]');await p.click('[data-l=lw12-sent]');
 const cur=()=>p.evaluate(()=>({w:document.querySelector('#cur .cur')?.textContent||document.querySelector('#cur').textContent,o:document.querySelector('#stroke').textContent,m:document.querySelector('#rawmsg').textContent,p:document.querySelector('#mp').textContent,a:document.querySelector('#ma').textContent}));
 let x=await cur();console.log(x);
+{const ss=JSON.parse(readFileSync(new URL('../data/lw.json',import.meta.url))).flatMap(c=>c.subs).filter(s=>/-sent$/.test(s.id)).flatMap(s=>s.w);
+  ok('"it is" and "is it" are one stroke in sentences',ss.some(g=>/it\u00a0is\tT-S/.test(g))&&ss.some(g=>/is\u00a0it\tST( |$)/.test(g))&&!ss.some(g=>/(^| )(it\tT is\t|is\tS it\t)/i.test(g)))}
 await p.evaluate(()=>st('STKPW','zz'));console.log(await cur());
 {const m=(await cur()).m;await p.evaluate(()=>st('*','',1));ok('drill hint stays after an undo',m.startsWith('You wrote STKPW')&&(await cur()).m===m&&await p.locator('#kb .k.extra').count()>0)}
 await p.keyboard.type('zz ');ok('uni text ignored',(await cur()).p.startsWith('0/'));
