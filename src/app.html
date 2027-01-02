@@ -633,6 +633,8 @@ async function connectUni(){
 $('#uni').onclick=()=>U.on?openSide():connectUni();
 $('#uconn').onclick=connectUni;
 $('#udis').onclick=async()=>{await sendQ.catch(()=>{});if(U.on)await quiet();await detach();uniUI()};
+let enterAt=0; // the last Enter key press
+document.addEventListener('keydown',e=>{if(e.key==='Enter')enterAt=Date.now()},true);
 // While strokes come in raw, drop the text the Uni types, so it cannot press buttons or scroll the page.
 document.addEventListener('keydown',e=>{
   if(!U.on||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -716,9 +718,11 @@ function drillRow(txt,cls,outline){
 }
 const norm=s=>s.replace(/\s+/g,' ').trim();
 function judge(o,t,u){
-  if(!R.start)R.start=Date.now();
   const w=norm(R.words[R.i]),exp=(R.st[R.i]||'').split('/').filter(Boolean),got=parseRaw(o);
   const hit=k=>exp[k]!==undefined&&same(got,parseRaw(exp[k]));
+  // An Enter that started this round is a stroke too, which can arrive after the key press. It is no attempt at the first word.
+  if(!R.start&&R.at-enterAt<100&&Date.now()-R.at<500&&!hit(0))return;
+  if(!R.start)R.start=Date.now();
   if(o==='*'&&!hit(R.pos)){
     if(R.bad)R.bad=null;else if(R.pos)R.pos--;
     R.undid=true;renderDrill();return;
