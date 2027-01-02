@@ -76,6 +76,21 @@ function why(){
   const hits=CF[cur.st].filter(h=>BRULES[cfg().bank].includes(h[2]));if(!hits.length)return'';
   const rules=[...new Set(hits.map(h=>h[2]))].map(r=>RULES[r]).join(' ');
   return '<span class="why">Conflict: '+hits.map(h=>'<b>'+esc(h[0])+'</b> is already "'+esc(h[1])+'"').join(', ')+', so "'+esc(cur.w)+'" is <b>'+esc(cur.st)+'</b>. '+esc(rules)+'</span>'}
+// What a wrong chord writes: the word's stroke with this chord in place of the asked one, looked up in the dictionary
+function wrote(given){
+  const p=parts(cur.st),b=cfg().bank;if(!p)return null;
+  if(b==='L')p.l=given;else if(b==='R'){p.s=given.includes('*')?'*':'';p.r=given.replace('*','')}
+  else{p.a=given.replace(/[^AO]/g,'');p.e=given.replace(/[^EU]/g,'');if(b==='C')p.s=given.includes('*')?'*':''}
+  const mid=p.a+p.s+p.e,st=p.l+(mid||(p.r?'-':''))+p.r,t=partsMap().get(st);
+  // prefixes and suffixes get a hyphen, commands count as no word
+  const w=t&&t[0]!=='='?t.replace(/\{\^(?:~\|)?([^{}^]+)\^?\}/g,'-$1').replace(/\{([^{}^]+)\^\}/g,'$1-').replace(/\{&([^{}]+)\}/g,'$1').trim():'';
+  return{st,w:/[{}]/.test(w)?'':w}}
+function missText(given){
+  const c=x=>'<span class="chord">'+esc(x)+'</span>',dg=disp(cfg().bank,given),x=M()==='word'?wrote(given):null;
+  if(!x)return'Not '+c(dg)+'.';
+  if(!x.w)return c(x.st)+' is not a word.';
+  if(x.w===cur.w)return c(x.st)+' also writes "'+esc(x.w)+'", but here it is another chord.';
+  return'You wrote '+c('"'+x.w+'"')+' ('+esc(x.st)+').'}
 function setKeys(set,cls){keys.forEach(k=>k.classList.toggle(cls,set.has(k.dataset.k)))}
 function clear(){pressed.clear();setKeys(pressed,'on')}
 function next(){
@@ -133,7 +148,7 @@ function judge(given){
     if(!missed){record(false);streak=0;missed=true;paint()}
     try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
     $('fb').className='bad';
-    $('fb').innerHTML='Not <span class="chord">'+esc(disp(cfg().bank,given))+'</span>. It is <span class="chord">'+esc(dc)+'</span>'+(cfg().bank==='C'?'':', '+esc(cur.g.s))+(M()==='word'?' ('+esc(cur.st)+')':'')+'. Now write it.'+why()+briefNote();
+    $('fb').innerHTML=missText(given)+' It is <span class="chord">'+esc(dc)+'</span>'+(cfg().bank==='C'?'':', '+esc(cur.g.s))+(M()==='word'?' ('+esc(cur.st)+')':'')+'. Now write it.'+why()+briefNote();
     setKeys(new Set(want),'want');setTimeout(clear,250);
   }
 }
