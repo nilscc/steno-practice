@@ -46,6 +46,9 @@ await p.evaluate(w=>st('KPWHR',w),y.w);ok('other outline accepted',(await cur())
 ok('tape shows the outline of the drill in full',await p.evaluate(()=>{const e=document.querySelector('#roll div:last-child .rs'),r=e.getBoundingClientRect(),o=document.querySelector('#roll').getBoundingClientRect();return /^Drill outline: \S+$/.test(e.textContent)&&e.scrollWidth<=e.clientWidth&&r.bottom<=o.bottom&&r.right<=o.right}));
 for(let i=0;i<400;i++){const z=await cur();if(z.w.startsWith('Done'))break;for(const o of z.o.split('/'))await p.evaluate(o=>st(o,''),o)}
 console.log(await cur());await p.keyboard.type(' ');ok('space does not restart',(await cur()).w.startsWith('Done'));await p.keyboard.press('Enter');ok('enter restarts',(await cur()).p.startsWith('0/'));
+// The stroke that pressed Enter arrives after the key press
+await p.evaluate(()=>st('R-R','{#Return}'));{const m=(await cur()).m;ok('the stroke of that enter is no miss',m==='Write it on the Uni')}
+await p.waitForTimeout(600);await p.evaluate(()=>st('R-R','{#Return}'));ok('the same stroke later on is one',(await cur()).m.startsWith('You wrote'));
 {const id=()=>p.evaluate(()=>document.activeElement.id);
 await p.focus('#restart');await p.keyboard.press('Enter');ok('restart by key lets go of the button',await id()!=='restart');
 let n=0;await p.exposeFunction('again',()=>n++);await p.evaluate(()=>document.querySelector('#restart').addEventListener('click',()=>again()));await p.keyboard.type(' cat ');await p.keyboard.press('Enter');ok('text from the uni does not restart',n===0);
